@@ -1,0 +1,330 @@
+
+import { GoogleGenAI, Type, Schema } from "@google/genai";
+import { Task, UserProfile, DayPlan, TaskStatus, StudyResource, Course } from "@/types/tracker";
+
+// Initialize the API client
+const ai = new GoogleGenAI({ apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || '' });
+
+// --- Schemas ---
+
+const roadmapSchema: Schema = {
+  type: Type.ARRAY,
+  items: {
+    type: Type.OBJECT,
+    properties: {
+      week: { type: Type.INTEGER },
+      subject: { type: Type.STRING, description: "Broad subject area (e.g. 'Algorithms', 'Civil Law')" },
+      topic: { type: Type.STRING, description: "Specific topic (e.g. 'Sorting', 'Torts')" },
+      description: { type: Type.STRING },
+    },
+    required: ["week", "subject", "topic", "description"],
+  },
+};
+
+const recalibrationSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    reasoning: { type: Type.STRING, description: "Friendly explanation of the changes made." },
+    tasks: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          title: { type: Type.STRING },
+          description: { type: Type.STRING },
+          durationMinutes: { type: Type.INTEGER },
+          type: { type: Type.STRING, enum: ["CORE", "REVIEW", "OPTIONAL", "RECOVERY"] },
+          subject: { type: Type.STRING },
+          topic: { type: Type.STRING },
+          dependencyIndices: {
+            type: Type.ARRAY,
+            items: { type: Type.INTEGER },
+            description: "Optional list of INDICES (0-based) of tasks in this same list that must be completed before this one."
+          }
+        },
+        required: ["title", "description", "durationMinutes", "type", "subject", "topic"],
+      },
+    },
+  },
+  required: ["reasoning", "tasks"],
+};
+
+const resourcesSchema: Schema = {
+  type: Type.ARRAY,
+  items: {
+    type: Type.OBJECT,
+    properties: {
+      title: { type: Type.STRING },
+      type: { type: Type.STRING, enum: ["VIDEO", "ARTICLE", "DOCS"] },
+      summary: { type: Type.STRING },
+    },
+    required: ["title", "type", "summary"],
+  },
+};
+
+const courseAnalysisSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    description: { type: Type.STRING, description: "A concise 1-sentence summary of what this course covers." },
+    keyTopics: { type: Type.ARRAY, items: { type: Type.STRING }, description: "List of 3-5 main topics covered." },
+    relevanceToGoal: { type: Type.STRING, description: "Explain why this course is important for the student's main goal." },
+    importanceScore: { type: Type.STRING, enum: ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+    scheduleSuggestion: { type: Type.STRING, description: "Inferred schedule if present (e.g. 'Mondays and Wednesdays'), else empty." }
+  },
+  required: ["description", "keyTopics", "relevanceToGoal", "importanceScore"]
+};
+
+const taskParserSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    title: { type: Type.STRING },
+    subject: { type: Type.STRING },
+    topic: { type: Type.STRING },
+    durationMinutes: { type: Type.INTEGER },
+    type: { type: Type.STRING, enum: ["CORE", "REVIEW", "OPTIONAL"] },
+    description: { type: Type.STRING }
+  },
+  required: ["title", "subject", "topic", "durationMinutes", "type", "description"]
+};
+
+// --- Services ---
+
+export const generateInitialRoadmap = async (profile: UserProfile): Promise<any[]> => {
+  const modelId = "gemini-3-pro-preview"; // High reasoning for roadmap
+
+  const coursesContext = profile.courses.length > 0
+    ? `The student is taking these classes: ${profile.courses.map(c => `${c.name} (${c.description || ''})`).join(', ')}.`
+    : "";
+
+  const syllabusContext = profile.syllabus
+    ? `The student provided this syllabus/curriculum: "${profile.syllabus}".`
+    : "No syllabus provided. Generate a standard industry/academic curriculum for this goal.";
+
+  const prompt = `
+    Create a 4-week high-level learning roadmap for a student with the following profile:
+    Goal: ${profile.mainGoal}
+    Level: ${profile.experienceLevel}
+    Available Hours/Day: ${profile.availabilityHours}
+    
+    ${coursesContext}
+    ${syllabusContext}
+
+    Ensure you categorize items by 'Subject' (broad category) and 'Topic' (specifics).
+    Focus on a logical progression.
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: modelId,
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: roadmapSchema,
+        thinkingConfig: { thinkingBudget: 1024 } // Use thinking for better planning
+      },
+    });
+
+    if (response.text) {
+      return JSON.parse(response.text);
+    }
+    throw new Error("Empty response from AI");
+  } catch (error) {
+    console.error("Roadmap generation failed", error);
+    // Fallback data
+    return [
+      { week: 1, subject: "Foundations", topic: "Basics & Setup", description: "Core concepts and setup." },
+      { week: 2, subject: "Core Theory", topic: "Deep Dive I", description: "Intermediate mechanics." },
+      { week: 3, subject: "Advanced Concepts", topic: "Deep Dive II", description: "Advanced patterns." },
+      { week: 4, subject: "Applied Practice", topic: "Capstone & Mastery", description: "Putting it all together." },
+    ];
+  }
+};
+
+export const analyzeCourseContent = async (courseName: string, rawContext: string, userGoal: string): Promise<Partial<Course>> => {
+  const modelId = "gemini-3-pro-preview";
+
+  const prompt = `
+    Analyze the following course context (syllabus, brochure, or description) for the course "${courseName}".
+    The student's main goal is: "${userGoal}".
+
+    Extract the key info and explain the relevance.
+
+    Context Data:
+    "${rawContext.slice(0, 5000)}" 
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: modelId,
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: courseAnalysisSchema
+      }
+    });
+
+    if (response.text) {
+      return JSON.parse(response.text);
+    }
+    throw new Error("Empty response");
+  } catch (error) {
+    console.error("Course analysis failed", error);
+    return {
+      description: "Could not analyze context.",
+      relevanceToGoal: "Analysis failed.",
+      importanceScore: "MEDIUM",
+      keyTopics: []
+    };
+  }
+};
+
+export const recalibrateSchedule = async (
+  profile: UserProfile,
+  currentTasks: Task[],
+  backlog: Task[],
+  energyLevel: string,
+  timeAvailableMinutes: number,
+  mode: 'NORMAL' | 'RECOVERY' = 'NORMAL'
+): Promise<{ tasks: any[], reasoning: string }> => {
+  const modelId = "gemini-3-pro-preview"; // Complex trade-offs
+
+  let specificPrompt = "";
+
+  if (mode === 'RECOVERY') {
+    specificPrompt = `
+      MODE: RECOVERY PLAN
+      The student has fallen behind on classes/tasks: ${JSON.stringify(backlog.map(t => t.title))}.
+      Create a SPECIFIC "Recovery Block" (approx 60-90 mins total) that condenses these missed items into high-intensity review summaries.
+      DO NOT just list the old tasks. Create NEW tasks named like "Recovery Session: [Topic]" that combine the backlog items intelligently.
+      This plan is strictly for catching up.
+      `;
+  } else {
+    specificPrompt = `
+      MODE: NORMAL ADAPTATION
+      Goal: Replan the rest of the day.
+      Rules:
+      1. If energy is LOW, focus on "easy wins" or critical reviews. Drop optional tasks.
+      2. If energy is HIGH, tackle the hardest backlog item + core work.
+      3. Do NOT just append backlog to today. Swap things out. Be forgiving.
+      `;
+  }
+
+  const prompt = `
+    Act as an 'Adaptive Resilience' planner. 
+    The student is feeling ${energyLevel} and has ${timeAvailableMinutes} minutes left today.
+    
+    Current Plan Status:
+    ${JSON.stringify(currentTasks.map(t => ({ title: t.title, status: t.status, subject: t.subject })))}
+    
+    Backlog (Missed from previous days):
+    ${JSON.stringify(backlog.map(t => ({ title: t.title, subject: t.subject })))}
+
+    ${specificPrompt}
+
+    Maintain subject continuity where possible.
+    If a task clearly depends on another, use dependencyIndices.
+    Provide a "reasoning" message that encourages the student.
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: modelId,
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: recalibrationSchema,
+      },
+    });
+
+    if (response.text) {
+      return JSON.parse(response.text);
+    }
+    throw new Error("Empty response");
+  } catch (error) {
+    console.error("Recalibration failed", error);
+    return {
+      reasoning: "We're having trouble reaching the AI planner, but we've simplified your list for now.",
+      tasks: [
+        { title: "Quick Review", description: "Review missed concepts", durationMinutes: 15, type: "REVIEW", subject: "General", topic: "Review" }
+      ]
+    };
+  }
+};
+
+export const getStudyResources = async (topic: string, subject?: string): Promise<StudyResource[]> => {
+  // Use Flash for speed
+  const modelId = "gemini-2.5-flash";
+  const context = subject ? `Subject: ${subject}, Topic: ${topic}` : `Topic: ${topic}`;
+
+  const prompt = `Suggested 3 high-quality learning resources (Video, Article, or Docs) for: "${context}". Keep summaries concise.`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: modelId,
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: resourcesSchema,
+      },
+    });
+
+    if (response.text) {
+      return JSON.parse(response.text);
+    }
+    return [];
+  } catch (error) {
+    console.error("Resource fetch failed", error);
+    return [];
+  }
+};
+
+export const summarizeNotes = async (rawNotes: string, topic: string): Promise<string> => {
+  const modelId = "gemini-2.5-flash";
+  const prompt = `Clean up these student notes on "${topic}". format them as clear bullet points and identify 1 action item for next time.\n\nNotes:\n${rawNotes}`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: modelId,
+      contents: prompt,
+    });
+    return response.text || rawNotes;
+  } catch (e) {
+    return rawNotes;
+  }
+};
+
+export const parseNaturalLanguageTask = async (input: string, userGoal: string): Promise<Partial<Task>> => {
+  const modelId = "gemini-2.5-flash";
+
+  const prompt = `
+    Parse this student request into a structured task: "${input}".
+    The student's overall goal is: "${userGoal}".
+    Infer the subject, topic, and a reasonable duration (default 30 mins) if not specified.
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: modelId,
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: taskParserSchema
+      }
+    });
+
+    if (response.text) {
+      return JSON.parse(response.text);
+    }
+    throw new Error("Failed to parse");
+  } catch (e) {
+    // Fallback
+    return {
+      title: input,
+      durationMinutes: 30,
+      type: 'CORE',
+      subject: 'General',
+      topic: 'General',
+      description: 'Manually added task'
+    };
+  }
+};

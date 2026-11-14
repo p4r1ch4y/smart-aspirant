@@ -1,0 +1,5 @@
+{
+  "name": "Gemini Adaptive Planner",
+  "description": "An AI-first education planner that embraces adaptive resilience. It absorbs schedule shocks, recalibrates based on energy levels, and provides context-aware study assistance.",
+  "requestFramePermissions": []
+}
