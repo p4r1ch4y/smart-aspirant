@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Public_Sans } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import InstallPrompt from "@/components/InstallPrompt";
 import { Analytics } from "@vercel/analytics/next";
@@ -12,8 +11,8 @@ const publicSans = Public_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "UPSC Aspirant Dashboard",
-  description: "Building tommorrows smart officers. A comprehensive learning companion for UPSC aspirants",
+  title: "Smart Aspirant",
+  description: "A study planner and tracker for government exam aspirants. Your data stays on your device.",
 };
 
 export default function RootLayout({
@@ -32,7 +31,6 @@ export default function RootLayout({
         {children}
         <InstallPrompt />
         <Analytics />
-        <Script src="https://cdn.ux4g.gov.in/tools/accessibility-widget.js" strategy="afterInteractive" />
       </body>
     </html>
   );

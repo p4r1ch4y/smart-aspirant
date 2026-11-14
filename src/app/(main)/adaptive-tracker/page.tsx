@@ -7,6 +7,7 @@ import { Dashboard } from '@/components/tracker/screens/Dashboard';
 import { Landing } from '@/components/tracker/screens/Landing';
 import { Onboarding } from '@/components/tracker/screens/Onboarding';
 import { StudyMode } from '@/components/tracker/screens/StudyMode';
+import AiStatusNotice from '@/components/AiStatusNotice';
 
 export default function AdaptiveTrackerPage() {
     const {
@@ -25,6 +26,7 @@ export default function AdaptiveTrackerPage() {
 
     return (
         <Layout>
+            <div className="px-4 pt-4"><AiStatusNotice /></div>
             {state.view === 'LANDING' && (
                 <Landing
                     onStart={() => updateState({ view: 'ONBOARDING' })}

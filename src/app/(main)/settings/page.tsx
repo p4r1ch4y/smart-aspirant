@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import AiKeySettings from '@/components/settings/AiKeySettings';
 
 const THEMES = [
     { id: 'default', name: 'Original Blue', color: '#1387ec' },
@@ -77,6 +78,8 @@ export default function SettingsPage() {
                     ))}
                 </div>
             </section>
+
+            <AiKeySettings />
 
             {/* Sitemap / Routes */}
             <section className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm">
