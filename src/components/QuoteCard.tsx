@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useSyncExternalStore } from 'react';
 
 const QUOTES = [
     { text: "You have to dream before your dreams can come true.", author: "Dr. A.P.J. Abdul Kalam" },
@@ -31,20 +31,23 @@ const QUOTES = [
     { text: "Success is not final, failure is not fatal: It is the courage to continue that counts.", author: "Winston Churchill" }, // Kept one classic
 ];
 
+const subscribeNoop = () => () => {};
+
+const getServerQuote = () => QUOTES[0];
+
+const getTodaysQuote = () => {
+    // Simple day-of-year hash to pick a quote
+    const today = new Date();
+    const start = new Date(today.getFullYear(), 0, 0);
+    const diff = (+today - +start) + ((start.getTimezoneOffset() - today.getTimezoneOffset()) * 60 * 1000);
+    const oneDay = 1000 * 60 * 60 * 24;
+    const dayOfYear = Math.floor(diff / oneDay);
+    return QUOTES[dayOfYear % QUOTES.length];
+};
+
 export default function QuoteCard() {
-    const [quote, setQuote] = useState(QUOTES[0]);
-
-    useEffect(() => {
-        // Simple day-of-year hash to pick a quote
-        const today = new Date();
-        const start = new Date(today.getFullYear(), 0, 0);
-        const diff = (+today - +start) + ((start.getTimezoneOffset() - today.getTimezoneOffset()) * 60 * 1000);
-        const oneDay = 1000 * 60 * 60 * 24;
-        const dayOfYear = Math.floor(diff / oneDay);
-
-        const index = dayOfYear % QUOTES.length;
-        setQuote(QUOTES[index]);
-    }, []);
+    // Server render (and hydration) shows the first quote; the client then switches to today's quote.
+    const quote = useSyncExternalStore(subscribeNoop, getTodaysQuote, getServerQuote);
 
     return (
         <div className="lg:col-span-6 bg-surface-light dark:bg-surface-dark rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col md:flex-row gap-6 items-center relative overflow-hidden">

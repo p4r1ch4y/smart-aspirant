@@ -16,7 +16,7 @@ export const NoiseGenerator: React.FC = () => {
   };
 
   const startBrownNoise = () => {
-    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     audioContextRef.current = ctx;
 
     const bufferSize = 4096;

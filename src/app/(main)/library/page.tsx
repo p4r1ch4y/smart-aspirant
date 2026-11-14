@@ -53,7 +53,7 @@ export default function LibraryPage() {
         { id: '3', title: 'Geography (NCERT)', color: 'bg-green-500' },
     ]);
     const [newNote, setNewNote] = useState({ title: '', content: '' });
-    const [newResource, setNewResource] = useState({ title: '', url: '', type: 'Website' as const });
+    const [newResource, setNewResource] = useState<{ title: string; url: string; type: Resource['type'] }>({ title: '', url: '', type: 'Website' });
     const [newBookTitle, setNewBookTitle] = useState('');
 
     // --- Derived Data ---
@@ -331,7 +331,7 @@ export default function LibraryPage() {
                             <select
                                 className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
                                 value={newResource.type}
-                                onChange={(e) => setNewResource({ ...newResource, type: e.target.value as any })}
+                                onChange={(e) => setNewResource({ ...newResource, type: e.target.value as Resource['type'] })}
                             >
                                 <option value="Website">Website</option>
                                 <option value="PDF">PDF</option>

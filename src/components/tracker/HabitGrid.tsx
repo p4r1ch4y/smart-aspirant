@@ -30,7 +30,7 @@ export const HabitGrid: React.FC<Props> = ({
   
   // Generate dates array
   const dates: Date[] = [];
-  let current = new Date(effectiveStartDate);
+  const current = new Date(effectiveStartDate);
   // Ensure we start on a clean boundary if needed, but for row-major wrapping we just list them
   // To match habits.sh row-major look, we usually just render last N days
   for (let i = 0; i < days; i++) {

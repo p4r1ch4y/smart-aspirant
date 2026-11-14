@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, Suspense } from 'react';
 import { useTracker } from '@/context/TrackerContext';
 import { useSearchParams } from 'next/navigation';
 import SyllabusView from '@/components/resources/SyllabusView';
@@ -12,17 +12,20 @@ type Tab = 'SUBJECTS' | 'CURRENT_AFFAIRS' | 'PAPERS' | 'VIDEOS' | 'SYLLABUS';
 function ResourcesContent() {
     const { state } = useTracker();
     const searchParams = useSearchParams();
-    const [activeTab, setActiveTab] = useState<Tab>('SUBJECTS');
+    const tabFromUrl = (params: typeof searchParams): Tab | null => {
+        const tab = params.get('tab');
+        return tab && ['SUBJECTS', 'CURRENT_AFFAIRS', 'PAPERS', 'VIDEOS', 'SYLLABUS'].includes(tab) ? (tab as Tab) : null;
+    };
+    const [activeTab, setActiveTab] = useState<Tab>(() => tabFromUrl(searchParams) ?? 'SUBJECTS');
+    const [prevSearchParams, setPrevSearchParams] = useState(searchParams);
+    if (searchParams !== prevSearchParams) {
+        setPrevSearchParams(searchParams);
+        const nextTab = tabFromUrl(searchParams);
+        if (nextTab) setActiveTab(nextTab);
+    }
     const [selectedSubjectId, setSelectedSubjectId] = useState<string>('Polity');
     const [customTopics, setCustomTopics] = useState<Record<string, Topic[]>>({}); // Key: SubjectID-ChapterID
     const [isAddingTopic, setIsAddingTopic] = useState<{ chapterId: number | null, text: string }>({ chapterId: null, text: '' });
-
-    useEffect(() => {
-        const tab = searchParams.get('tab');
-        if (tab && ['SUBJECTS', 'CURRENT_AFFAIRS', 'PAPERS', 'VIDEOS', 'SYLLABUS'].includes(tab)) {
-            setActiveTab(tab as Tab);
-        }
-    }, [searchParams]);
 
     const xp = state.userProfile?.xp || 0;
     const level = Math.floor(xp / 1000) + 1;

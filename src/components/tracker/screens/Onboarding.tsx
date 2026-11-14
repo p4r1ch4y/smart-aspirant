@@ -1,12 +1,12 @@
 
 import React, { useState } from 'react';
-import { UserProfile, Course } from '@/types/tracker';
+import { UserProfile, Course, RoadmapItem } from '@/types/tracker';
 import { Button } from '@/components/tracker/Button';
 import { generateInitialRoadmap, analyzeCourseContent } from '@/services/geminiService';
 import { v4 as uuidv4 } from 'uuid';
 
 interface Props {
-  onComplete: (profile: UserProfile, roadmap: any[]) => void;
+  onComplete: (profile: UserProfile, roadmap: RoadmapItem[]) => void;
 }
 
 export const Onboarding: React.FC<Props> = ({ onComplete }) => {
@@ -69,7 +69,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
     setLoading(true);
     try {
       const roadmap = await generateInitialRoadmap(form);
-      const formattedRoadmap = roadmap.map((item, idx) => ({
+      const formattedRoadmap = roadmap.map((item, idx): RoadmapItem => ({
         ...item,
         id: `week-${idx}`,
         status: idx === 0 ? 'ACTIVE' : 'LOCKED'
@@ -92,7 +92,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
       {step === 1 && (
         <div className="space-y-6 animate-fade-in">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">What's your name?</label>
+            <label className="block text-sm font-medium text-slate-300 mb-1">What&apos;s your name?</label>
             <input 
               type="text" 
               className="w-full p-3 bg-slate-800 border border-slate-700 text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none placeholder-slate-500"

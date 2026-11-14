@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { AppState, UserProfile, TaskStatus, DayPlan } from '@/types/tracker';
+import { AppState, UserProfile, TaskStatus, DayPlan, RoadmapItem, VideoCourse } from '@/types/tracker';
 import { loadState, saveState, clearSavedState } from '@/utils/storage';
 import { syncUserData, fetchUserData, getClient } from '@/services/supabase';
 import { clearGeminiKey } from '@/services/ai/keyStore';
@@ -72,12 +72,12 @@ interface TrackerContextType {
     finishTask: (notes: string, confidence: number) => void;
     guestThemeMode: 'LIGHT' | 'DARK';
     setGuestThemeMode: (mode: 'LIGHT' | 'DARK') => void;
-    completeOnboarding: (profile: UserProfile, roadmap: any[]) => void;
+    completeOnboarding: (profile: UserProfile, roadmap: RoadmapItem[]) => void;
     isInitialized: boolean;
     mobileMenuOpen: boolean;
     toggleMobileMenu: () => void;
     closeMobileMenu: () => void;
-    addVideoCourse: (course: any) => void;
+    addVideoCourse: (course: VideoCourse) => void;
     deleteVideoCourse: (id: string) => void;
     updateVideoProgress: (courseId: string, videoId: string) => void;
     saveVideoNote: (videoId: string, content: string) => void;
@@ -236,7 +236,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
         });
     };
 
-    const completeOnboarding = (profile: UserProfile, roadmap: any[]) => {
+    const completeOnboarding = (profile: UserProfile, roadmap: RoadmapItem[]) => {
         const day1Tasks = [
             {
                 id: uuidv4(),
@@ -266,7 +266,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
             currentDayPlan: {
                 id: toLocalDateKey(),
                 date: new Date().toISOString(),
-                tasks: day1Tasks as any,
+                tasks: day1Tasks,
                 energyLevel: 'MEDIUM',
                 aiReasoning: 'Welcome! We created a gentle start for your first day.'
             },
@@ -274,7 +274,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
         });
     };
 
-    const addVideoCourse = (course: any) => {
+    const addVideoCourse = (course: VideoCourse) => {
         updateState({ videoCourses: [course, ...state.videoCourses] });
     };
 
@@ -285,10 +285,10 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     const updateVideoProgress = (courseId: string, videoId: string) => {
         const newCourses = state.videoCourses.map(c => {
             if (c.id !== courseId) return c;
-            const updatedVideos = c.videos.map((v: any) =>
+            const updatedVideos = c.videos.map((v) =>
                 v.id === videoId ? { ...v, completed: !v.completed } : v
             );
-            const completedCount = updatedVideos.filter((v: any) => v.completed).length;
+            const completedCount = updatedVideos.filter((v) => v.completed).length;
             const progress = Math.round((completedCount / updatedVideos.length) * 100);
             return { ...c, videos: updatedVideos, progress };
         });

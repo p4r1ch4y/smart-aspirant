@@ -55,7 +55,7 @@ ${state.backlog.map(t => `- ${t.title}`).join('\n') || "No backlog."}
                  <div className="w-8 h-8 rounded-full bg-blue-900 text-blue-300 flex items-center justify-center font-bold shrink-0 group-hover:bg-blue-800 transition-colors border border-blue-700">1</div>
                  <div>
                     <h3 className="font-semibold text-slate-200">Launch NotebookLM</h3>
-                    <p className="text-sm text-slate-400 mb-2">Open Google's NotebookLM and click <span className="font-mono text-xs bg-slate-800 text-slate-300 px-1 py-0.5 rounded border border-slate-700">New Notebook</span>.</p>
+                    <p className="text-sm text-slate-400 mb-2">Open Google&apos;s NotebookLM and click <span className="font-mono text-xs bg-slate-800 text-slate-300 px-1 py-0.5 rounded border border-slate-700">New Notebook</span>.</p>
                     <a href="https://notebooklm.google.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-blue-400 text-sm font-bold hover:underline hover:text-blue-300">
                         Open NotebookLM <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
                     </a>

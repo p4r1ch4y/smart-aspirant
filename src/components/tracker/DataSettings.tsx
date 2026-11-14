@@ -290,7 +290,7 @@ export const DataSettings: React.FC<Props> = ({ state, onImport, onClose }) => {
                {showDevConfig && (
                    <div className="space-y-3 bg-black/40 p-3 rounded-lg border border-slate-800 mt-2 animate-fade-in">
                        <p className="text-[10px] text-slate-500">
-                         If you don't have environment variables set, paste your Supabase keys here. 
+                         If you don&apos;t have environment variables set, paste your Supabase keys here. 
                        </p>
                        <input placeholder="Project URL" className="w-full p-2 bg-slate-900 border border-slate-700 rounded text-xs text-white" value={sbUrl} onChange={e => setSbUrl(e.target.value)} />
                        <input placeholder="Anon Public Key" className="w-full p-2 bg-slate-900 border border-slate-700 rounded text-xs text-white" value={sbKey} onChange={e => setSbKey(e.target.value)} />

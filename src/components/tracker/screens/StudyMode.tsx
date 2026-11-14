@@ -45,7 +45,7 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
 
   // Timer Logic
   useEffect(() => {
-    let interval: any;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (stage === 'FOCUS' && isActive && timeLeft > 0) {
       interval = setInterval(() => setTimeLeft((t) => t - 1), 1000);
     }
@@ -54,7 +54,7 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
 
   // Breathing Logic
   useEffect(() => {
-    let interval: any;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (stage === 'PREP') {
        interval = setInterval(() => {
           setBreathCount(c => {
@@ -114,7 +114,7 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
 
               <div className="flex flex-col gap-3 w-64">
                  <Button onClick={() => { setStage('FOCUS'); setIsActive(true); }} className="w-full py-3 shadow-lg shadow-indigo-900/20">
-                    I'm Ready to Focus
+                    I&apos;m Ready to Focus
                  </Button>
                  <button onClick={onExit} className="text-slate-500 text-xs hover:text-slate-300">Cancel Session</button>
               </div>
@@ -127,7 +127,7 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
     return (
       <div className="flex flex-col h-full p-8 justify-center bg-slate-950 animate-fade-in">
         <h2 className="text-2xl font-bold text-slate-100 mb-2 text-center">Session Complete!</h2>
-        <p className="text-slate-400 text-center text-sm mb-8 italic">"{finishQuote.text}"</p>
+        <p className="text-slate-400 text-center text-sm mb-8 italic">&quot;{finishQuote.text}&quot;</p>
         
         <div className="space-y-6">
           <div>

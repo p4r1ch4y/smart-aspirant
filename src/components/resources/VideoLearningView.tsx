@@ -1,10 +1,21 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useTracker } from '@/context/TrackerContext';
 import { VideoCourse, VideoItem } from '@/types/tracker';
 
 
+
+const parseYouTubeUrl = (url: string) => {
+    try {
+        const urlObj = new URL(url);
+        const v = urlObj.searchParams.get('v');
+        const list = urlObj.searchParams.get('list');
+        return { v, list, host: urlObj.hostname };
+    } catch {
+        return { v: null, list: null, host: null };
+    }
+};
 
 export default function VideoLearningView() {
     // --- State ---
@@ -43,7 +54,7 @@ export default function VideoLearningView() {
 
     // --- Derived Data ---
     const activeCourse = activeCourseId ? courses.find(c => c.id === activeCourseId) : null;
-    const activeVideo = activeCourse && activeVideoId ? activeCourse.videos.find((v: any) => v.id === activeVideoId) : activeCourse?.videos[0];
+    const activeVideo = activeCourse && activeVideoId ? activeCourse.videos.find((v) => v.id === activeVideoId) : activeCourse?.videos[0];
     const activeNote = notes.find(n => n.videoId === activeVideo?.id)?.content || '';
 
     // --- Handlers ---
@@ -51,7 +62,7 @@ export default function VideoLearningView() {
         setActiveCourseId(courseId);
         const course = courses.find(c => c.id === courseId);
         if (course) {
-            const firstIncomplete = course.videos.find((v: any) => !v.completed);
+            const firstIncomplete = course.videos.find((v) => !v.completed);
             setActiveVideoId(firstIncomplete ? firstIncomplete.id : course.videos[0].id);
         }
         setView('player');
@@ -71,15 +82,10 @@ export default function VideoLearningView() {
     };
 
     // --- Smart Import Logic ---
-    const parseYouTubeUrl = (url: string) => {
-        try {
-            const urlObj = new URL(url);
-            const v = urlObj.searchParams.get('v');
-            const list = urlObj.searchParams.get('list');
-            return { v, list, host: urlObj.hostname };
-        } catch (e) {
-            return { v: null, list: null, host: null };
-        }
+    const resetForm = () => {
+        setNewCourse({ title: '', instructor: '', description: '', daysLeft: 7, thumbnail: 'bg-zinc-800' });
+        setNewVideos([]);
+        setImportUrl('');
     };
 
     const handleSmartImport = () => {
@@ -116,12 +122,6 @@ export default function VideoLearningView() {
         } else if (importUrl.length === 11) {
             setNewVideoInput({ ...newVideoInput, videoId: importUrl });
         }
-        setImportUrl('');
-    };
-
-    const resetForm = () => {
-        setNewCourse({ title: '', instructor: '', description: '', daysLeft: 7, thumbnail: 'bg-zinc-800' });
-        setNewVideos([]);
         setImportUrl('');
     };
 

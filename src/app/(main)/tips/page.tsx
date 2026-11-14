@@ -57,7 +57,7 @@ export default function TipsPage() {
                             <span className="material-symbols-outlined text-blue-500">upload_file</span> Importing Resources
                         </h4>
                         <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                            Don't just read PDFs. Upload your standard books, coaching notes, and current affairs PDFs into NotebookLM. It creates a secluded "Brain" that knows exactly what you uploaded and nothing else.
+                            Don&apos;t just read PDFs. Upload your standard books, coaching notes, and current affairs PDFs into NotebookLM. It creates a secluded &quot;Brain&quot; that knows exactly what you uploaded and nothing else.
                         </p>
                         <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded text-xs text-blue-700 dark:text-blue-300 font-mono">
                             Tip: Upload your entire NCERT History ZIP to query across timelines.
@@ -69,10 +69,10 @@ export default function TipsPage() {
                             <span className="material-symbols-outlined text-purple-500">podcasts</span> Deep Dive Podcast
                         </h4>
                         <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                            Tired of reading? Use the "Audio Overview" feature to turn complex topics like "Fiscal Policy" into an engaging 2-person podcast conversation. Listen while commuting.
+                            Tired of reading? Use the &quot;Audio Overview&quot; feature to turn complex topics like &quot;Fiscal Policy&quot; into an engaging 2-person podcast conversation. Listen while commuting.
                         </p>
                         <div className="bg-purple-50 dark:bg-purple-900/20 p-3 rounded text-xs text-purple-700 dark:text-purple-300 font-mono">
-                            Tip: Great for revising "The Hindu" editorials weekly.
+                            Tip: Great for revising &quot;The Hindu&quot; editorials weekly.
                         </div>
                     </div>
 
@@ -81,7 +81,7 @@ export default function TipsPage() {
                             <span className="material-symbols-outlined text-green-500">search</span> Deep Research
                         </h4>
                         <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                            Ask complex questions like "Compare the land revenue systems of Mughal and British India based on my notes." It analyzes *your* sources to give citations, not hallucinations.
+                            Ask complex questions like &quot;Compare the land revenue systems of Mughal and British India based on my notes.&quot; It analyzes *your* sources to give citations, not hallucinations.
                         </p>
                     </div>
 
@@ -90,7 +90,7 @@ export default function TipsPage() {
                             <span className="material-symbols-outlined text-amber-500">account_tree</span> Mind Tree Method
                         </h4>
                         <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                            Use it to generate 'suggested questions'. Treat these as a mind map. If you can't answer a suggested question, that's a hole in your preparation. Fill it immediately.
+                            Use it to generate &apos;suggested questions&apos;. Treat these as a mind map. If you can&apos;t answer a suggested question, that&apos;s a hole in your preparation. Fill it immediately.
                         </p>
                     </div>
                 </div>
@@ -135,7 +135,7 @@ export default function TipsPage() {
                                 Notion <span className="material-symbols-outlined text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity">open_in_new</span>
                             </h4>
                             <p className="text-xs text-gray-500 mb-3">Knowledge Base</p>
-                            <p className="text-gray-600 dark:text-gray-400 text-sm">The all-in-one workspace. We recommend creating a personal wiki for your "Error Logs" (mistakes made in mock tests).</p>
+                            <p className="text-gray-600 dark:text-gray-400 text-sm">The all-in-one workspace. We recommend creating a personal wiki for your &quot;Error Logs&quot; (mistakes made in mock tests).</p>
                         </div>
                     </a>
                 </div>

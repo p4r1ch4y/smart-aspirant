@@ -14,7 +14,9 @@ export const Landing: React.FC<Props> = ({ onStart, mode, onToggleMode }) => {
   const [showAuth, setShowAuth] = useState(false);
 
   // Mock data for the visual demo
-  const mockHabitData = Array.from({ length: 14 }, () => Math.random() > 0.3 ? new Date().toISOString() : '').filter(Boolean);
+  const [mockHabitData] = useState(() =>
+    Array.from({ length: 14 }, () => Math.random() > 0.3 ? new Date().toISOString() : '').filter(Boolean)
+  );
 
   return (
     <div className="flex flex-col min-h-full bg-slate-950 text-slate-100 overflow-y-auto relative scroll-smooth transition-colors duration-500">
@@ -78,7 +80,7 @@ export const Landing: React.FC<Props> = ({ onStart, mode, onToggleMode }) => {
         </h1>
         
         <p className="text-lg md:text-xl text-slate-400 max-w-lg mx-auto leading-relaxed mb-10 animate-slide-up relative z-10" style={{ animationDelay: '0.1s' }}>
-           Life gets messy. Classes get missed. We don't judge—we just <span className="text-slate-200 font-semibold">recalibrate</span> your path so you never feel behind again.
+           Life gets messy. Classes get missed. We don&apos;t judge—we just <span className="text-slate-200 font-semibold">recalibrate</span> your path so you never feel behind again.
         </p>
 
         <div className="w-full max-w-sm animate-slide-up relative z-20 mx-auto" style={{ animationDelay: '0.2s' }}>
@@ -99,7 +101,7 @@ export const Landing: React.FC<Props> = ({ onStart, mode, onToggleMode }) => {
                   {/* User Message */}
                   <div className="flex gap-3 justify-end animate-slide-up">
                      <div className="bg-indigo-600 text-white p-3 rounded-2xl rounded-tr-sm text-sm shadow-lg max-w-[80%]">
-                        I missed my 2-hour lecture today... I'm so stressed! 😫
+                        I missed my 2-hour lecture today... I&apos;m so stressed! 😫
                      </div>
                      <div className="w-8 h-8 rounded-full bg-indigo-900 border border-indigo-700 flex items-center justify-center text-xs shrink-0 text-indigo-100">You</div>
                   </div>
@@ -116,7 +118,7 @@ export const Landing: React.FC<Props> = ({ onStart, mode, onToggleMode }) => {
                            </div>
                            <p className="text-xs text-slate-400">Moved lecture to Saturday + Added 15min summary for tomorrow morning.</p>
                         </div>
-                        <p>You're still on track for the exam. ✨</p>
+                        <p>You&apos;re still on track for the exam. ✨</p>
                      </div>
                   </div>
                </div>
@@ -154,9 +156,9 @@ export const Landing: React.FC<Props> = ({ onStart, mode, onToggleMode }) => {
                 </div>
                 <h2 className="text-3xl md:text-4xl font-bold text-slate-100">Build the whole student.</h2>
                 <p className="text-slate-400 text-lg leading-relaxed">
-                   Success isn't just about studying 12 hours a day. It's about sleep, exercise, and mental health. Track your habits side-by-side with your coursework to build sustainable momentum.
+                   Success isn&apos;t just about studying 12 hours a day. It&apos;s about sleep, exercise, and mental health. Track your habits side-by-side with your coursework to build sustainable momentum.
                 </p>
-                <p className="text-indigo-400 font-medium">Inspired by the "Github Graph" philosophy.</p>
+                <p className="text-indigo-400 font-medium">Inspired by the &quot;Github Graph&quot; philosophy.</p>
             </div>
 
             <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-2xl relative overflow-hidden group hover:border-indigo-500/30 transition-colors">

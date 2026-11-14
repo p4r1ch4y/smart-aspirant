@@ -62,7 +62,6 @@ export const syncUserData = async (state: AppState) => {
   const client = getClient();
   if (!client || !state.userProfile?.email) return { error: "Not logged in" };
 
-  // @ts-ignore
   const { data: { user } } = await client.auth.getUser();
   if (!user) return { error: "No user session" };
 
@@ -79,11 +78,10 @@ export const syncUserData = async (state: AppState) => {
   return { error };
 };
 
-export const fetchUserData = async (): Promise<{ data: AppState | null, error: any }> => {
+export const fetchUserData = async (): Promise<{ data: AppState | null, error: unknown }> => {
   const client = getClient();
   if (!client) return { data: null, error: "Supabase not configured" };
 
-  // @ts-ignore
   const { data: { user } } = await client.auth.getUser();
   if (!user) return { data: null, error: "No user session" };
 

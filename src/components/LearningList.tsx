@@ -21,7 +21,7 @@ export default function LearningList() {
     return (
         <div className="lg:col-span-4 bg-surface-light dark:bg-surface-dark rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white">Today's Focus</h3>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white">Today&apos;s Focus</h3>
                 <Link href="/tracker" className="text-sm text-primary hover:underline">View Planner</Link>
             </div>
 

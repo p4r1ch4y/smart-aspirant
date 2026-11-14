@@ -115,7 +115,7 @@ export const AchievementsModal: React.FC<Props> = ({ profile, history, onClose }
                <div className="bg-gradient-to-br from-indigo-900/40 to-slate-900 border border-indigo-500/30 p-6 rounded-xl relative overflow-hidden">
                   <div className="relative z-10 flex justify-between items-center mb-6">
                       <div>
-                          <h3 className="text-2xl font-bold text-white mb-1">{profile.name}'s Stats</h3>
+                          <h3 className="text-2xl font-bold text-white mb-1">{profile.name}&apos;s Stats</h3>
                           <p className="text-indigo-300 text-xs font-bold uppercase tracking-wider">Adaptive Planner</p>
                       </div>
                       <div className="text-right">

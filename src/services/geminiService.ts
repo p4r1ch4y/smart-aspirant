@@ -105,9 +105,28 @@ const taskParserSchema: Schema = {
   required: ["title", "subject", "topic", "durationMinutes", "type", "description"]
 };
 
+// --- AI response shapes ---
+
+export interface GeneratedRoadmapItem {
+  week: number;
+  subject: string;
+  topic: string;
+  description: string;
+}
+
+export interface GeneratedTask {
+  title: string;
+  description: string;
+  durationMinutes: number;
+  type: Task['type'];
+  subject: string;
+  topic: string;
+  dependencyIndices?: number[];
+}
+
 // --- Services ---
 
-export const generateInitialRoadmap = async (profile: UserProfile): Promise<any[]> => {
+export const generateInitialRoadmap = async (profile: UserProfile): Promise<GeneratedRoadmapItem[]> => {
   const modelId = "gemini-3-pro-preview"; // High reasoning for roadmap
 
   const coursesContext = profile.courses.length > 0
@@ -203,7 +222,7 @@ export const recalibrateSchedule = async (
   energyLevel: string,
   timeAvailableMinutes: number,
   mode: 'NORMAL' | 'RECOVERY' = 'NORMAL'
-): Promise<{ tasks: any[], reasoning: string }> => {
+): Promise<{ tasks: GeneratedTask[], reasoning: string }> => {
   const modelId = "gemini-3-pro-preview"; // Complex trade-offs
 
   let specificPrompt = "";
