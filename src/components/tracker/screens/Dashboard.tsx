@@ -16,6 +16,7 @@ import { triggerConfetti, triggerSmallConfetti } from '@/services/confetti';
 import { getRandomQuote } from '@/services/quotes';
 import { generateICS, downloadICS } from '@/utils/calendar';
 import { v4 as uuidv4 } from 'uuid';
+import { toLocalDateKey } from '@/utils/date';
 
 interface Props {
   state: AppState;
@@ -632,7 +633,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
   const handleExportCalendar = () => {
       if (!state.currentDayPlan) return;
       const icsContent = generateICS(state.currentDayPlan);
-      downloadICS(`adaptive-plan-${new Date().toISOString().split('T')[0]}.ics`, icsContent);
+      downloadICS(`adaptive-plan-${toLocalDateKey()}.ics`, icsContent);
   };
 
   const handleSimplify = () => {
@@ -882,7 +883,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
                 ? h.history.filter(d => d !== dateStr)
                 : [...h.history, dateStr];
              
-             if (!exists && dateStr === new Date().toISOString().split('T')[0]) {
+             if (!exists && dateStr === toLocalDateKey()) {
                  triggerConfetti();
              }
              return { ...h, history: newHistory };

@@ -1,4 +1,5 @@
 import React from 'react';
+import { toLocalDateKey } from '@/utils/date';
 
 interface Props {
   // Can either be a list of dates (for boolean habits) or a map of date->value (for study density)
@@ -37,7 +38,7 @@ export const HabitGrid: React.FC<Props> = ({
      current.setDate(current.getDate() + 1);
   }
 
-  const getDateStr = (d: Date) => d.toISOString().split('T')[0];
+  const getDateStr = (d: Date) => toLocalDateKey(d);
 
   const getColor = (dateStr: string) => {
     let intensity = 0;

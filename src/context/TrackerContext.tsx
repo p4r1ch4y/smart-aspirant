@@ -1,42 +1,16 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { AppState, UserProfile, TaskStatus, DayPlan, Task } from '@/types/tracker';
-import { loadState, saveState } from '@/utils/storage';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { AppState, UserProfile, TaskStatus, DayPlan } from '@/types/tracker';
+import { loadState, saveState, clearSavedState } from '@/utils/storage';
 import { syncUserData, fetchUserData, getClient } from '@/services/supabase';
+import { clearGeminiKey } from '@/services/ai/keyStore';
+import { toLocalDateKey } from '@/utils/date';
+import { stripSeededMockHistory } from '@/utils/legacyCleanup';
 import { v4 as uuidv4 } from 'uuid';
 
 // --- Logic from TrackerPage (Helper functions) ---
-
-const generateMockHistory = (): DayPlan[] => {
-    const history: DayPlan[] = [];
-    const today = new Date();
-
-    for (let i = 28; i > 0; i--) {
-        const date = new Date(today);
-        date.setDate(date.getDate() - i);
-
-        // Randomize status
-        const r = Math.random();
-        let tasks: Task[] = [];
-
-        if (r > 0.3) {
-            const isGoodDay = Math.random() > 0.4;
-            tasks = [
-                { id: '1', title: 'Components', status: isGoodDay ? TaskStatus.COMPLETED : TaskStatus.SKIPPED, type: 'CORE', durationMinutes: 30, description: '', subject: 'Frontend', topic: 'React' },
-                { id: '2', title: 'Data Types', status: isGoodDay ? TaskStatus.COMPLETED : TaskStatus.COMPLETED, type: 'REVIEW', durationMinutes: 30, description: '', subject: 'CS Basics', topic: 'Variables' }
-            ];
-        }
-
-        history.push({
-            id: date.toISOString().split('T')[0],
-            date: date.toISOString(),
-            tasks: tasks,
-            energyLevel: 'MEDIUM'
-        });
-    }
-    return history;
-};
 
 const calculateStreak = (history: DayPlan[], currentDay: DayPlan | null): number => {
     const allDays = [...history];
@@ -107,6 +81,10 @@ interface TrackerContextType {
     deleteVideoCourse: (id: string) => void;
     updateVideoProgress: (courseId: string, videoId: string) => void;
     saveVideoNote: (videoId: string, content: string) => void;
+    /** True only while a cloud session is active. */
+    isSignedIn: boolean;
+    /** Signs out; optionally wipes this device's copy of the data and the AI key. */
+    signOut: (clearDevice: boolean) => Promise<void>;
 }
 
 const TrackerContext = createContext<TrackerContextType | undefined>(undefined);
@@ -120,68 +98,105 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     const toggleMobileMenu = () => setMobileMenuOpen(prev => !prev);
     const closeMobileMenu = () => setMobileMenuOpen(false);
 
-    // Load Persistence
+    const [isSignedIn, setIsSignedIn] = useState(false);
+    // Cloud sync starts only after the cloud copy was pulled for this user, so a
+    // fresh device can never upload its empty state over existing cloud data.
+    const [syncReady, setSyncReady] = useState(false);
+    const pulledForUser = useRef<string | null>(null);
+
+    const withStreak = (s: AppState): AppState =>
+        s.userProfile ? { ...s, userProfile: { ...s.userProfile, streak: calculateStreak(s.history, s.currentDayPlan) } } : s;
+
+    // Load local data (no demo data is ever generated).
     useEffect(() => {
-        const initApp = async () => {
-            const localData = loadState();
-            let newState = INITIAL_STATE;
-
-            if (localData && localData.userProfile) {
-                if (!localData.userProfile.customHabits) {
-                    localData.userProfile.customHabits = [];
-                }
-                newState = { ...localData, history: localData.history || [], view: 'DASHBOARD' };
-            } else {
-                newState = { ...INITIAL_STATE, history: generateMockHistory() };
+        const localData = loadState();
+        let newState: AppState = INITIAL_STATE;
+        if (localData) {
+            newState = {
+                ...INITIAL_STATE,
+                ...localData,
+                history: stripSeededMockHistory(localData.history || []),
+                view: localData.userProfile ? 'DASHBOARD' : 'LANDING',
+            };
+            if (newState.userProfile && !newState.userProfile.customHabits) {
+                newState.userProfile = { ...newState.userProfile, customHabits: [] };
             }
+        }
+        setState(withStreak(newState));
+        setIsInitialized(true);
+    }, []);
 
-            // Supabase Sync
-            if (typeof window !== 'undefined') {
-                const supabase = getClient();
-                if (supabase) {
-                    try {
-                        const { data: { session } } = await supabase.auth.getSession();
-                        if (session) {
-                            const { data: cloudData, error } = await fetchUserData();
-                            if (cloudData && !error) {
-                                console.log("Loaded data from cloud");
-                                newState = { ...cloudData, view: newState.view === 'LANDING' ? 'DASHBOARD' : cloudData.view };
-                                if (newState.userProfile) newState.userProfile.email = session.user.email;
-                                if (newState.userProfile && !newState.userProfile.customHabits) {
-                                    newState.userProfile.customHabits = [];
-                                }
-                            }
-                        }
-                    } catch (e) {
-                        console.error("Cloud fetch failed", e);
+    const pullCloudData = useCallback(async (session: Session) => {
+        if (pulledForUser.current === session.user.id) return;
+        try {
+            const { data: cloudData, error } = await fetchUserData();
+            const noRowYet = (error as { code?: string } | null)?.code === 'PGRST116';
+            if (cloudData && !error) {
+                setState(prev => {
+                    const loaded: AppState = {
+                        ...cloudData,
+                        history: stripSeededMockHistory(cloudData.history || []),
+                        view: prev.view === 'LANDING' ? 'DASHBOARD' : cloudData.view,
+                    };
+                    if (loaded.userProfile) {
+                        loaded.userProfile = {
+                            ...loaded.userProfile,
+                            email: session.user.email,
+                            customHabits: loaded.userProfile.customHabits || [],
+                        };
                     }
-                }
+                    return withStreak(loaded);
+                });
             }
-
-            if (newState.userProfile) {
-                const streak = calculateStreak(newState.history, newState.currentDayPlan);
-                newState.userProfile.streak = streak;
+            if (!error || noRowYet) {
+                pulledForUser.current = session.user.id;
+                setSyncReady(true);
             }
-
-            setState(newState);
-            setIsInitialized(true);
-        };
-
-        if (typeof window !== 'undefined') {
-            initApp();
+        } catch (e) {
+            console.error('Cloud fetch failed', e);
         }
     }, []);
 
-    // Save Persistence
+    // Track the cloud session (initial session, sign-in, sign-out).
     useEffect(() => {
-        if (isInitialized && typeof window !== 'undefined') {
-            saveState(state);
-            const supabase = getClient();
-            if (supabase && state.userProfile?.email) {
-                syncUserData(state).catch(err => console.error("Sync failed", err));
+        if (!isInitialized) return;
+        const supabase = getClient();
+        if (!supabase) return;
+        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+            setIsSignedIn(Boolean(session));
+            if (session) {
+                void pullCloudData(session);
+            } else {
+                pulledForUser.current = null;
+                setSyncReady(false);
             }
+        });
+        return () => data.subscription.unsubscribe();
+    }, [isInitialized, pullCloudData]);
+
+    // Save locally on every change; sync to the cloud (debounced) only when signed in.
+    useEffect(() => {
+        if (!isInitialized || typeof window === 'undefined') return;
+        saveState(state);
+        if (!isSignedIn || !syncReady) return;
+        const timer = setTimeout(() => {
+            syncUserData(state).catch(err => console.error('Sync failed', err));
+        }, 2000);
+        return () => clearTimeout(timer);
+    }, [state, isInitialized, isSignedIn, syncReady]);
+
+    const signOut = async (clearDevice: boolean) => {
+        const supabase = getClient();
+        if (supabase) await supabase.auth.signOut();
+        setIsSignedIn(false);
+        setSyncReady(false);
+        pulledForUser.current = null;
+        if (clearDevice) {
+            clearSavedState();
+            clearGeminiKey();
+            setState(INITIAL_STATE);
         }
-    }, [state, isInitialized]);
+    };
 
     const updateState = (updates: Partial<AppState>) => {
         setState(prev => {
@@ -249,7 +264,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
             userProfile: { ...profile, xp: 0, streak: 0, customHabits: [], themeMode: guestThemeMode },
             roadmap: roadmap,
             currentDayPlan: {
-                id: new Date().toISOString().split('T')[0],
+                id: toLocalDateKey(),
                 date: new Date().toISOString(),
                 tasks: day1Tasks as any,
                 energyLevel: 'MEDIUM',
@@ -307,7 +322,9 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
             addVideoCourse,
             deleteVideoCourse,
             updateVideoProgress,
-            saveVideoNote
+            saveVideoNote,
+            isSignedIn,
+            signOut
         }}>
             {children}
         </TrackerContext.Provider>

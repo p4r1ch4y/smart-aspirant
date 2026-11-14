@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useTracker } from '@/context/TrackerContext';
+import { toLocalDateKey } from '@/utils/date';
 
 // Types
 interface Note {
@@ -78,7 +79,7 @@ export default function LibraryPage() {
             id: Date.now().toString(),
             title: newNote.title,
             content: newNote.content,
-            date: new Date().toISOString().split('T')[0],
+            date: toLocalDateKey(),
             type: 'custom',
             tags: ['Personal']
         };
@@ -94,7 +95,7 @@ export default function LibraryPage() {
             title: newResource.title,
             type: newResource.type,
             url: newResource.url.startsWith('http') ? newResource.url : `https://${newResource.url}`,
-            date: new Date().toISOString().split('T')[0]
+            date: toLocalDateKey()
         };
         setResources([resource, ...resources]);
         setNewResource({ title: '', url: '', type: 'Website' });

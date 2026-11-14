@@ -34,3 +34,12 @@ export const validateState = (data: any): data is AppState => {
 
   return hasProfile && hasRoadmap && hasHistory && hasBacklog;
 };
+
+/** Removes this device's saved copy of the app state. */
+export const clearSavedState = () => {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // storage blocked; nothing to clear
+  }
+};
