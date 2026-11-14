@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { TaskStatus } from '@/types/tracker';
 import WeeklyHoursChart from '@/components/WeeklyHoursChart';
 import OptimizationInsightCard from '@/components/OptimizationInsightCard';
+import { toLocalDateKey } from '@/utils/date';
 
 const SUBJECTS = ['Polity', 'History', 'Geography', 'Economy', 'Environment', 'Science & Tech', 'Ethics', 'CSAT', 'Current Affairs'];
 
@@ -56,7 +57,7 @@ export default function TrackerPage() {
         };
 
         // Logic to append to history (today)
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = toLocalDateKey();
         const historyCopy = [...state.history];
         const todayIndex = historyCopy.findIndex(d => d.id === todayStr);
 
@@ -104,7 +105,7 @@ export default function TrackerPage() {
                     <div className="bg-surface-light dark:bg-surface-dark px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-800 text-center">
                         <div className="text-xs text-gray-500 uppercase font-bold">Today</div>
                         <div className="text-xl font-bold text-primary">
-                            {state.history.find(d => d.id === new Date().toISOString().split('T')[0])?.tasks.reduce((acc, t) => acc + t.durationMinutes, 0) || 0}m
+                            {state.history.find(d => d.id === toLocalDateKey())?.tasks.reduce((acc, t) => acc + t.durationMinutes, 0) || 0}m
                         </div>
                     </div>
                     <div className="bg-surface-light dark:bg-surface-dark px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-800 text-center">

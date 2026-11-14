@@ -5,6 +5,7 @@ import { Button } from './Button';
 import { validateState } from '@/utils/storage';
 import { getSupabaseConfig, saveSupabaseConfig, getClient } from '@/services/supabase';
 import { AuthModal } from './AuthModal';
+import { toLocalDateKey } from '@/utils/date';
 
 interface Props {
   state: AppState;
@@ -44,7 +45,7 @@ export const DataSettings: React.FC<Props> = ({ state, onImport, onClose }) => {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
     const downloadAnchorNode = document.createElement('a');
     downloadAnchorNode.setAttribute("href", dataStr);
-    downloadAnchorNode.setAttribute("download", `gemini-planner-backup-${new Date().toISOString().split('T')[0]}.json`);
+    downloadAnchorNode.setAttribute("download", `gemini-planner-backup-${toLocalDateKey()}.json`);
     document.body.appendChild(downloadAnchorNode);
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
