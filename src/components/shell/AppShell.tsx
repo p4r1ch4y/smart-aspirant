@@ -9,6 +9,7 @@ import { MoreSheet } from './MoreSheet';
 import { NavRail } from './NavRail';
 import { SideNav } from './SideNav';
 import { TopBar } from './TopBar';
+import { WellnessHost } from '@/components/wellness/WellnessHost';
 
 /**
  * Responsive shell. < 640 px: top bar + bottom tab bar. 640-1279 px: 80 px rail. >= 1280 px: 256 px sidebar.
@@ -33,6 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {children}
                 </main>
             </div>
+            <WellnessHost />
             <BottomTabBar onMore={() => setMoreOpen(true)} moreOpen={moreOpen} />
             <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} onLogout={() => setLogoutOpen(true)} />
             {isSignedIn || logoutOpen ? <LogoutSheet open={logoutOpen} onClose={() => setLogoutOpen(false)} /> : null}

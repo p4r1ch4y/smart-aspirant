@@ -3,6 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import AiKeySettings from '@/components/settings/AiKeySettings';
+import ProfileSettings from '@/components/settings/ProfileSettings';
+import { WellnessSettings } from '@/components/wellness/WellnessSettings';
 import { ThemeToggle } from '@/design-kit/theme/ThemeToggle';
 import { useTheme } from '@/design-kit/theme/useTheme';
 import { ACCENTS } from '@/design-kit/theme/themeCore';
@@ -28,6 +30,8 @@ export default function SettingsPage() {
                 <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">Settings</h2>
                 <p className="text-gray-500 dark:text-gray-400 mt-2">Customize your experience and explore all features.</p>
             </div>
+
+            <ProfileSettings />
 
             {/* Theme Selection */}
             <section className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm">
@@ -67,6 +71,8 @@ export default function SettingsPage() {
             </section>
 
             <AiKeySettings />
+
+            <WellnessSettings />
 
             {/* Sitemap / Routes */}
             <section className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm">
