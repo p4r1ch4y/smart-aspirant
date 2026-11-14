@@ -1,16 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import AiKeySettings from '@/components/settings/AiKeySettings';
-
-const THEMES = [
-    { id: 'default', name: 'Original Blue', color: '#1387ec' },
-    { id: 'paper', name: 'Paper Yellow', color: '#eab308' },
-    { id: 'deep-blue', name: 'Deep Blue', color: '#2563eb' },
-    { id: 'forest', name: 'Forest Green', color: '#16a34a' },
-    { id: 'orange', name: 'Focus Orange', color: '#ea580c' },
-];
+import { ThemeToggle } from '@/design-kit/theme/ThemeToggle';
+import { useTheme } from '@/design-kit/theme/useTheme';
+import { ACCENTS } from '@/design-kit/theme/themeCore';
 
 const ROUTES = [
     { name: 'Dashboard', path: '/dashboard', icon: 'dashboard', desc: 'Main overview' },
@@ -25,19 +20,7 @@ const ROUTES = [
 ];
 
 export default function SettingsPage() {
-    const [currentTheme, setCurrentTheme] = useState('default');
-
-    useEffect(() => {
-        const savedTheme = localStorage.getItem('app-theme') || 'default';
-        setCurrentTheme(savedTheme);
-        document.documentElement.setAttribute('data-theme', savedTheme);
-    }, []);
-
-    const handleThemeChange = (themeId: string) => {
-        setCurrentTheme(themeId);
-        document.documentElement.setAttribute('data-theme', themeId);
-        localStorage.setItem('app-theme', themeId);
-    };
+    const { accent, setAccent } = useTheme();
 
     return (
         <div className="max-w-4xl mx-auto space-y-10">
@@ -53,29 +36,33 @@ export default function SettingsPage() {
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white">Appearance</h3>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-                    {THEMES.map((theme) => (
-                        <button
-                            key={theme.id}
-                            onClick={() => handleThemeChange(theme.id)}
-                            className={`relative group flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all ${currentTheme === theme.id
-                                ? 'border-primary bg-primary/5'
-                                : 'border-transparent bg-gray-50 dark:bg-black/20 hover:border-gray-200 dark:hover:border-gray-700'
-                                }`}
-                        >
-                            <div
-                                className="w-12 h-12 rounded-full shadow-sm flex items-center justify-center transform group-hover:scale-110 transition-transform"
-                                style={{ backgroundColor: theme.color }}
-                            >
-                                {currentTheme === theme.id && (
-                                    <span className="material-symbols-outlined text-white font-bold">check</span>
-                                )}
-                            </div>
-                            <span className={`text-sm font-medium ${currentTheme === theme.id ? 'text-primary' : 'text-gray-600 dark:text-gray-400'}`}>
-                                {theme.name}
-                            </span>
-                        </button>
-                    ))}
+                <div className="space-y-6">
+                    <div>
+                        <p className="text-sm font-medium text-muted mb-2">Colour mode</p>
+                        <ThemeToggle className="w-full sm:w-auto" />
+                    </div>
+                    <div>
+                        <p id="accent-label" className="text-sm font-medium text-muted mb-2">Accent colour</p>
+                        <div role="radiogroup" aria-labelledby="accent-label" className="flex flex-wrap gap-3">
+                            {ACCENTS.map((a) => (
+                                <button
+                                    key={a.id}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={accent === a.id}
+                                    aria-label={a.name}
+                                    title={a.name}
+                                    onClick={() => setAccent(a.id)}
+                                    className={`flex size-11 items-center justify-center rounded-full border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${accent === a.id ? 'border-text' : 'border-transparent'}`}
+                                >
+                                    <span className="flex size-8 items-center justify-center rounded-full" style={{ backgroundColor: a.color }}>
+                                        {accent === a.id && <span aria-hidden="true" className="material-symbols-outlined text-white text-lg">check</span>}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                        <p className="text-sm text-muted mt-2">{ACCENTS.find((a) => a.id === accent)?.name}</p>
+                    </div>
                 </div>
             </section>
 

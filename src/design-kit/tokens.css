@@ -1,0 +1,126 @@
+/*
+ * Smart Aspirant design kit tokens. Source of truth: docs/design/ui-blueprint.md.
+ * Imported by src/app/globals.css right after Tailwind.
+ */
+
+/* The `dark:` variant follows the .dark class on <html>, not the OS media query. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic tokens (docs/design/ui-blueprint.md section 4). Light values live here;
+ * dark values override the same variables under .dark below.
+ */
+@theme {
+    /* #0f74d1: brand blue deepened so white button text passes WCAG AA (4.7:1). */
+    --color-primary: #0f74d1;
+    --color-on-primary: #ffffff;
+    --color-on-danger: #ffffff;
+    --color-bg: #f6f7f8;
+    --color-surface: #ffffff;
+    --color-surface-2: #f1f4f7;
+    --color-border: #e3e8ee;
+    --color-text: #0f172a;
+    --color-muted: #5b6b7c;
+    --color-success: #16a34a;
+    --color-warning: #d97706;
+    --color-danger: #dc2626;
+
+    /* Legacy names used by older screens, mapped onto the new palette. */
+    --color-background-light: var(--color-bg);
+    --color-background-dark: var(--color-bg);
+    --color-surface-light: var(--color-surface);
+    --color-surface-dark: var(--color-surface);
+    --color-surface-dark-hover: var(--color-surface-2);
+
+    --font-display: "Public Sans", sans-serif;
+
+    --radius-control: 0.75rem;
+    --radius-card: 1rem;
+    --radius-sheet: 1.5rem;
+    --shadow-float: 0 12px 32px -8px rgb(0 0 0 / 0.3);
+
+    --animate-sheet-up: sheet-up 220ms ease-out;
+    --animate-sheet-pop: sheet-pop 180ms ease-out;
+    --animate-toast-in: toast-in 200ms ease-out;
+
+    @keyframes sheet-up {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+    }
+    @keyframes sheet-pop {
+        from { opacity: 0; transform: scale(0.97); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes toast-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
+
+:root {
+    color-scheme: light;
+}
+
+.dark {
+    color-scheme: dark;
+    --color-primary: #3b9cf2;
+    /* Light primaries in dark mode take dark text for AA contrast. */
+    --color-on-primary: #0b1620;
+    --color-on-danger: #1a0505;
+    --color-bg: #0e1720;
+    --color-surface: #17222d;
+    --color-surface-2: #1f2c38;
+    --color-border: #2a3846;
+    --color-text: #e8eef4;
+    --color-muted: #93a4b5;
+    --color-success: #22c55e;
+    --color-warning: #f59e0b;
+    --color-danger: #f87171;
+}
+
+/* Accent overrides (after .dark so they win). data-theme is the legacy attribute.
+ * Each accent has a light-mode value that carries white text and a lighter dark-mode
+ * value that carries dark text, so buttons pass WCAG AA in both modes. */
+[data-accent='paper'],
+[data-theme='paper'] {
+    --color-primary: #eab308;
+    --color-on-primary: #1f1600;
+}
+
+[data-accent='deep-blue'],
+[data-theme='deep-blue'] {
+    --color-primary: #2563eb;
+}
+.dark[data-accent='deep-blue'],
+.dark[data-theme='deep-blue'] {
+    --color-primary: #60a5fa;
+}
+
+[data-accent='forest'],
+[data-theme='forest'] {
+    --color-primary: #15803d;
+}
+.dark[data-accent='forest'],
+.dark[data-theme='forest'] {
+    --color-primary: #4ade80;
+}
+
+[data-accent='orange'],
+[data-theme='orange'] {
+    --color-primary: #c2410c;
+}
+.dark[data-accent='orange'],
+.dark[data-theme='orange'] {
+    --color-primary: #fb923c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
