@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "id": "sbi-clerk",
+  "name": "Junior Associates (Customer Support and Sales)",
+  "shortName": "SBI Clerk",
+  "body": "State Bank of India",
+  "family": "banking",
+  "officialSite": "https://sbi.bank.in",
+  "stages": [
+    {
+      "id": "phase-i-preliminary",
+      "name": "Phase-I Preliminary",
+      "shortName": "Prelims",
+      "papers": [
+        {
+          "id": "english-language",
+          "name": "English Language",
+          "marks": 30,
+          "durationMin": 20,
+          "questions": 30,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "english-language",
+              "name": "English Language",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "numerical-ability",
+          "name": "Numerical Ability",
+          "marks": 35,
+          "durationMin": 20,
+          "questions": 35,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "numerical-ability",
+              "name": "Numerical Ability",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "reasoning-ability",
+          "name": "Reasoning Ability",
+          "marks": 35,
+          "durationMin": 20,
+          "questions": 35,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning-ability",
+              "name": "Reasoning Ability",
+              "topics": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-ii-main",
+      "name": "Phase-II Main",
+      "shortName": "Mains",
+      "papers": [
+        {
+          "id": "general-financial-awareness",
+          "name": "General Financial Awareness",
+          "marks": 50,
+          "durationMin": 35,
+          "questions": 50,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "general-financial-awareness",
+              "name": "General/ Financial Awareness",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "general-english",
+          "name": "General English",
+          "marks": 40,
+          "durationMin": 35,
+          "questions": 40,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "general-english",
+              "name": "General English",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "quantitative-aptitude",
+          "name": "Quantitative Aptitude",
+          "marks": 50,
+          "durationMin": 45,
+          "questions": 50,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "quantitative-aptitude",
+              "name": "Quantitative Aptitude",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "reasoning-ability-and-computer-aptitude",
+          "name": "Reasoning Ability and Computer Aptitude",
+          "marks": 60,
+          "durationMin": 45,
+          "questions": 50,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning-ability-and-computer-aptitude",
+              "name": "Reasoning Ability and Computer Aptitude",
+              "topics": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-iii-local-language-proficiency-test",
+      "name": "Phase-III Local Language Proficiency Test",
+      "shortName": "LLPT",
+      "papers": [
+        {
+          "id": "local-language-proficiency-test-llpt",
+          "name": "Local Language Proficiency Test (LLPT)",
+          "marks": null,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": true,
+          "mode": "other",
+          "subjects": []
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "year": 2026,
+      "stageDates": {
+        "phase-i-preliminary": "2026-09-26"
+      },
+      "notes": "Tentative: SBI notice says preliminary on 26.09.2026 and 27.09.2026 (first day shown). Advertisement gives Main as tentatively November 2026 only.",
+      "sources": [
+        {
+          "url": "https://sbi.bank.in/web/careers/current-openings",
+          "title": "SBI Current Openings (notice for CRPD/CR/2026-27/17)",
+          "quote": "THE ONLINE PRELIMINARY EXAMINATION IS TENTATIVELY SCHEDULED FOR 26.09.2026 & 27.09.2026",
+          "accessed": "2026-11-15"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://sbi.bank.in/webfiles/uploads/files_2627/08/JA_2026_Detailed_Advt_Eng.pdf",
+      "title": "SBI Detailed Advertisement CRPD/CR/2026-27/17 (Junior Associates, Customer Support and Sales)",
+      "quote": "No minimum qualifying marks are prescribed for individual test OR for aggregate score.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://sbi.bank.in/webfiles/uploads/files_2627/08/JA_2026_Detailed_Advt_Eng.pdf",
+      "title": "SBI Advertisement CRPD/CR/2026-27/17, penalty",
+      "quote": "1/4th of mark assigned for question will be deducted for each wrong answer",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://sbi.bank.in/webfiles/uploads/files_2627/08/JA_2026_Detailed_Advt_Eng.pdf",
+      "title": "SBI Advertisement CRPD/CR/2026-27/17, local language",
+      "quote": "Local Language Proficiency Test (LLPT)",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://sbi.bank.in/webfiles/uploads/files_2627/08/JA_2026_Detailed_Advt_Eng.pdf",
+      "title": "SBI Advertisement CRPD/CR/2026-27/17, final merit",
+      "quote": "The marks obtained in the Preliminary Examination (Phase-I) will not be added",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://sbi.bank.in/web/careers/current-openings",
+      "title": "SBI Current Openings (notice for CRPD/CR/2026-27/17)",
+      "quote": "THE ONLINE PRELIMINARY EXAMINATION IS TENTATIVELY SCHEDULED FOR 26.09.2026 & 27.09.2026",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

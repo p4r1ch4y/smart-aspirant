@@ -1,0 +1,1035 @@
+{
+  "schemaVersion": 1,
+  "id": "ssc-cgl",
+  "name": "Combined Graduate Level Examination",
+  "shortName": "SSC CGL",
+  "body": "Staff Selection Commission",
+  "family": "ssc",
+  "officialSite": "https://ssc.gov.in",
+  "stages": [
+    {
+      "id": "tier-1",
+      "name": "Tier-I (Computer Based Examination)",
+      "shortName": "Tier 1",
+      "papers": [
+        {
+          "id": "tier-1-cbe",
+          "name": "Tier-I Computer Based Examination",
+          "marks": 200,
+          "durationMin": 60,
+          "questions": 100,
+          "negativeMarking": "0.50 marks for each wrong answer",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning",
+              "name": "General Intelligence and Reasoning (25 questions, 50 marks)",
+              "topics": [
+                {
+                  "id": "analogy",
+                  "name": "Analogy",
+                  "tags": [
+                    "reasoning.analogy"
+                  ],
+                  "subtopics": [
+                    "Semantic analogy",
+                    "Symbolic/Number analogy",
+                    "Figural analogy"
+                  ]
+                },
+                {
+                  "id": "classification",
+                  "name": "Classification",
+                  "tags": [
+                    "reasoning.classification"
+                  ],
+                  "subtopics": [
+                    "Semantic classification",
+                    "Symbolic/Number classification",
+                    "Figural classification"
+                  ]
+                },
+                {
+                  "id": "series",
+                  "name": "Series",
+                  "tags": [
+                    "reasoning.series"
+                  ],
+                  "subtopics": [
+                    "Semantic series",
+                    "Number series",
+                    "Figural series"
+                  ]
+                },
+                {
+                  "id": "coding-decoding",
+                  "name": "Coding and decoding",
+                  "tags": [
+                    "reasoning.coding-decoding"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "venn-diagrams",
+                  "name": "Venn diagrams",
+                  "tags": [
+                    "reasoning.venn-diagrams"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "non-verbal",
+                  "name": "Non-verbal and spatial reasoning",
+                  "tags": [
+                    "reasoning.non-verbal"
+                  ],
+                  "subtopics": [
+                    "Space orientation",
+                    "Punched hole/pattern-folding and unfolding",
+                    "Figural pattern-folding and completion",
+                    "Embedded figures"
+                  ]
+                },
+                {
+                  "id": "verbal-misc",
+                  "name": "Other reasoning topics",
+                  "tags": [],
+                  "subtopics": [
+                    "Symbolic operations",
+                    "Trends",
+                    "Drawing inferences",
+                    "Critical thinking",
+                    "Problem solving",
+                    "Emotional intelligence",
+                    "Word building",
+                    "Social intelligence",
+                    "Numerical operations"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ga",
+              "name": "General Awareness (25 questions, 50 marks)",
+              "topics": [
+                {
+                  "id": "general-awareness",
+                  "name": "General awareness",
+                  "tags": [
+                    "ga.current-affairs",
+                    "ga.static-gk"
+                  ],
+                  "subtopics": [
+                    "Awareness of the environment around the candidate and its application to society",
+                    "Current events",
+                    "Everyday observation and experience in their scientific aspect",
+                    "India and its neighbouring countries: History, Culture, Geography, Economic scene, General policy, Scientific research"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "quant",
+              "name": "Quantitative Aptitude (25 questions, 50 marks)",
+              "topics": [
+                {
+                  "id": "number-system",
+                  "name": "Number systems",
+                  "tags": [
+                    "quant.number-system"
+                  ],
+                  "subtopics": [
+                    "Computation of whole numbers, decimals and fractions",
+                    "Relationship between numbers"
+                  ]
+                },
+                {
+                  "id": "percentage",
+                  "name": "Percentages",
+                  "tags": [
+                    "quant.percentage"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "ratio-proportion",
+                  "name": "Ratio and proportion",
+                  "tags": [
+                    "quant.ratio-proportion"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "square-roots",
+                  "name": "Square roots",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "average",
+                  "name": "Averages",
+                  "tags": [
+                    "quant.average"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "interest",
+                  "name": "Interest (simple and compound)",
+                  "tags": [
+                    "quant.interest"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "profit-loss",
+                  "name": "Profit and loss, discount",
+                  "tags": [
+                    "quant.profit-loss"
+                  ],
+                  "subtopics": [
+                    "Discount"
+                  ]
+                },
+                {
+                  "id": "partnership",
+                  "name": "Partnership business",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "mixture-alligation",
+                  "name": "Mixture and alligation",
+                  "tags": [
+                    "quant.mixture-alligation"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-distance",
+                  "name": "Time and distance",
+                  "tags": [
+                    "quant.time-speed-distance"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-work",
+                  "name": "Time and work",
+                  "tags": [
+                    "quant.time-work"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "algebra",
+                  "name": "Algebra",
+                  "tags": [
+                    "quant.algebra"
+                  ],
+                  "subtopics": [
+                    "Basic algebraic identities of school algebra",
+                    "Elementary surds (simple problems)",
+                    "Graphs of linear equations"
+                  ]
+                },
+                {
+                  "id": "geometry",
+                  "name": "Geometry",
+                  "tags": [
+                    "quant.geometry"
+                  ],
+                  "subtopics": [
+                    "Triangle and its various kinds of centres",
+                    "Congruence and similarity of triangles",
+                    "Circle and its chords, tangents, angles subtended by chords",
+                    "Common tangents to two or more circles"
+                  ]
+                },
+                {
+                  "id": "mensuration",
+                  "name": "Mensuration",
+                  "tags": [
+                    "quant.mensuration"
+                  ],
+                  "subtopics": [
+                    "Triangle",
+                    "Quadrilaterals",
+                    "Regular polygons",
+                    "Circle",
+                    "Right prism",
+                    "Right circular cone",
+                    "Right circular cylinder",
+                    "Sphere",
+                    "Hemispheres",
+                    "Rectangular parallelepiped",
+                    "Regular right pyramid with triangular or square base"
+                  ]
+                },
+                {
+                  "id": "trigonometry",
+                  "name": "Trigonometry",
+                  "tags": [
+                    "quant.trigonometry"
+                  ],
+                  "subtopics": [
+                    "Trigonometric ratios",
+                    "Degree and radian measures",
+                    "Standard identities",
+                    "Complementary angles",
+                    "Heights and distances (simple problems only)"
+                  ]
+                },
+                {
+                  "id": "statistical-charts",
+                  "name": "Statistical charts",
+                  "tags": [
+                    "quant.data-interpretation"
+                  ],
+                  "subtopics": [
+                    "Histogram",
+                    "Frequency polygon",
+                    "Bar diagram",
+                    "Pie chart"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "english",
+              "name": "English Comprehension (25 questions, 50 marks)",
+              "topics": [
+                {
+                  "id": "english-comprehension",
+                  "name": "English comprehension and writing ability",
+                  "tags": [
+                    "english.reading-comprehension",
+                    "english.grammar"
+                  ],
+                  "subtopics": [
+                    "Ability to understand correct English",
+                    "Basic comprehension and writing ability"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tier-2",
+      "name": "Tier-II (Computer Based Examination)",
+      "shortName": "Tier 2",
+      "papers": [
+        {
+          "id": "paper-1",
+          "name": "Paper-I (Session-I sections I to III, then Session-II DEST)",
+          "marks": 450,
+          "durationMin": 135,
+          "questions": 150,
+          "negativeMarking": "1 mark for each wrong answer in Section-I, Section-II and Section-III",
+          "qualifying": false,
+          "mode": "mixed",
+          "subjects": [
+            {
+              "id": "maths",
+              "name": "Section-I A: Mathematical Abilities (30 questions, 90 marks)",
+              "topics": [
+                {
+                  "id": "number-system",
+                  "name": "Number systems",
+                  "tags": [
+                    "quant.number-system"
+                  ],
+                  "subtopics": [
+                    "Computation of whole numbers, decimals and fractions",
+                    "Relationship between numbers"
+                  ]
+                },
+                {
+                  "id": "percentage",
+                  "name": "Percentages",
+                  "tags": [
+                    "quant.percentage"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "ratio-proportion",
+                  "name": "Ratio and proportion",
+                  "tags": [
+                    "quant.ratio-proportion"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "square-roots",
+                  "name": "Square roots",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "average",
+                  "name": "Averages",
+                  "tags": [
+                    "quant.average"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "interest",
+                  "name": "Interest (simple and compound)",
+                  "tags": [
+                    "quant.interest"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "profit-loss",
+                  "name": "Profit and loss, discount",
+                  "tags": [
+                    "quant.profit-loss"
+                  ],
+                  "subtopics": [
+                    "Discount"
+                  ]
+                },
+                {
+                  "id": "partnership",
+                  "name": "Partnership business",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "mixture-alligation",
+                  "name": "Mixture and alligation",
+                  "tags": [
+                    "quant.mixture-alligation"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-distance",
+                  "name": "Time and distance",
+                  "tags": [
+                    "quant.time-speed-distance"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-work",
+                  "name": "Time and work",
+                  "tags": [
+                    "quant.time-work"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "algebra",
+                  "name": "Algebra",
+                  "tags": [
+                    "quant.algebra"
+                  ],
+                  "subtopics": [
+                    "Basic algebraic identities of school algebra",
+                    "Elementary surds (simple problems)",
+                    "Graphs of linear equations"
+                  ]
+                },
+                {
+                  "id": "geometry",
+                  "name": "Geometry",
+                  "tags": [
+                    "quant.geometry"
+                  ],
+                  "subtopics": [
+                    "Triangle and its various kinds of centres",
+                    "Congruence and similarity of triangles",
+                    "Circle and its chords, tangents, angles subtended by chords",
+                    "Common tangents to two or more circles"
+                  ]
+                },
+                {
+                  "id": "mensuration",
+                  "name": "Mensuration",
+                  "tags": [
+                    "quant.mensuration"
+                  ],
+                  "subtopics": [
+                    "Triangle",
+                    "Quadrilaterals",
+                    "Regular polygons",
+                    "Circle",
+                    "Right prism",
+                    "Right circular cone",
+                    "Right circular cylinder",
+                    "Sphere",
+                    "Hemispheres",
+                    "Rectangular parallelepiped",
+                    "Regular right pyramid with triangular or square base"
+                  ]
+                },
+                {
+                  "id": "trigonometry",
+                  "name": "Trigonometry",
+                  "tags": [
+                    "quant.trigonometry"
+                  ],
+                  "subtopics": [
+                    "Trigonometric ratios",
+                    "Degree and radian measures",
+                    "Standard identities",
+                    "Complementary angles",
+                    "Heights and distances (simple problems only)"
+                  ]
+                },
+                {
+                  "id": "statistics-probability",
+                  "name": "Statistics and probability",
+                  "tags": [
+                    "quant.statistics",
+                    "quant.probability",
+                    "quant.data-interpretation"
+                  ],
+                  "subtopics": [
+                    "Histogram",
+                    "Frequency polygon",
+                    "Bar diagram",
+                    "Pie chart",
+                    "Mean, median, mode, standard deviation",
+                    "Calculation of simple probabilities"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "reasoning",
+              "name": "Section-I B: Reasoning and General Intelligence (30 questions, 90 marks)",
+              "topics": [
+                {
+                  "id": "analogy",
+                  "name": "Analogy",
+                  "tags": [
+                    "reasoning.analogy"
+                  ],
+                  "subtopics": [
+                    "Semantic analogy",
+                    "Symbolic/Number analogy",
+                    "Figural analogy"
+                  ]
+                },
+                {
+                  "id": "classification",
+                  "name": "Classification",
+                  "tags": [
+                    "reasoning.classification"
+                  ],
+                  "subtopics": [
+                    "Semantic classification",
+                    "Symbolic/Number classification",
+                    "Figural classification"
+                  ]
+                },
+                {
+                  "id": "series",
+                  "name": "Series",
+                  "tags": [
+                    "reasoning.series"
+                  ],
+                  "subtopics": [
+                    "Semantic series",
+                    "Number series",
+                    "Figural series"
+                  ]
+                },
+                {
+                  "id": "coding-decoding",
+                  "name": "Coding and decoding",
+                  "tags": [
+                    "reasoning.coding-decoding"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "venn-diagrams",
+                  "name": "Venn diagrams",
+                  "tags": [
+                    "reasoning.venn-diagrams"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "non-verbal",
+                  "name": "Non-verbal and spatial reasoning",
+                  "tags": [
+                    "reasoning.non-verbal"
+                  ],
+                  "subtopics": [
+                    "Space orientation",
+                    "Punched hole/pattern-folding and unfolding",
+                    "Figural pattern-folding and completion",
+                    "Embedded figures"
+                  ]
+                },
+                {
+                  "id": "verbal-misc",
+                  "name": "Other reasoning topics",
+                  "tags": [],
+                  "subtopics": [
+                    "Symbolic operations",
+                    "Trends",
+                    "Drawing inferences",
+                    "Critical thinking",
+                    "Problem solving",
+                    "Emotional intelligence",
+                    "Word building",
+                    "Social intelligence",
+                    "Numerical operations"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "english",
+              "name": "Section-II A: English Language and Comprehension (45 questions, 135 marks)",
+              "topics": [
+                {
+                  "id": "vocabulary",
+                  "name": "Vocabulary and usage",
+                  "tags": [
+                    "english.vocabulary"
+                  ],
+                  "subtopics": [
+                    "Synonyms/Homonyms",
+                    "Antonyms",
+                    "One word substitution"
+                  ]
+                },
+                {
+                  "id": "grammar",
+                  "name": "Grammar and sentence structure",
+                  "tags": [
+                    "english.grammar",
+                    "english.error-spotting",
+                    "english.fill-blanks",
+                    "english.sentence-improvement",
+                    "english.voice-narration"
+                  ],
+                  "subtopics": [
+                    "Spot the error",
+                    "Fill in the blanks",
+                    "Improvement of sentences",
+                    "Active/Passive voice of verbs",
+                    "Conversion into direct/indirect narration"
+                  ]
+                },
+                {
+                  "id": "spelling-idioms",
+                  "name": "Spellings, idioms and phrases",
+                  "tags": [
+                    "english.spelling",
+                    "english.idioms"
+                  ],
+                  "subtopics": [
+                    "Spellings/Detecting mis-spelt words",
+                    "Idioms and phrases"
+                  ]
+                },
+                {
+                  "id": "para-jumbles",
+                  "name": "Shuffling of sentences",
+                  "tags": [
+                    "english.para-jumbles"
+                  ],
+                  "subtopics": [
+                    "Shuffling of sentence parts",
+                    "Shuffling of sentences in a passage"
+                  ]
+                },
+                {
+                  "id": "cloze-comprehension",
+                  "name": "Cloze and comprehension passages",
+                  "tags": [
+                    "english.cloze-test",
+                    "english.reading-comprehension"
+                  ],
+                  "subtopics": [
+                    "Cloze passage",
+                    "Comprehension passage"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "ga",
+              "name": "Section-II B: General Awareness (25 questions, 75 marks)",
+              "topics": [
+                {
+                  "id": "general-awareness",
+                  "name": "General awareness",
+                  "tags": [
+                    "ga.current-affairs",
+                    "ga.static-gk"
+                  ],
+                  "subtopics": [
+                    "Awareness of the environment around the candidate and its application to society",
+                    "Current events",
+                    "Everyday observation and experience in their scientific aspect",
+                    "India and its neighbouring countries: History, Culture, Geography, Economic scene, General policy, Scientific research"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "computer",
+              "name": "Section-III: Computer Knowledge Test (20 questions, 60 marks, qualifying, 15 minutes)",
+              "topics": [
+                {
+                  "id": "computer-basics",
+                  "name": "Computer basics",
+                  "tags": [
+                    "computer.knowledge"
+                  ],
+                  "subtopics": [
+                    "Organization of a computer",
+                    "Central Processing Unit (CPU)",
+                    "Input/output devices",
+                    "Computer memory and memory organization",
+                    "Back up devices",
+                    "PORTs",
+                    "Windows Explorer",
+                    "Keyboard shortcuts"
+                  ]
+                },
+                {
+                  "id": "software",
+                  "name": "Software",
+                  "tags": [
+                    "computer.knowledge"
+                  ],
+                  "subtopics": [
+                    "Windows operating system",
+                    "Basics of Microsoft Office: MS Word, MS Excel, PowerPoint"
+                  ]
+                },
+                {
+                  "id": "internet-email",
+                  "name": "Working with internet and e-mails",
+                  "tags": [
+                    "computer.awareness"
+                  ],
+                  "subtopics": [
+                    "Web browsing and searching",
+                    "Downloading and uploading",
+                    "Managing an e-mail account",
+                    "e-Banking"
+                  ]
+                },
+                {
+                  "id": "networking-security",
+                  "name": "Basics of networking and cyber security",
+                  "tags": [
+                    "computer.awareness"
+                  ],
+                  "subtopics": [
+                    "Networking devices and protocols",
+                    "Network and information security threats (hacking, virus, worms, Trojan etc.) and preventive measures"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "dest",
+              "name": "Section-IV: Data Entry Speed Test (qualifying, 15 minutes, Session-II)",
+              "topics": [
+                {
+                  "id": "dest",
+                  "name": "Data Entry Speed Test",
+                  "tags": [],
+                  "subtopics": [
+                    "Passage of about 2000 key depressions in 15 minutes",
+                    "Qualifying in nature, mandatory for all posts"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paper-2-statistics",
+          "name": "Paper-II Statistics (only for JSO and Statistical Investigator Grade-II posts)",
+          "marks": 200,
+          "durationMin": 120,
+          "questions": 100,
+          "negativeMarking": "0.50 marks for each wrong answer",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "statistics",
+              "name": "Statistics",
+              "topics": [
+                {
+                  "id": "data-presentation",
+                  "name": "Collection, classification and presentation of statistical data",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": [
+                    "Primary and secondary data",
+                    "Methods of data collection",
+                    "Tabulation of data",
+                    "Graphs and charts",
+                    "Frequency distributions"
+                  ]
+                },
+                {
+                  "id": "central-tendency",
+                  "name": "Measures of central tendency",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": [
+                    "Mean, median and mode",
+                    "Partition values: quartiles, deciles, percentiles"
+                  ]
+                },
+                {
+                  "id": "dispersion",
+                  "name": "Measures of dispersion",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": [
+                    "Range, quartile deviation, mean deviation, standard deviation",
+                    "Measures of relative dispersion"
+                  ]
+                },
+                {
+                  "id": "moments-skewness",
+                  "name": "Moments, skewness and kurtosis",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "correlation-regression",
+                  "name": "Correlation and regression",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": [
+                    "Scatter diagram",
+                    "Simple correlation coefficient",
+                    "Simple regression lines",
+                    "Spearman rank correlation",
+                    "Multiple and partial correlation (three variables only)"
+                  ]
+                },
+                {
+                  "id": "probability-theory",
+                  "name": "Probability theory",
+                  "tags": [
+                    "quant.probability"
+                  ],
+                  "subtopics": [
+                    "Conditional probability",
+                    "Compound probability",
+                    "Independent events",
+                    "Bayes' theorem"
+                  ]
+                },
+                {
+                  "id": "random-variables",
+                  "name": "Random variable and probability distributions",
+                  "tags": [
+                    "quant.probability"
+                  ],
+                  "subtopics": [
+                    "Binomial, Poisson, Normal and Exponential distributions",
+                    "Expectation and variance",
+                    "Joint distribution of two random variables (discrete)"
+                  ]
+                },
+                {
+                  "id": "sampling",
+                  "name": "Sampling theory",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": [
+                    "Sampling and non-sampling errors",
+                    "Probability and non-probability sampling techniques",
+                    "Sample size decisions"
+                  ]
+                },
+                {
+                  "id": "inference",
+                  "name": "Statistical inference",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": [
+                    "Point and interval estimation",
+                    "Methods of estimation",
+                    "Testing of hypothesis",
+                    "Tests based on Z, t, Chi-square and F statistic",
+                    "Confidence intervals"
+                  ]
+                },
+                {
+                  "id": "anova",
+                  "name": "Analysis of variance",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": [
+                    "One-way and two-way classified data"
+                  ]
+                },
+                {
+                  "id": "time-series",
+                  "name": "Time series analysis",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "index-numbers",
+                  "name": "Index numbers",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": [
+                    "Cost of living index numbers",
+                    "Base shifting and splicing"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paper-3-finance-economics",
+          "name": "Paper-III General Studies (Finance and Economics) (only for Assistant Audit Officer and Assistant Accounts Officer posts)",
+          "marks": 200,
+          "durationMin": 120,
+          "questions": 100,
+          "negativeMarking": "0.50 marks for each wrong answer",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "finance-accounts",
+              "name": "Part A: Finance and Accounts (80 marks)",
+              "topics": [
+                {
+                  "id": "accounting-principles",
+                  "name": "Fundamental principles and basic concepts of accounting",
+                  "tags": [],
+                  "subtopics": [
+                    "Financial accounting: nature, scope, limitations",
+                    "Basic concepts and conventions, GAAP",
+                    "Single and double entry, books of original entry, bank reconciliation, journal, ledgers, trial balance",
+                    "Final accounts, depreciation accounting, valuation of inventories, non-profit organisations accounts, bills of exchange"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "economics-governance",
+              "name": "Part B: Economics and Governance (120 marks)",
+              "topics": [
+                {
+                  "id": "cag-finance-commission",
+                  "name": "CAG of India and Finance Commission",
+                  "tags": [
+                    "gs.governance"
+                  ],
+                  "subtopics": [
+                    "CAG: constitutional provisions, role and responsibility",
+                    "Finance Commission: role and functions"
+                  ]
+                },
+                {
+                  "id": "microeconomics",
+                  "name": "Basic economics and micro economics",
+                  "tags": [
+                    "gs.economy"
+                  ],
+                  "subtopics": [
+                    "Theory of demand and supply",
+                    "Theory of production and cost",
+                    "Forms of market and price determination"
+                  ]
+                },
+                {
+                  "id": "indian-economy",
+                  "name": "Indian economy and economic reforms",
+                  "tags": [
+                    "gs.economy"
+                  ],
+                  "subtopics": [
+                    "Role of agriculture, industry and services",
+                    "National income",
+                    "Population",
+                    "Poverty and unemployment",
+                    "Infrastructure",
+                    "Economic reforms since 1991"
+                  ]
+                },
+                {
+                  "id": "money-banking",
+                  "name": "Money and banking",
+                  "tags": [
+                    "gs.economy"
+                  ],
+                  "subtopics": [
+                    "Monetary/Fiscal policy, role of RBI",
+                    "Budget and fiscal deficits, balance of payments",
+                    "FRBM Act, 2003"
+                  ]
+                },
+                {
+                  "id": "it-governance",
+                  "name": "Role of Information Technology in governance",
+                  "tags": [
+                    "gs.governance"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cycles": [],
+  "sources": [
+    {
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2025.pdf",
+      "title": "SSC notice: Combined Graduate Level Examination, 2026",
+      "quote": "There will be negative marking of 0.50 marks for each wrong answer.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2025.pdf",
+      "title": "SSC notice: Combined Graduate Level Examination, 2026 (Tier-II scheme)",
+      "quote": "There will be negative marking of 1 mark for each wrong answer in Section-I, Section-II and Section-III",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2025.pdf",
+      "title": "SSC notice: Combined Graduate Level Examination, 2026 (Tier-II qualifying)",
+      "quote": "Section-III is mandatory for all posts but qualifying in nature.",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

@@ -2,6 +2,10 @@
 
 import React from 'react';
 import { useTracker } from '@/context/TrackerContext';
+import type { RoadmapItem } from '@/types/tracker';
+
+// Legacy day-plan shape that older roadmap data may carry.
+type LegacyRoadmapEntry = RoadmapItem & { day?: number; topics?: string[] };
 
 export default function CalendarExportButton() {
     const { state } = useTracker();
@@ -20,9 +24,11 @@ export default function CalendarExportButton() {
 
         const today = new Date();
 
-        state.roadmap.forEach((dayPlan: any, index: number) => {
+        state.roadmap.forEach((item, index) => {
+            const dayPlan: LegacyRoadmapEntry = item;
             // Skip if no topics
-            if (!dayPlan.topics || dayPlan.topics.length === 0) return;
+            const topics = dayPlan.topics;
+            if (!topics || topics.length === 0) return;
 
             const eventDate = new Date(today);
             eventDate.setDate(today.getDate() + index);
@@ -32,7 +38,7 @@ export default function CalendarExportButton() {
             const day = String(eventDate.getDate()).padStart(2, '0');
             const dateStr = `${year}${month}${day}`;
 
-            dayPlan.topics.forEach((topic: string) => {
+            topics.forEach((topic) => {
                 icsContent += "BEGIN:VEVENT\n";
                 // All day event for simplicity
                 icsContent += `DTSTART;VALUE=DATE:${dateStr}\n`;

@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "id": "sbi-po",
+  "name": "Probationary Officers",
+  "shortName": "SBI PO",
+  "body": "State Bank of India",
+  "family": "banking",
+  "officialSite": "https://sbi.bank.in",
+  "stages": [
+    {
+      "id": "phase-i-preliminary",
+      "name": "Phase-I Preliminary",
+      "shortName": "Prelims",
+      "papers": [
+        {
+          "id": "english-language",
+          "name": "English Language",
+          "marks": null,
+          "durationMin": 20,
+          "questions": 40,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "english-language",
+              "name": "English Language",
+              "topics": [
+                {
+                  "id": "grammar",
+                  "name": "Grammar",
+                  "tags": [
+                    "english.grammar"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "vocabulary-sentence-completion-synonyms-and-antonyms",
+                  "name": "Vocabulary, sentence completion, synonyms and antonyms",
+                  "tags": [
+                    "english.vocabulary"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "comprehension-of-a-passage",
+                  "name": "Comprehension of a passage",
+                  "tags": [
+                    "english.reading-comprehension"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quantitative-aptitude",
+          "name": "Quantitative Aptitude",
+          "marks": null,
+          "durationMin": 20,
+          "questions": 30,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "quantitative-aptitude",
+              "name": "Quantitative Aptitude",
+              "topics": [
+                {
+                  "id": "computation",
+                  "name": "Computation",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "quantitative-reasoning",
+                  "name": "Quantitative reasoning",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "interpretation-of-tables-and-graphs",
+                  "name": "Interpretation of tables and graphs",
+                  "tags": [
+                    "quant.data-interpretation"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reasoning-ability",
+          "name": "Reasoning Ability",
+          "marks": null,
+          "durationMin": 20,
+          "questions": 30,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning-ability",
+              "name": "Reasoning Ability",
+              "topics": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-ii-main",
+      "name": "Phase-II Main",
+      "shortName": "Mains",
+      "papers": [
+        {
+          "id": "reasoning-and-computer-aptitude",
+          "name": "Reasoning and Computer Aptitude",
+          "marks": 60,
+          "durationMin": 50,
+          "questions": 40,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning-and-computer-aptitude",
+              "name": "Reasoning and Computer Aptitude",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "data-analysis-and-interpretation",
+          "name": "Data Analysis and Interpretation",
+          "marks": 60,
+          "durationMin": 45,
+          "questions": 30,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "data-analysis-and-interpretation",
+              "name": "Data Analysis and Interpretation",
+              "topics": [
+                {
+                  "id": "computation",
+                  "name": "Computation",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "quantitative-reasoning",
+                  "name": "Quantitative reasoning",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "interpretation-of-tables-and-graphs",
+                  "name": "Interpretation of tables and graphs",
+                  "tags": [
+                    "quant.data-interpretation"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "general-awareness-economy-banking-knowledge",
+          "name": "General Awareness Economy Banking Knowledge",
+          "marks": 60,
+          "durationMin": 45,
+          "questions": 60,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "general-awareness-economy-banking-knowledge",
+              "name": "General Awareness / Economy / Banking Knowledge",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "english-language",
+          "name": "English Language",
+          "marks": 20,
+          "durationMin": 40,
+          "questions": 40,
+          "negativeMarking": "One fourth (1/4th) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "english-language",
+              "name": "English Language",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "descriptive-test-communication-skills",
+          "name": "Descriptive Test Communication Skills",
+          "marks": 30,
+          "durationMin": 30,
+          "questions": 3,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "communication-skills",
+              "name": "Communication Skills",
+              "topics": [
+                {
+                  "id": "emails-writing",
+                  "name": "Emails writing",
+                  "tags": [
+                    "english.descriptive"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "situation-analysis-writing",
+                  "name": "Situation Analysis writing",
+                  "tags": [
+                    "english.descriptive"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "report-writing-or-precis-writing",
+                  "name": "Report writing or Precis writing",
+                  "tags": [
+                    "english.descriptive"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phase-iii-psychometric-test-group-exercise-and-interview",
+      "name": "Phase-III Psychometric Test, Group Exercise and Interview",
+      "shortName": "Interview",
+      "papers": [
+        {
+          "id": "psychometric-test-personality-profiling",
+          "name": "Psychometric Test (personality profiling)",
+          "marks": null,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "other",
+          "subjects": []
+        },
+        {
+          "id": "group-exercise",
+          "name": "Group Exercise",
+          "marks": 20,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "other",
+          "subjects": []
+        },
+        {
+          "id": "personal-interview",
+          "name": "Personal Interview",
+          "marks": 30,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "interview",
+          "subjects": []
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "year": 2026,
+      "stageDates": {
+        "phase-ii-main": "2026-09-12"
+      },
+      "notes": "Main exam date printed on the SBI Main Acquaint Yourself Booklet for advertisement CRPD/PO/2026-27/09. Preliminary and Phase-III exact dates not found in fetched official documents.",
+      "sources": [
+        {
+          "url": "https://sbi.bank.in/documents/77530/59067274/02092026SBIPOMainsEnglish.pdf",
+          "title": "SBI PO Main Examination Acquaint Yourself Booklet (CRPD/PO/2026-27/09)",
+          "quote": "(Online Main Exam on 12.09.2026)",
+          "accessed": "2026-11-15"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://sbi.bank.in/documents/77530/57941/18062026_1_Detailed_Adv.2026.pdf/1f1a9532-8a2f-6e59-08a0-616d62a497b1",
+      "title": "SBI Detailed Advertisement CRPD/PO/2026-27/09 (Probationary Officers)",
+      "quote": "There will be no sectional cut-off in preliminary examination.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://sbi.bank.in/documents/77530/57941/18062026_1_Detailed_Adv.2026.pdf/1f1a9532-8a2f-6e59-08a0-616d62a497b1",
+      "title": "SBI Advertisement CRPD/PO/2026-27/09, penalty",
+      "quote": "1/4th of marks assigned to that question will be deducted as penalty to arrive at corrected score",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://sbi.bank.in/documents/77530/57941/18062026_1_Detailed_Adv.2026.pdf/1f1a9532-8a2f-6e59-08a0-616d62a497b1",
+      "title": "SBI Advertisement CRPD/PO/2026-27/09, final merit",
+      "quote": "The marks obtained in the Preliminary Examination (Phase-I) will not be added for preparing the final merit list for selection.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://sbi.bank.in/documents/77530/57941/18062026_1_Detailed_Adv.2026.pdf/1f1a9532-8a2f-6e59-08a0-616d62a497b1",
+      "title": "SBI Advertisement CRPD/PO/2026-27/09, Phase-III",
+      "quote": "Maximum Marks 20 30 50",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://sbi.bank.in/documents/77530/57941334/22072026_SBI+%28PO%29+PRE+IH+Eng+2026.pdf/5518888e-7662-47a8-e916-00b1957ca830",
+      "title": "SBI PO Preliminary Examination Acquaint Yourself Booklet (CRPD/PO/2026-27/09)",
+      "quote": "Your English language ability would be tested through questions on grammar, vocabulary, sentence completion, synonyms, antonyms, comprehension of a passage",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://sbi.bank.in/documents/77530/59067274/02092026SBIPOMainsEnglish.pdf",
+      "title": "SBI PO Main Examination Acquaint Yourself Booklet (CRPD/PO/2026-27/09)",
+      "quote": "(Online Main Exam on 12.09.2026)",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

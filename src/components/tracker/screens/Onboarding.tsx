@@ -1,36 +1,101 @@
 
-import React, { useState } from 'react';
-import { UserProfile, Course } from '@/types/tracker';
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { UserProfile, Course, RoadmapItem, Task, ExamTarget } from '@/types/tracker';
 import { Button } from '@/components/tracker/Button';
+import { Chip, useToast } from '@/design-kit/ui';
 import { generateInitialRoadmap, analyzeCourseContent } from '@/services/geminiService';
+import { useGeminiKey } from '@/services/ai/useGeminiKey';
+import { getSetting, setSetting, hasIndexedDb, useActiveTarget, useExamPack, useSetting, useTargets } from '@/db';
+import type { Target } from '@/db/types';
+import { plannerDefaults } from '@/domain/planner/profileBridge';
+import { buildStarterRoadmap, firstDayTasks, planWeeks } from '@/domain/planner/starterPlan';
+import { toLocalDateKey } from '@/utils/date';
 import { v4 as uuidv4 } from 'uuid';
 
-interface Props {
-  onComplete: (profile: UserProfile, roadmap: any[]) => void;
+/** Extra data handed back with the plan so the page can seed day 1 and the countdown. */
+export interface OnboardingMeta {
+  dayOneTasks: Task[];
+  examTarget?: ExamTarget;
 }
+
+interface Props {
+  onComplete: (profile: UserProfile, roadmap: RoadmapItem[], meta?: OnboardingMeta) => void;
+}
+
+const STARTER_NOTE = 'Starter plan built from the official syllabus. Add your Gemini key in Settings for an AI-tuned plan.';
+const BASIC_NOTE = 'Basic starter plan built. Add your Gemini key in Settings for an AI-tuned plan.';
+
+function TargetChip({ target, selected, onPick }: { target: Target; selected: boolean; onPick: () => void }) {
+  const pack = useExamPack(target.examId);
+  return (
+    <Chip selected={selected} onClick={onPick}>{pack?.shortName ?? target.examId}</Chip>
+  );
+}
+
+const Suggested: React.FC<{ show: boolean; text?: string }> = ({ show, text = 'Suggested from your exam' }) =>
+  show ? <p className="text-xs text-indigo-400 mt-1">{text}</p> : null;
 
 export const Onboarding: React.FC<Props> = ({ onComplete }) => {
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1);
-  
+  const { hasKey } = useGeminiKey();
+  const toast = useToast();
+  const [todayKey] = useState(() => toLocalDateKey());
+
+  // The user's exams (from the first-run flow) drive the suggestions.
+  const targets = useTargets();
+  const { target: activeTarget } = useActiveTarget();
+  const savedName = useSetting<string>('profile.name', '') ?? '';
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const selected = targets?.find(t => t.id === pickedId)
+    ?? targets?.find(t => t.id === activeTarget?.id)
+    ?? targets?.[0]
+    ?? null;
+  const pack = useExamPack(selected?.examId);
+  const defaults = useMemo(
+    () => (selected && pack !== undefined ? plannerDefaults({ name: savedName, target: selected, pack, todayKey }) : null),
+    [selected, pack, savedName, todayKey],
+  );
+  const noTargets = targets !== undefined && targets.length === 0;
+
   // New Course Input State
   const [isAddingCourse, setIsAddingCourse] = useState(false);
   const [newCourseName, setNewCourseName] = useState('');
   const [newCourseUrl, setNewCourseUrl] = useState('');
   const [newCourseContext, setNewCourseContext] = useState('');
   const [analyzingCourse, setAnalyzingCourse] = useState(false);
-  
-  const [form, setForm] = useState<UserProfile>({
-    name: '',
-    mainGoal: '',
+
+  // Only what the user typed is stored; everything else shows the suggestion.
+  const [edits, setEdits] = useState<Partial<UserProfile>>({});
+  const form: UserProfile = {
+    name: savedName,
+    mainGoal: defaults?.mainGoal ?? '',
     courses: [],
-    syllabus: '',
-    availabilityHours: 2,
+    syllabus: defaults?.syllabus ?? '',
+    availabilityHours: defaults?.availabilityHours ?? 2,
     experienceLevel: 'BEGINNER',
     xp: 0,
     streak: 0,
-    customHabits: []
-  });
+    customHabits: [],
+    ...edits,
+  };
+  const patch = (changes: Partial<UserProfile>) => setEdits(prev => ({ ...prev, ...changes }));
+  const suggestedGoal = Boolean(defaults) && edits.mainGoal === undefined;
+  const suggestedSyllabus = Boolean(defaults?.syllabus) && edits.syllabus === undefined;
+  const suggestedHours = Boolean(defaults) && edits.availabilityHours === undefined;
+
+  const pickTarget = (id: string) => {
+    setPickedId(id);
+    // Goal, syllabus and hours follow the exam again; name, courses and level stay.
+    setEdits(prev => {
+      const next = { ...prev };
+      delete next.mainGoal;
+      delete next.syllabus;
+      delete next.availabilityHours;
+      return next;
+    });
+  };
 
   const handleAddCourse = async () => {
     if (!newCourseName.trim()) return;
@@ -53,7 +118,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
         }
     }
 
-    setForm(prev => ({ ...prev, courses: [...prev.courses, course] }));
+    setEdits(prev => ({ ...prev, courses: [...(prev.courses ?? []), course] }));
     setNewCourseName('');
     setNewCourseUrl('');
     setNewCourseContext('');
@@ -62,21 +127,50 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
   };
 
   const removeCourse = (id: string) => {
-    setForm(prev => ({ ...prev, courses: prev.courses.filter(c => c.id !== id) }));
+    setEdits(prev => ({ ...prev, courses: (prev.courses ?? []).filter(c => c.id !== id) }));
   };
 
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      const roadmap = await generateInitialRoadmap(form);
-      const formattedRoadmap = roadmap.map((item, idx) => ({
-        ...item,
-        id: `week-${idx}`,
-        status: idx === 0 ? 'ACTIVE' : 'LOCKED'
-      }));
-      onComplete(form, formattedRoadmap);
+      const examDateKey = defaults?.examDateKey ?? null;
+      const hours = form.availabilityHours;
+      let roadmap: RoadmapItem[] | null = null;
+
+      if (hasKey) {
+        try {
+          const generated = await generateInitialRoadmap(form, { examDateKey, weeks: planWeeks(todayKey, examDateKey) });
+          roadmap = generated.map((item, idx): RoadmapItem => ({
+            ...item,
+            id: `week-${idx}`,
+            status: idx === 0 ? 'ACTIVE' : 'LOCKED'
+          }));
+        } catch (e) {
+          console.error('AI roadmap failed, using the starter plan', e);
+        }
+      }
+      if (!roadmap) {
+        roadmap = buildStarterRoadmap({ pack: pack ?? null, stageId: defaults?.stageId, startKey: todayKey, examDateKey, hoursPerDay: hours });
+        toast.show(pack ? STARTER_NOTE : BASIC_NOTE, 'info');
+      }
+
+      // Keep the profile name in one place: fill it in only when it is still empty.
+      const typedName = form.name.trim();
+      if (typedName && !savedName.trim() && hasIndexedDb()) {
+        try {
+          if (!(await getSetting<string>('profile.name', '')).trim()) await setSetting('profile.name', typedName);
+        } catch (e) {
+          console.error('Could not save profile name', e);
+        }
+      }
+
+      onComplete(form, roadmap, {
+        dayOneTasks: firstDayTasks(roadmap, hours),
+        examTarget: examDateKey && selected ? { name: pack?.shortName ?? selected.examId, date: examDateKey } : undefined,
+      });
     } catch (e) {
-      alert("Failed to generate plan. Please try again.");
+      console.error(e);
+      toast.show('Failed to generate plan. Please try again.', 'danger');
     } finally {
       setLoading(false);
     }
@@ -91,15 +185,31 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
 
       {step === 1 && (
         <div className="space-y-6 animate-fade-in">
+          {targets && targets.length > 0 && (
+            <div>
+              <p className="block text-sm font-medium text-slate-300 mb-1">Plan for which exam?</p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Exam to plan for">
+                {targets.map(t => (
+                  <TargetChip key={t.id} target={t} selected={t.id === selected?.id} onPick={() => pickTarget(t.id)} />
+                ))}
+              </div>
+            </div>
+          )}
+          {noTargets && (
+            <p className="text-sm text-slate-400">
+              Tip: <Link href="/welcome" className="text-indigo-400 underline">pick your exams first</Link> and we will fill in the goal, syllabus and hours for you.
+            </p>
+          )}
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">What's your name?</label>
+            <label className="block text-sm font-medium text-slate-300 mb-1">What&apos;s your name?</label>
             <input 
               type="text" 
               className="w-full p-3 bg-slate-800 border border-slate-700 text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none placeholder-slate-500"
               placeholder="e.g. Alex"
               value={form.name}
-              onChange={e => setForm({...form, name: e.target.value})}
+              onChange={e => patch({ name: e.target.value })}
             />
+            <Suggested show={Boolean(savedName) && edits.name === undefined} text="From your profile" />
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-1">What is your main learning goal?</label>
@@ -108,8 +218,9 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
               className="w-full p-3 bg-slate-800 border border-slate-700 text-white rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none placeholder-slate-500"
               placeholder="e.g. Master React, Pass Bar Exam, Learn Spanish"
               value={form.mainGoal}
-              onChange={e => setForm({...form, mainGoal: e.target.value})}
+              onChange={e => patch({ mainGoal: e.target.value })}
             />
+            <Suggested show={suggestedGoal} />
           </div>
           <Button 
             className="w-full" 
@@ -205,8 +316,9 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
 - Unit 2: Advanced Logic
 - Exam Date: Dec 15"
               value={form.syllabus}
-              onChange={e => setForm({...form, syllabus: e.target.value})}
+              onChange={e => patch({ syllabus: e.target.value })}
             />
+            <Suggested show={suggestedSyllabus} text="Suggested from your exam (official syllabus)" />
           </div>
           <div className="flex gap-2">
             <Button variant="secondary" className="flex-1" onClick={() => setStep(2)}>Back</Button>
@@ -221,12 +333,13 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
             <label className="block text-sm font-medium text-slate-300 mb-1">Hours available per day?</label>
             <input 
               type="range" 
-              min="1" max="12"
+              min="1" max="14" step="0.5"
               className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer"
               value={form.availabilityHours}
-              onChange={e => setForm({...form, availabilityHours: parseInt(e.target.value)})}
+              onChange={e => patch({ availabilityHours: parseFloat(e.target.value) })}
             />
             <div className="text-right text-indigo-400 font-bold mt-1">{form.availabilityHours} hours</div>
+            <Suggested show={suggestedHours} />
           </div>
 
           <div>
@@ -235,7 +348,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
               {(['BEGINNER', 'INTERMEDIATE', 'ADVANCED'] as const).map((level) => (
                 <button
                   key={level}
-                  onClick={() => setForm({...form, experienceLevel: level})}
+                  onClick={() => patch({ experienceLevel: level })}
                   className={`p-3 rounded-lg text-sm font-medium border transition-colors ${
                     form.experienceLevel === level 
                       ? 'bg-indigo-900/30 border-indigo-500 text-indigo-400' 
@@ -255,6 +368,11 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
           >
             Generate My Plan
           </Button>
+          {!hasKey && (
+            <p className="text-xs text-slate-400 text-center">
+              No Gemini key set, so a starter plan is built from the official syllabus. <Link href="/settings#ai" className="text-indigo-400 underline">Add a key</Link> for an AI-tuned plan.
+            </p>
+          )}
           <button onClick={() => setStep(3)} className="w-full text-slate-500 text-sm mt-2 hover:text-slate-300">Back</button>
         </div>
       )}

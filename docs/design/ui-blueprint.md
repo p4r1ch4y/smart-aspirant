@@ -1,0 +1,100 @@
+# Smart Aspirant UI blueprint
+
+Source of truth for every screen. Derived from the original Stitch design
+(`stitch_aspirant_dashboard/aspirant_dashboard_1/code.html`: brand blue `#1387ec`,
+Public Sans, dark surfaces `#101a22` / `#1c2630`) and the existing tokens in
+`src/app/globals.css:3-38`, then extended for phone, tablet and desktop use.
+
+## 1. Who and where
+
+Aspirants study for hours a day on whatever is at hand: a phone on the commute,
+an iPad or Android tablet at the desk (often in landscape with a keyboard), a
+laptop or PC. Every screen must work at all of these with touch or mouse.
+
+## 2. Breakpoints and shell
+
+| Width | Typical device | Navigation | Content |
+|---|---|---|---|
+| < 640 px | phone | **bottom tab bar** (5 tabs) + top app bar | 1 column, 16 px side padding |
+| 640-1023 px | iPad / tablet portrait, small laptop | **navigation rail** (72 px, icon + label) | 2 columns, 24 px padding |
+| 1024-1279 px | tablet landscape, laptop | rail | 2-3 columns |
+| >= 1280 px | desktop | **full sidebar** (256 px) | 3 columns, max width 1280 px |
+
+- Primary destinations (tab bar, rail, top of sidebar): **Today, Planner, Focus, Syllabus, Exams**.
+- Secondary (sidebar lower section; "More" sheet on phone): Resources, Library, Methods and tips, Settings.
+- Top app bar: active exam switcher chip (exam name + days left), search (>= 1024 px only), avatar.
+- Layout uses `min-h-dvh` (dynamic viewport), never `h-screen` + `overflow-hidden` on `body`.
+- iPhone notch / home indicator: `viewport-fit=cover`; bottom bar adds `env(safe-area-inset-bottom)`.
+
+## 3. Touch and input rules
+
+- Every interactive element is at least **44 x 44 px**; list rows at least 56 px; 8 px minimum gap between targets.
+- Form inputs use 16 px text on phones (stops iOS zoom-on-focus).
+- Nothing important is hover-only. Hover styles go inside `@media (hover: hover)`.
+- Visible `focus-visible` ring on everything (iPad and PC keyboards).
+- Dialogs: **bottom sheet on phones**, centered dialog from 640 px. Close by button, Esc, and backdrop.
+- No `alert()` / `confirm()`; use toasts and dialogs.
+- Respect `prefers-reduced-motion` (no confetti or slide animations when set).
+
+## 4. Tokens
+
+Colours are CSS variables mapped into Tailwind v4 `@theme`. Light and dark are both first-class;
+default follows the system, with a Light / Dark / System switch. Accent stays user-selectable.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--color-primary` | `#1387ec` | `#3b9cf2` | brand, primary buttons, active nav |
+| `--color-bg` | `#f6f7f8` | `#0e1720` | app background |
+| `--color-surface` | `#ffffff` | `#17222d` | cards, sheets |
+| `--color-surface-2` | `#f1f4f7` | `#1f2c38` | inset areas, hover |
+| `--color-border` | `#e3e8ee` | `#2a3846` | card and input borders |
+| `--color-text` | `#0f172a` | `#e8eef4` | body text |
+| `--color-muted` | `#5b6b7c` | `#93a4b5` | secondary text |
+| `--color-success` | `#16a34a` | `#22c55e` | done, streaks |
+| `--color-warning` | `#d97706` | `#f59e0b` | due soon, unverified data |
+| `--color-danger` | `#dc2626` | `#f87171` | destructive, overdue |
+
+- Radius: 12 px controls, 16 px cards, 24 px sheets. Spacing on a 4 px grid.
+- Type (Public Sans, already self-hosted via `next/font`): display 28/34 phone, 36/42 from 1024 px;
+  title 20/28; body 16/24; small 14/20; caption 12/16. Numbers in countdowns use tabular figures.
+- Icons: Material Symbols (already used everywhere), 24 px in nav, 20 px inline.
+- Elevation: borders first; one soft shadow for floating sheets only.
+
+## 5. Component contracts (`src/components/ui/`)
+
+| Component | Contract |
+|---|---|
+| `Button` | variants primary / secondary / ghost / danger; sizes `md` (44 px) and `lg` (52 px, main call to action on phones); `loading` state; icon optional |
+| `IconButton` | 44 x 44, required `aria-label` |
+| `Card` | surface + border + 16 px radius; padding 16 px phone, 20 px from 640 px; optional header with title and one action |
+| `Chip` / `Segmented` | 36 px min height inside 44 px hit area; used for exam switcher and filters |
+| `Sheet` | bottom sheet < 640 px, dialog >= 640 px; focus trap; Esc closes |
+| `ListRow` | full-row tap target, 56 px min, leading icon, trailing chevron or control |
+| `ProgressRing` / `ProgressBar` | value 0-100 with accessible label |
+| `EmptyState` | icon, one sentence, one primary action |
+| `Toast` | bottom on phone, top-right on desktop, auto-dismiss 4 s, `role="status"` |
+
+## 6. Screen skeletons
+
+**Today** (`/dashboard`)
+- Phone: greeting, exam chips row (swipe), "Next up" card with a large Start focus button, today's plan list, revision due, 7-day activity, daily wisdom (collapsed).
+- Tablet: two columns (Next up + plan | countdowns + revision + activity).
+- Desktop: three columns, plan in the centre.
+
+**Exams** (`/exams`): my targets (reorder, set date, remove) above a catalog grouped by family
+(UPSC, SSC, Banking and insurance, Railways, State PSC: research). Adding opens a sheet.
+
+**Syllabus** (`/syllabus`): stage tabs, then paper, then expandable topic rows with a 3-state
+status (not started, in progress, done) and confidence; "Study this topic" opens the hand-off sheet.
+An overlap filter shows topics shared across targets.
+
+**Focus** (`/tracker`): big timer, subject/topic picker from the active exam, manual log, today's sessions.
+
+## 7. Anti-patterns (do not do)
+
+- Hardcoded exam names, dates, user names or demo data in components.
+- `h-screen` + `overflow-hidden` on `body`; fixed pixel heights for content.
+- Hover-only actions, icon-only buttons without `aria-label`, targets under 44 px.
+- Third-party scripts or images from other origins (fonts and icons are self-hosted or bundled).
+- New one-off colours: use the tokens above.
+- Features that compete with free services (in-app tutor, notebook, chatbot); link out instead.

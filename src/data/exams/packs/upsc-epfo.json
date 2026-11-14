@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "id": "upsc-epfo",
+  "name": "EPFO Enforcement Officer / Accounts Officer and APFC",
+  "shortName": "UPSC EPFO",
+  "body": "Union Public Service Commission",
+  "family": "upsc",
+  "officialSite": "https://upsc.gov.in",
+  "stages": [
+    {
+      "id": "rt",
+      "name": "Recruitment Test (RT)",
+      "shortName": "RT",
+      "papers": [
+        {
+          "id": "rt",
+          "name": "Recruitment Test",
+          "marks": 300,
+          "durationMin": 120,
+          "questions": null,
+          "negativeMarking": "Every wrong answer carries a deduction of one-third of the marks assigned to that question; no penalty if no answer is marked",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "recruitment-test-syllabus",
+              "name": "Recruitment Test syllabus",
+              "topics": [
+                {
+                  "id": "general-english",
+                  "name": "General English",
+                  "tags": [
+                    "english.vocabulary"
+                  ],
+                  "subtopics": [
+                    "To evaluate a candidate's understanding of English language and workman-like use of words"
+                  ]
+                },
+                {
+                  "id": "indian-culture-heritage-and-freedom-movements",
+                  "name": "Indian Culture, Heritage and Freedom Movements",
+                  "tags": [
+                    "gs.art-culture",
+                    "gs.history-modern"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "developmental-issues-and-present-trends-in-indian-economy",
+                  "name": "Developmental Issues and Present Trends in Indian Economy",
+                  "tags": [
+                    "gs.economy"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "governance-and-constitution-of-india",
+                  "name": "Governance and Constitution of India",
+                  "tags": [
+                    "gs.polity",
+                    "gs.governance"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "general-science-and-basic-knowledge-of-computer-applications",
+                  "name": "General Science and Basic Knowledge of Computer Applications",
+                  "tags": [
+                    "gs.general-science",
+                    "computer.awareness"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "elementary-mathematics-statistics-and-general-mental-ability",
+                  "name": "Elementary Mathematics, Statistics and General Mental Ability",
+                  "tags": [
+                    "quant.statistics",
+                    "csat.general-mental-ability"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "industrial-relations-labour-codes-and-social-security-in-ind",
+                  "name": "Industrial Relations, Labour Codes and Social Security in India",
+                  "tags": [],
+                  "subtopics": [
+                    "2025 advertisement words this as Labour Laws"
+                  ]
+                },
+                {
+                  "id": "principles-of-accountancy-auditing-and-insurance",
+                  "name": "Principles of Accountancy, Auditing and Insurance",
+                  "tags": [
+                    "ga.insurance-awareness"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "current-events-of-national-and-international-importance",
+                  "name": "Current Events of National and International Importance",
+                  "tags": [
+                    "ga.current-affairs"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interview",
+      "name": "Interview",
+      "shortName": "Interview",
+      "papers": [
+        {
+          "id": "interview",
+          "name": "Interview",
+          "marks": 100,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "interview",
+          "subjects": []
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "year": 2026,
+      "stageDates": {
+        "rt": "2026-12-20"
+      },
+      "notes": "APFC recruitment test date as printed in Special Advertisement No. 52/2026. The marks (300 RT, 100 interview) are stated there as the weightage that may be adopted as in the previous case. EO/AO is not in this advertisement; the 2025 advertisement covered EO/AO and APFC together.",
+      "sources": [
+        {
+          "url": "https://www.upsc.gov.in/sites/default/files/AdvtNo-52-2026-Special-Engl-210826.pdf",
+          "title": "Special Advertisement No. 52/2026 (APFC, EPFO), test date",
+          "quote": "SHALL BE CONDUCTED BY THE COMMISSION ON 20.12.2026.",
+          "accessed": "2026-11-15"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/AdvtNo-52-2026-Special-Engl-210826.pdf",
+      "title": "Special Advertisement No. 52/2026 (APFC, EPFO), Appendix I: scheme and syllabus",
+      "quote": "The test will be of two hours duration",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/AdvtNo-52-2026-Special-Engl-210826.pdf",
+      "title": "Special Advertisement No. 52/2026 (APFC, EPFO), penalty clause",
+      "quote": "Every wrong answer will carry a deduction of one-third of the marks assigned to that question.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/AdvtNo-52-2026-Special-Engl-210826.pdf",
+      "title": "Special Advertisement No. 52/2026 (APFC, EPFO), weightage",
+      "quote": "300 marks and 100 marks will be accorded for the RT and Interview respectively.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/AdvtNo-52-2026-Special-Engl-210826.pdf",
+      "title": "Special Advertisement No. 52/2026 (APFC, EPFO), test date",
+      "quote": "SHALL BE CONDUCTED BY THE COMMISSION ON 20.12.2026.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/SpecialAdvtNo-52-2025-Engl-290725.pdf",
+      "title": "Special Advertisement No. 52/2025 (EO/AO and APFC, EPFO), scheme",
+      "quote": "A pen & paper based Combined Recruitment Test (CRT) to shortlist the candidates for Interview for recruitment to the posts of Enforcement Officers/Accounts Officers(Item No. 1 above)and Assistant Public Provident Commissioner(Item No. 2 above)shall be conducted by the Commission.",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

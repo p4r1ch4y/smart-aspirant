@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Public_Sans } from "next/font/google";
 import "./globals.css";
 import InstallPrompt from "@/components/InstallPrompt";
 import { Analytics } from "@vercel/analytics/next";
+import { THEME_BOOT_SCRIPT } from "@/design-kit/theme/themeCore";
+import { ToastProvider } from "@/design-kit/ui/Toast";
 
 const publicSans = Public_Sans({
   subsets: ["latin"],
@@ -15,20 +17,31 @@ export const metadata: Metadata = {
   description: "A study planner and tracker for government exam aspirants. Your data stays on your device.",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1720" },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
       </head>
       <body
-        className={`${publicSans.variable} font-display antialiased bg-background-light dark:bg-background-dark text-gray-900 dark:text-white h-screen flex overflow-hidden`}
+        className={`${publicSans.variable} font-display antialiased bg-bg text-text min-h-dvh`}
       >
-        {children}
+        <ToastProvider>{children}</ToastProvider>
         <InstallPrompt />
         <Analytics />
       </body>

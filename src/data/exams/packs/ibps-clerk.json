@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "id": "ibps-clerk",
+  "name": "Customer Service Associates (CRP CSA / Clerks)",
+  "shortName": "IBPS Clerk",
+  "body": "Institute of Banking Personnel Selection",
+  "family": "banking",
+  "officialSite": "https://www.ibps.in",
+  "stages": [
+    {
+      "id": "preliminary",
+      "name": "Preliminary",
+      "shortName": "Prelims",
+      "papers": [
+        {
+          "id": "english-language",
+          "name": "English Language",
+          "marks": 30,
+          "durationMin": 20,
+          "questions": 30,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "english-language",
+              "name": "English Language",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "numerical-ability",
+          "name": "Numerical Ability",
+          "marks": 35,
+          "durationMin": 20,
+          "questions": 35,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "numerical-ability",
+              "name": "Numerical Ability",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "reasoning-ability",
+          "name": "Reasoning Ability",
+          "marks": 35,
+          "durationMin": 20,
+          "questions": 35,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning-ability",
+              "name": "Reasoning Ability",
+              "topics": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "name": "Main",
+      "shortName": "Mains",
+      "papers": [
+        {
+          "id": "general-financial-awareness",
+          "name": "General Financial Awareness",
+          "marks": 50,
+          "durationMin": 20,
+          "questions": 40,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "general-financial-awareness",
+              "name": "General/ Financial Awareness",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "general-english",
+          "name": "General English",
+          "marks": 40,
+          "durationMin": 35,
+          "questions": 40,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "general-english",
+              "name": "General English",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "reasoning-ability",
+          "name": "Reasoning Ability",
+          "marks": 60,
+          "durationMin": 35,
+          "questions": 40,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning-ability",
+              "name": "Reasoning Ability",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "quantitative-aptitude",
+          "name": "Quantitative Aptitude",
+          "marks": 50,
+          "durationMin": 35,
+          "questions": 40,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "quantitative-aptitude",
+              "name": "Quantitative Aptitude",
+              "topics": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "local-language-proficiency-test",
+      "name": "Local Language Proficiency Test",
+      "shortName": "LLPT",
+      "papers": [
+        {
+          "id": "local-language-proficiency-test-llpt",
+          "name": "Local Language Proficiency Test (LLPT)",
+          "marks": null,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": true,
+          "mode": "other",
+          "subjects": []
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "year": 2026,
+      "stageDates": {
+        "preliminary": "2026-10-10",
+        "main": "2026-12-27"
+      },
+      "notes": "Tentative dates from the IBPS calendar (CRP CSA-XVI, vacancies of 2027-28). Preliminary is 10th and 11th October 2026; first day shown.",
+      "sources": [
+        {
+          "url": "https://www.ibps.in/wp-content/uploads/IBPS_CALENDAR_2026-27_final.pdf",
+          "title": "IBPS Tentative Calendar of Online CRP for PSBs and RRBs (2026-2027)",
+          "quote": "Tentative Calendar of Online CRP for PSBs & RRBs (2026-2027)",
+          "accessed": "2026-11-15"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.ibps.in/wp-content/uploads/Notification_CRP_CSA_XVI-Final.pdf",
+      "title": "IBPS Notification CRP CSA-XVI (Vacancies of 2027-28)",
+      "quote": "Candidates have to qualify in each of the three tests by securing cut-off marks to be decided by IBPS.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.ibps.in/wp-content/uploads/Notification_CRP_CSA_XVI-Final.pdf",
+      "title": "IBPS Notification CRP CSA-XVI, penalty for wrong answers",
+      "quote": "one fourth or 0.25 of the marks assigned to that question will be deducted as penalty to arrive at corrected score",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.ibps.in/wp-content/uploads/Notification_CRP_CSA_XVI-Final.pdf",
+      "title": "IBPS Notification CRP CSA-XVI, merit list",
+      "quote": "MARKS OBTAINED IN THE ONLINE MAIN EXAMINATION ONLY WILL BE CONSIDERED FOR FINAL MERIT LISTING",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.ibps.in/wp-content/uploads/Notification_CRP_CSA_XVI-Final.pdf",
+      "title": "IBPS Notification CRP CSA-XVI, language test",
+      "quote": "will be marks based and qualifying in nature",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.ibps.in/wp-content/uploads/IBPS_CALENDAR_2026-27_final.pdf",
+      "title": "IBPS Tentative Calendar of Online CRP for PSBs and RRBs (2026-2027)",
+      "quote": "Tentative Calendar of Online CRP for PSBs & RRBs (2026-2027)",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

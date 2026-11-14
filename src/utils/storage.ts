@@ -23,8 +23,9 @@ export const loadState = (): AppState | null => {
   }
 };
 
-export const validateState = (data: any): data is AppState => {
-  if (!data || typeof data !== 'object') return false;
+export const validateState = (input: unknown): input is AppState => {
+  if (!input || typeof input !== 'object') return false;
+  const data = input as Record<string, unknown>;
 
   // Basic structural checks
   const hasProfile = 'userProfile' in data;

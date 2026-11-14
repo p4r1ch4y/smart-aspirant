@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "id": "lic-aao",
+  "name": "Assistant Administrative Officer (Generalist)",
+  "shortName": "LIC AAO",
+  "body": "Life Insurance Corporation of India",
+  "family": "insurance",
+  "officialSite": "https://licindia.in",
+  "stages": [
+    {
+      "id": "prelims",
+      "name": "Phase I: Preliminary Examination",
+      "shortName": "Prelims",
+      "papers": [
+        {
+          "id": "reasoning-ability",
+          "name": "Reasoning Ability",
+          "marks": 35,
+          "durationMin": 20,
+          "questions": 35,
+          "negativeMarking": "There will be NO negative marks.",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning-ability",
+              "name": "Reasoning Ability",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "quantitative-aptitude",
+          "name": "Quantitative Aptitude",
+          "marks": 35,
+          "durationMin": 20,
+          "questions": 35,
+          "negativeMarking": "There will be NO negative marks.",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "quantitative-aptitude",
+              "name": "Quantitative Aptitude",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "english-language",
+          "name": "English Language (grammar, vocabulary and comprehension)",
+          "marks": 30,
+          "durationMin": 20,
+          "questions": 30,
+          "negativeMarking": "There will be NO negative marks.",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "english-language",
+              "name": "English Language with special emphasis on grammar, vocabulary and comprehension",
+              "topics": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mains",
+      "name": "Phase II: Main Examination",
+      "shortName": "Mains",
+      "papers": [
+        {
+          "id": "reasoning-ability",
+          "name": "Reasoning Ability",
+          "marks": 90,
+          "durationMin": 40,
+          "questions": 30,
+          "negativeMarking": "There will be NO negative marks.",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning-ability",
+              "name": "Reasoning Ability",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "general-knowledge",
+          "name": "General Knowledge, Current Affairs",
+          "marks": 60,
+          "durationMin": 20,
+          "questions": 30,
+          "negativeMarking": "There will be NO negative marks.",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "general-knowledge",
+              "name": "General Knowledge, Current Affairs",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "data-analysis",
+          "name": "Data Analysis and Interpretation",
+          "marks": 90,
+          "durationMin": 40,
+          "questions": 30,
+          "negativeMarking": "There will be NO negative marks.",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "data-analysis",
+              "name": "Data Analysis and Interpretation",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "insurance-financial-market",
+          "name": "Insurance and Financial Market Awareness",
+          "marks": 60,
+          "durationMin": 20,
+          "questions": 30,
+          "negativeMarking": "There will be NO negative marks.",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "insurance-financial-market",
+              "name": "Insurance and Financial Market Awareness",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "english-descriptive",
+          "name": "English Language Descriptive Paper (Communication Skills: Emails, Reports, Situation Analysis and Precis Writing)",
+          "marks": 25,
+          "durationMin": 30,
+          "questions": 2,
+          "negativeMarking": "There will be NO negative marks.",
+          "qualifying": true,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "english-descriptive",
+              "name": "English Language Descriptive",
+              "topics": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interview",
+      "name": "Phase III: Interview",
+      "shortName": "Interview",
+      "papers": [
+        {
+          "id": "interview",
+          "name": "Interview",
+          "marks": 60,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "interview",
+          "subjects": []
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "year": 2025,
+      "stageDates": {
+        "prelims": "2025-10-03",
+        "mains": "2025-11-08"
+      },
+      "notes": "32nd Batch. Both dates are printed as tentative in the notification.",
+      "sources": [
+        {
+          "url": "https://licindia.in/documents/d/guest/aao-generalist-notification-2025-final",
+          "title": "Recruitment of Assistant Administrative Officers (AAO) Generalist 32nd Batch (LIC notification)",
+          "quote": "Preliminary (tentative)",
+          "accessed": "2026-11-15"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://licindia.in/documents/d/guest/aao-generalist-notification-2025-final",
+      "title": "Recruitment of Assistant Administrative Officers (AAO) Generalist 32nd Batch (LIC notification)",
+      "quote": "Selection of Assistant Administrative Officers will be done through a three tiered process involving Preliminary Exam, Mains Exam and Interview",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://licindia.in/documents/d/guest/aao-generalist-notification-2025-final",
+      "title": "Recruitment of Assistant Administrative Officers (AAO) Generalist 32nd Batch (LIC notification)",
+      "quote": "Main examination will consist of objective tests for 300 marks and descriptive test for 25 marks.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://licindia.in/documents/d/guest/aao-generalist-notification-2025-final",
+      "title": "Recruitment of Assistant Administrative Officers (AAO) Generalist 32nd Batch (LIC notification)",
+      "quote": "Maximum Interview marks are 60 and qualifying marks for EWS, Unreserved and OBC candidates are 30.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://licindia.in/documents/d/guest/aao-generalist-notification-2025-final",
+      "title": "Recruitment of Assistant Administrative Officers (AAO) Generalist 32nd Batch (LIC notification)",
+      "quote": "Preliminary (tentative)",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

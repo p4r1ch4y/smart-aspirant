@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "id": "upsc-capf-ac",
+  "name": "Central Armed Police Forces (Assistant Commandants) Examination",
+  "shortName": "UPSC CAPF",
+  "body": "Union Public Service Commission",
+  "family": "upsc",
+  "officialSite": "https://upsc.gov.in",
+  "stages": [
+    {
+      "id": "written",
+      "name": "Written Examination",
+      "shortName": "Written",
+      "papers": [
+        {
+          "id": "paper-1",
+          "name": "Paper I: General Ability and Intelligence",
+          "marks": 250,
+          "durationMin": 120,
+          "questions": null,
+          "negativeMarking": "One-third (0.33) of the marks assigned to the question is deducted for each wrong answer; multiple answers count as wrong; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "general-ability-and-intelligence",
+              "name": "General Ability and Intelligence",
+              "topics": [
+                {
+                  "id": "general-mental-ability",
+                  "name": "General Mental Ability",
+                  "tags": [
+                    "csat.logical-reasoning",
+                    "csat.general-mental-ability"
+                  ],
+                  "subtopics": [
+                    "Logical reasoning, quantitative aptitude including numerical ability, and data interpretation"
+                  ]
+                },
+                {
+                  "id": "general-science",
+                  "name": "General Science",
+                  "tags": [
+                    "gs.general-science"
+                  ],
+                  "subtopics": [
+                    "General awareness, scientific temper, comprehension and appreciation of scientific phenomena of everyday observation including Information Technology, Biotechnology, Environmental Science"
+                  ]
+                },
+                {
+                  "id": "current-events-of-national-and-international-importance",
+                  "name": "Current events of national and international importance",
+                  "tags": [
+                    "ga.current-affairs"
+                  ],
+                  "subtopics": [
+                    "Culture, music, arts, literature, sports, governance, societal and developmental issues, industry, business, globalisation, interplay among nations"
+                  ]
+                },
+                {
+                  "id": "indian-polity-and-economy",
+                  "name": "Indian Polity and Economy",
+                  "tags": [
+                    "gs.polity",
+                    "gs.economy"
+                  ],
+                  "subtopics": [
+                    "Political system and the Constitution of India, social systems and public administration, economic development in India, regional and international security issues, human rights including its indicators"
+                  ]
+                },
+                {
+                  "id": "history-of-india",
+                  "name": "History of India",
+                  "tags": [
+                    "gs.history-ancient",
+                    "gs.history-medieval",
+                    "gs.history-modern"
+                  ],
+                  "subtopics": [
+                    "Social, economic and political aspects; growth of nationalism and freedom movement"
+                  ]
+                },
+                {
+                  "id": "indian-and-world-geography",
+                  "name": "Indian and World Geography",
+                  "tags": [
+                    "gs.geography-physical",
+                    "gs.geography-india",
+                    "gs.geography-world"
+                  ],
+                  "subtopics": [
+                    "Physical, social and economic aspects pertaining to India and the World"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paper-2",
+          "name": "Paper II: General Studies, Essay and Comprehension",
+          "marks": 200,
+          "durationMin": 180,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "general-studies-essay-and-comprehension",
+              "name": "General Studies, Essay and Comprehension",
+              "topics": [
+                {
+                  "id": "part-a-essay",
+                  "name": "Part A: Essay",
+                  "tags": [
+                    "gs.essay"
+                  ],
+                  "subtopics": [
+                    "80 marks; long narrative form in Hindi or English",
+                    "Indicative topics: modern Indian history especially the freedom struggle, geography, polity and economy, security and human rights issues, analytical ability"
+                  ]
+                },
+                {
+                  "id": "part-b-comprehension-precis-writing-and-language-skills",
+                  "name": "Part B: Comprehension, precis writing and language skills",
+                  "tags": [
+                    "english.reading-comprehension"
+                  ],
+                  "subtopics": [
+                    "120 marks; English only",
+                    "Comprehension passages, precis writing, developing counter arguments, simple grammar and other aspects of language testing"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "physical",
+      "name": "Physical Standards Tests and Physical Efficiency Tests",
+      "shortName": "PST / PET",
+      "papers": [
+        {
+          "id": "pet",
+          "name": "Physical Standards and Efficiency Tests",
+          "marks": null,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": true,
+          "mode": "physical",
+          "subjects": [
+            {
+              "id": "physical-efficiency-tests",
+              "name": "Physical Efficiency Tests",
+              "topics": [
+                {
+                  "id": "100-metre-race",
+                  "name": "100 metre race",
+                  "tags": [],
+                  "subtopics": [
+                    "Men: in 16 seconds; Women: in 18 seconds"
+                  ]
+                },
+                {
+                  "id": "800-metre-race",
+                  "name": "800 metre race",
+                  "tags": [],
+                  "subtopics": [
+                    "Men: in 03 min 45 sec; Women: in 4 min 45 sec"
+                  ]
+                },
+                {
+                  "id": "long-jump",
+                  "name": "Long jump",
+                  "tags": [],
+                  "subtopics": [
+                    "Men: 3.5 metres (3 chances); Women: 3.0 metres (3 chances)"
+                  ]
+                },
+                {
+                  "id": "shot-put-7-26-kg",
+                  "name": "Shot put (7.26 kg)",
+                  "tags": [],
+                  "subtopics": [
+                    "Men: 4.5 metres (3 chances)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interview",
+      "name": "Interview/Personality Test",
+      "shortName": "Interview",
+      "papers": [
+        {
+          "id": "personality-test",
+          "name": "Interview/Personality Test",
+          "marks": 150,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "interview",
+          "subjects": []
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "year": 2027,
+      "stageDates": {
+        "written": "2027-07-04"
+      },
+      "notes": "Per UPSC Calendar 2027 as on 20.05.2026 (notification listed as 17.02.2027); dates are liable to alteration.",
+      "sources": [
+        {
+          "url": "https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf",
+          "title": "UPSC Programme of Examinations/Recruitment Tests 2027 (as on 20.05.2026)",
+          "quote": "PROGRAMME OF EXAMINATIONS/RECRUITMENT TESTS (RTs) - 2027",
+          "accessed": "2026-11-15"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/ExamNotifi_CAPF_AC_Exam_2026_Eng_20022026.pdf",
+      "title": "Examination Notice No. 08/2026-CAPF (ACs), Appendix I: scheme",
+      "quote": "Paper-I: General Ability and Intelligence - 250 Marks",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/ExamNotifi_CAPF_AC_Exam_2026_Eng_20022026.pdf",
+      "title": "Examination Notice No. 08/2026-CAPF (ACs), Appendix I: Paper II",
+      "quote": "Paper-II: General Studies, Essay and Comprehension - 200 Marks",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/ExamNotifi_CAPF_AC_Exam_2026_Eng_20022026.pdf",
+      "title": "Examination Notice No. 08/2026-CAPF (ACs), negative marking clause",
+      "quote": "For each question for which a wrong answer has been given by the candidate, one third (0.33) of the marks assigned to that question will be deducted as penalty.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/ExamNotifi_CAPF_AC_Exam_2026_Eng_20022026.pdf",
+      "title": "Examination Notice No. 08/2026-CAPF (ACs), interview",
+      "quote": "The Interview/Personality Test will carry 150 Marks.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf",
+      "title": "UPSC Programme of Examinations/Recruitment Tests 2027 (as on 20.05.2026)",
+      "quote": "PROGRAMME OF EXAMINATIONS/RECRUITMENT TESTS (RTs) - 2027",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

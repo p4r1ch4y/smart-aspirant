@@ -105,57 +105,85 @@ const taskParserSchema: Schema = {
   required: ["title", "subject", "topic", "durationMinutes", "type", "description"]
 };
 
+// --- AI response shapes ---
+
+export interface GeneratedRoadmapItem {
+  week: number;
+  subject: string;
+  topic: string;
+  description: string;
+}
+
+export interface GeneratedTask {
+  title: string;
+  description: string;
+  durationMinutes: number;
+  type: Task['type'];
+  subject: string;
+  topic: string;
+  dependencyIndices?: number[];
+}
+
 // --- Services ---
 
-export const generateInitialRoadmap = async (profile: UserProfile): Promise<any[]> => {
+export interface RoadmapOptions {
+  /** Exam day as YYYY-MM-DD; lets the AI size the roadmap to the time left. */
+  examDateKey?: string | null;
+  /** Number of weekly phases to produce (default 4). */
+  weeks?: number;
+}
+
+/**
+ * Asks Gemini for a weekly roadmap. Throws when there is no key or the call fails;
+ * the caller falls back to the deterministic starter plan (src/domain/planner/starterPlan.ts).
+ */
+export const generateInitialRoadmap = async (
+  profile: UserProfile,
+  options: RoadmapOptions = {},
+): Promise<GeneratedRoadmapItem[]> => {
   const modelId = "gemini-3-pro-preview"; // High reasoning for roadmap
+  const weeks = Math.min(12, Math.max(1, Math.round(options.weeks ?? 4)));
 
   const coursesContext = profile.courses.length > 0
     ? `The student is taking these classes: ${profile.courses.map(c => `${c.name} (${c.description || ''})`).join(', ')}.`
     : "";
 
   const syllabusContext = profile.syllabus
-    ? `The student provided this syllabus/curriculum: "${profile.syllabus}".`
+    ? `The student's syllabus (from the official exam notification, use these topics and do not invent others): "${profile.syllabus}".`
     : "No syllabus provided. Generate a standard industry/academic curriculum for this goal.";
 
+  const dateContext = options.examDateKey
+    ? `The exam is on ${options.examDateKey}. Spread the syllabus so it is covered before that date.`
+    : "";
+
   const prompt = `
-    Create a 4-week high-level learning roadmap for a student with the following profile:
+    Create a ${weeks}-week high-level learning roadmap (one item per week, week numbers 1 to ${weeks}) for a student with the following profile:
     Goal: ${profile.mainGoal}
     Level: ${profile.experienceLevel}
     Available Hours/Day: ${profile.availabilityHours}
     
     ${coursesContext}
     ${syllabusContext}
+    ${dateContext}
 
     Ensure you categorize items by 'Subject' (broad category) and 'Topic' (specifics).
     Focus on a logical progression.
   `;
 
-  try {
-    const response = await getAi().models.generateContent({
-      model: modelId,
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: roadmapSchema,
-        thinkingConfig: { thinkingBudget: 1024 } // Use thinking for better planning
-      },
-    });
+  const response = await getAi().models.generateContent({
+    model: modelId,
+    contents: prompt,
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: roadmapSchema,
+      thinkingConfig: { thinkingBudget: 1024 } // Use thinking for better planning
+    },
+  });
 
-    if (response.text) {
-      return JSON.parse(response.text);
-    }
-    throw new Error("Empty response from AI");
-  } catch (error) {
-    console.error("Roadmap generation failed", error);
-    // Fallback data
-    return [
-      { week: 1, subject: "Foundations", topic: "Basics & Setup", description: "Core concepts and setup." },
-      { week: 2, subject: "Core Theory", topic: "Deep Dive I", description: "Intermediate mechanics." },
-      { week: 3, subject: "Advanced Concepts", topic: "Deep Dive II", description: "Advanced patterns." },
-      { week: 4, subject: "Applied Practice", topic: "Capstone & Mastery", description: "Putting it all together." },
-    ];
-  }
+  if (!response.text) throw new Error("Empty response from AI");
+  const parsed = JSON.parse(response.text) as GeneratedRoadmapItem[];
+  if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("AI returned no roadmap items");
+  return parsed;
 };
 
 export const analyzeCourseContent = async (courseName: string, rawContext: string, userGoal: string): Promise<Partial<Course>> => {
@@ -203,7 +231,7 @@ export const recalibrateSchedule = async (
   energyLevel: string,
   timeAvailableMinutes: number,
   mode: 'NORMAL' | 'RECOVERY' = 'NORMAL'
-): Promise<{ tasks: any[], reasoning: string }> => {
+): Promise<{ tasks: GeneratedTask[], reasoning: string }> => {
   const modelId = "gemini-3-pro-preview"; // Complex trade-offs
 
   let specificPrompt = "";

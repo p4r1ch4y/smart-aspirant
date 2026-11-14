@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "id": "ibps-po",
+  "name": "Probationary Officers / Management Trainees (CRP PO/MT)",
+  "shortName": "IBPS PO",
+  "body": "Institute of Banking Personnel Selection",
+  "family": "banking",
+  "officialSite": "https://www.ibps.in",
+  "stages": [
+    {
+      "id": "preliminary",
+      "name": "Preliminary",
+      "shortName": "Prelims",
+      "papers": [
+        {
+          "id": "english-language",
+          "name": "English Language",
+          "marks": 30,
+          "durationMin": 20,
+          "questions": 30,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "english-language",
+              "name": "English Language",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "quantitative-aptitude",
+          "name": "Quantitative Aptitude",
+          "marks": 30,
+          "durationMin": 20,
+          "questions": 35,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "quantitative-aptitude",
+              "name": "Quantitative Aptitude",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "reasoning-ability",
+          "name": "Reasoning Ability",
+          "marks": 40,
+          "durationMin": 20,
+          "questions": 35,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning-ability",
+              "name": "Reasoning Ability",
+              "topics": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "main",
+      "name": "Main",
+      "shortName": "Mains",
+      "papers": [
+        {
+          "id": "reasoning",
+          "name": "Reasoning",
+          "marks": 60,
+          "durationMin": 45,
+          "questions": 40,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning",
+              "name": "Reasoning",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "general-economy-banking-awareness",
+          "name": "General Economy Banking Awareness",
+          "marks": 60,
+          "durationMin": 35,
+          "questions": 50,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "general-economy-banking-awareness-digital-financial-awareness-including-rbi-circulars",
+              "name": "General/ Economy/ Banking Awareness/ Digital/ Financial Awareness including RBI circulars",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "english-language",
+          "name": "English Language",
+          "marks": 20,
+          "durationMin": 35,
+          "questions": 40,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "english-language",
+              "name": "English Language",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "data-analysis-and-interpretation",
+          "name": "Data Analysis and Interpretation",
+          "marks": 60,
+          "durationMin": 45,
+          "questions": 40,
+          "negativeMarking": "One fourth (0.25) of the marks assigned to the question is deducted for each wrong answer in the objective tests; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "data-analysis-and-interpretation",
+              "name": "Data Analysis and Interpretation",
+              "topics": []
+            }
+          ]
+        },
+        {
+          "id": "descriptive-paper",
+          "name": "Descriptive Paper",
+          "marks": 25,
+          "durationMin": 30,
+          "questions": 2,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "essay-and-comprehension",
+              "name": "Essay and Comprehension",
+              "topics": [
+                {
+                  "id": "essay",
+                  "name": "Essay",
+                  "tags": [
+                    "english.descriptive"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "comprehension",
+                  "name": "Comprehension",
+                  "tags": [],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "personality-test-and-interview",
+      "name": "Personality Test and Interview",
+      "shortName": "Interview",
+      "papers": [
+        {
+          "id": "personality-test-self-report-non-qualifying",
+          "name": "Personality Test (self-report, non-qualifying)",
+          "marks": null,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "other",
+          "subjects": []
+        },
+        {
+          "id": "interview",
+          "name": "Interview",
+          "marks": 100,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "interview",
+          "subjects": []
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "year": 2026,
+      "stageDates": {
+        "preliminary": "2026-08-22",
+        "main": "2026-10-04"
+      },
+      "notes": "Tentative dates from the IBPS calendar (CRP PO/MT-XVI, vacancies of 2027-28). Preliminary is 22nd and 23rd August 2026; first day shown.",
+      "sources": [
+        {
+          "url": "https://www.ibps.in/wp-content/uploads/IBPS_CALENDAR_2026-27_final.pdf",
+          "title": "IBPS Tentative Calendar of Online CRP for PSBs and RRBs (2026-2027)",
+          "quote": "Tentative Calendar of Online CRP for PSBs & RRBs (2026-2027)",
+          "accessed": "2026-11-15"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf",
+      "title": "IBPS Notification CRP PO/MT-XVI (Vacancies of 2027-28)",
+      "quote": "Candidates have to qualify in each of the three tests by securing minimum cut-off marks to be decided by IBPS.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf",
+      "title": "IBPS Notification CRP PO/MT-XVI, penalty for wrong answers",
+      "quote": "one fourth or 0.25 of the marks assigned to that question will be deducted as penalty to arrive at corrected score",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf",
+      "title": "IBPS Notification CRP PO/MT-XVI, interview",
+      "quote": "The total marks allotted for Interview are 100.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf",
+      "title": "IBPS Notification CRP PO/MT-XVI, personality test",
+      "quote": "The Personality Test will be non-qualifying in nature.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.ibps.in/wp-content/uploads/IBPS_CALENDAR_2026-27_final.pdf",
+      "title": "IBPS Tentative Calendar of Online CRP for PSBs and RRBs (2026-2027)",
+      "quote": "Tentative Calendar of Online CRP for PSBs & RRBs (2026-2027)",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

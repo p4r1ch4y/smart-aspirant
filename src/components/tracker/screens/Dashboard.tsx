@@ -55,7 +55,7 @@ const DependencyModal = ({
       <div className="bg-slate-900 rounded-xl shadow-2xl w-full max-w-sm border border-slate-800">
         <div className="p-4 border-b border-slate-800">
           <h3 className="font-bold text-slate-100">Prerequisites</h3>
-          <p className="text-xs text-slate-400">Select tasks that must be done before "{task.title}"</p>
+          <p className="text-xs text-slate-400">Select tasks that must be done before &quot;{task.title}&quot;</p>
         </div>
         <div className="p-4 max-h-60 overflow-y-auto space-y-2">
           {availableTasks.length === 0 && <p className="text-slate-500 text-sm">No other tasks available.</p>}
@@ -422,7 +422,7 @@ const RecoveryAgent = ({
              <span>🚑</span> Backlog Detected
            </h3>
            <p className="text-sm text-orange-200/70 mt-1 max-w-sm">
-             You have {backlogCount} items pending. Don't let them pile up.
+             You have {backlogCount} items pending. Don&apos;t let them pile up.
            </p>
         </div>
         <Button onClick={onActivate} className="bg-orange-600 hover:bg-orange-500 border-orange-400 text-white shadow-lg shadow-orange-900/20 whitespace-nowrap text-sm">
@@ -529,7 +529,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
 
   // Cycle Recalibration Messages
   useEffect(() => {
-    let interval: any;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (isRecalibrating) {
         const msgs = [
             "Analyzing energy levels...",
@@ -588,7 +588,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
       return t;
     });
 
-    let newBacklog = [...state.backlog];
+    const newBacklog = [...state.backlog];
     if (action === 'SKIP') {
       const skippedTask = state.currentDayPlan.tasks.find(t => t.id === taskId);
       if (skippedTask) newBacklog.push(skippedTask);
@@ -692,14 +692,14 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
       mode
     );
 
-    const generatedTasks: Task[] = result.tasks.map((t: any) => ({
+    const generatedTasks = result.tasks.map((t) => ({
       ...t,
       id: uuidv4(),
       status: TaskStatus.PENDING
     }));
 
     // Handle dependencies from AI response
-    const finalTasks = generatedTasks.map((t: any, idx, arr) => {
+    const finalTasks = generatedTasks.map((t, idx, arr) => {
         const depIndices: number[] = t.dependencyIndices || [];
         const depIds = depIndices.map(i => arr[i]?.id).filter(Boolean);
         return { ...t, dependencies: depIds };
@@ -757,14 +757,14 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
   const handleCalendarSave = (updates: { date: string, status: 'PRESENT' | 'ABSENT' | 'NONE' }[]) => {
       if (!calendarCourse) return;
       
-      let newHistory = [...(state.history || [])];
-      let newBacklog = [...state.backlog];
+      const newHistory = [...(state.history || [])];
+      const newBacklog = [...state.backlog];
       let xpAdded = 0;
 
       updates.forEach(up => {
           // Find or create day in history
-          let dayIndex = newHistory.findIndex(h => h.id === up.date);
-          let day = dayIndex > -1 ? { ...newHistory[dayIndex] } : {
+          const dayIndex = newHistory.findIndex(h => h.id === up.date);
+          const day = dayIndex > -1 ? { ...newHistory[dayIndex] } : {
               id: up.date,
               date: new Date(up.date).toISOString(),
               tasks: [],
@@ -879,7 +879,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
      const habits = state.userProfile.customHabits.map(h => {
         if (h.id === habitId) {
              const exists = h.history.includes(dateStr);
-             let newHistory = exists 
+             const newHistory = exists 
                 ? h.history.filter(d => d !== dateStr)
                 : [...h.history, dateStr];
              
@@ -929,8 +929,8 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
     if (!taskId || !state.currentDayPlan) return;
     if (taskId === targetId) return;
 
-    let newPlanTasks = [...state.currentDayPlan.tasks];
-    let newBacklog = [...state.backlog];
+    const newPlanTasks = [...state.currentDayPlan.tasks];
+    const newBacklog = [...state.backlog];
     let task: Task | undefined;
     
     if (source === 'PLAN') {
@@ -1070,7 +1070,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
       <header className="bg-slate-900 p-6 border-b border-slate-800 sticky top-0 z-10 shadow-lg shadow-black/20">
         <div className="flex justify-between items-start mb-4">
           <div className="flex-1 mr-4">
-            <h1 className="text-xl font-bold text-slate-100">Today's Focus</h1>
+            <h1 className="text-xl font-bold text-slate-100">Today&apos;s Focus</h1>
             <div className="flex items-center gap-3 text-sm text-slate-400 mt-1">
                <span>{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric'})}</span>
                <button onClick={playBriefing} className="flex items-center gap-1 text-indigo-400 font-medium hover:text-indigo-300 bg-indigo-900/30 border border-indigo-500/30 px-2 py-0.5 rounded-md transition-colors">
@@ -1079,7 +1079,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
             </div>
             {/* Daily Quote */}
             <p className="text-xs text-slate-500 italic mt-2 leading-relaxed border-l-2 border-indigo-500/30 pl-2">
-               "{dailyQuote.text}" <span className="text-slate-600 not-italic">— {dailyQuote.author}</span>
+               &quot;{dailyQuote.text}&quot; <span className="text-slate-600 not-italic">— {dailyQuote.author}</span>
             </p>
           </div>
           <div className="flex gap-3 items-center shrink-0">
@@ -1495,7 +1495,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
              <div className="bg-gradient-to-br from-indigo-900 to-indigo-800 text-white p-6 rounded-2xl relative overflow-hidden shadow-lg border border-indigo-700/50">
                 <div className="relative z-10">
                    <h2 className="text-lg font-bold mb-2 text-indigo-100">Research Assistant</h2>
-                   <p className="text-indigo-300 text-sm mb-4">Deep dive into "{resourceTopic}" with AI.</p>
+                   <p className="text-indigo-300 text-sm mb-4">Deep dive into &quot;{resourceTopic}&quot; with AI.</p>
                    <a href="https://aistudio.google.com/" target="_blank" rel="noreferrer" className="inline-block bg-white text-indigo-900 px-4 py-2 rounded-lg text-sm font-bold hover:bg-indigo-50 transition-colors">
                       Open Gemini Studio ↗
                    </a>
@@ -1653,7 +1653,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
                       className="w-full py-2 text-sm font-medium text-amber-500 bg-amber-900/10 border border-amber-500/20 rounded-lg hover:bg-amber-900/20 hover:border-amber-500/40 transition-all flex items-center justify-center gap-2"
                     >
                       {isRecalibrating ? 'Processing...' : (
-                          <><span>🧘</span> I'm Overwhelmed (Simplify Mode)</>
+                          <><span>🧘</span> I&apos;m Overwhelmed (Simplify Mode)</>
                       )}
                     </button>
                 </div>
@@ -1661,7 +1661,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
            ) : (
              <div className="flex gap-2">
                 <Button variant="secondary" className="w-full border-dashed border-slate-700" onClick={() => setShowRecalibrateMenu(true)}>
-                  Wait, I'm behind! (Recalibrate)
+                  Wait, I&apos;m behind! (Recalibrate)
                 </Button>
                 {state.currentDayPlan?.tasks && state.currentDayPlan.tasks.length > 0 && (
                     <Button 

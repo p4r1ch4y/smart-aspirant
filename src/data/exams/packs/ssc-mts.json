@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "id": "ssc-mts",
+  "name": "Multi-Tasking (Non-Technical) Staff and Havaldar Examination",
+  "shortName": "SSC MTS",
+  "body": "Staff Selection Commission",
+  "family": "ssc",
+  "officialSite": "https://ssc.gov.in",
+  "stages": [
+    {
+      "id": "cbe",
+      "name": "Computer Based Examination (minimum qualifying marks in each session: UR 30%, OBC/EWS 25%, all other categories 20%)",
+      "shortName": "CBE",
+      "papers": [
+        {
+          "id": "session-1",
+          "name": "Session-I",
+          "marks": 120,
+          "durationMin": 45,
+          "questions": 40,
+          "negativeMarking": "There will be no negative marking in Session-I.",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "numerical",
+              "name": "Numerical and Mathematical Ability (20 questions, 60 marks)",
+              "topics": [
+                {
+                  "id": "number-system",
+                  "name": "Integers, whole numbers, LCM and HCF, decimals and fractions",
+                  "tags": [
+                    "quant.number-system"
+                  ],
+                  "subtopics": [
+                    "Relationship between numbers",
+                    "Fundamental arithmetic operations and BODMAS",
+                    "Square and square roots"
+                  ]
+                },
+                {
+                  "id": "percentage-ratio",
+                  "name": "Percentage, ratio and proportions",
+                  "tags": [
+                    "quant.percentage",
+                    "quant.ratio-proportion"
+                  ],
+                  "subtopics": [
+                    "Direct and inverse proportions"
+                  ]
+                },
+                {
+                  "id": "average",
+                  "name": "Averages",
+                  "tags": [
+                    "quant.average"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "interest-profit",
+                  "name": "Simple interest, profit and loss, discount",
+                  "tags": [
+                    "quant.interest",
+                    "quant.profit-loss"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-work-distance",
+                  "name": "Work and time, distance and time",
+                  "tags": [
+                    "quant.time-work",
+                    "quant.time-speed-distance"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "geometry-mensuration",
+                  "name": "Area and perimeter of basic geometric figures, lines and angles",
+                  "tags": [
+                    "quant.mensuration",
+                    "quant.geometry"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "graphs-data",
+                  "name": "Interpretation of simple graphs and data",
+                  "tags": [
+                    "quant.data-interpretation"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "reasoning",
+              "name": "Reasoning Ability and Problem Solving (20 questions, 60 marks)",
+              "topics": [
+                {
+                  "id": "series",
+                  "name": "Alpha-numeric series",
+                  "tags": [
+                    "reasoning.series"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "coding-decoding",
+                  "name": "Coding and decoding",
+                  "tags": [
+                    "reasoning.coding-decoding"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "analogy",
+                  "name": "Analogy",
+                  "tags": [
+                    "reasoning.analogy"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "direction",
+                  "name": "Following directions",
+                  "tags": [
+                    "reasoning.direction-sense"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "non-verbal",
+                  "name": "Non-verbal reasoning based on diagrams",
+                  "tags": [
+                    "reasoning.non-verbal"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "misc-reasoning",
+                  "name": "Other reasoning topics",
+                  "tags": [],
+                  "subtopics": [
+                    "Similarities and differences",
+                    "Jumbling",
+                    "Problem solving and analysis",
+                    "Age calculations",
+                    "Calendar and clock"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "session-2",
+          "name": "Session-II (evaluated only if the candidate qualifies in Session-I)",
+          "marks": 150,
+          "durationMin": 45,
+          "questions": 50,
+          "negativeMarking": "1 mark for each wrong answer",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "ga",
+              "name": "General Awareness (25 questions, 75 marks)",
+              "topics": [
+                {
+                  "id": "social-studies",
+                  "name": "Social studies up to 10th standard",
+                  "tags": [],
+                  "subtopics": [
+                    "History",
+                    "Geography",
+                    "Art and culture",
+                    "Civics",
+                    "Economics"
+                  ]
+                },
+                {
+                  "id": "science-environment",
+                  "name": "General science and environmental studies up to 10th standard",
+                  "tags": [
+                    "gs.general-science",
+                    "gs.environment"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "english",
+              "name": "English Language and Comprehension (25 questions, 75 marks)",
+              "topics": [
+                {
+                  "id": "vocabulary-grammar",
+                  "name": "Vocabulary, grammar and sentence structure",
+                  "tags": [
+                    "english.vocabulary",
+                    "english.grammar"
+                  ],
+                  "subtopics": [
+                    "Synonyms",
+                    "Antonyms",
+                    "Correct usage"
+                  ]
+                },
+                {
+                  "id": "comprehension",
+                  "name": "Comprehension",
+                  "tags": [
+                    "english.reading-comprehension"
+                  ],
+                  "subtopics": [
+                    "A simple paragraph with questions based on it"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pet-pst",
+      "name": "Physical Efficiency Test / Physical Standard Test (Havaldar only)",
+      "shortName": "PET / PST",
+      "papers": [
+        {
+          "id": "havaldar-pet",
+          "name": "Physical Efficiency Test (Havaldar in CBIC and CBN only)",
+          "marks": null,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "physical",
+          "subjects": [
+            {
+              "id": "pet",
+              "name": "PET and PST",
+              "topics": [
+                {
+                  "id": "walking",
+                  "name": "Walking test",
+                  "tags": [],
+                  "subtopics": [
+                    "Male: 1600 meters in 15 minutes",
+                    "Female: 1 Km in 20 minutes"
+                  ]
+                },
+                {
+                  "id": "pst",
+                  "name": "Physical Standard Test",
+                  "tags": [],
+                  "subtopics": [
+                    "Male: height 157.5 cms, chest 81 cms (fully expanded with minimum expansion of 5 cms)",
+                    "Female: height 152 cms, weight 48 kg"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cycles": [],
+  "sources": [
+    {
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_mts_2025.pdf",
+      "title": "SSC notice: Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025",
+      "quote": "There will be no negative marking in Session-I. In Session-II, there will be negative marking of one mark for each wrong answer.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_mts_2025.pdf",
+      "title": "SSC notice: Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025 (scheme)",
+      "quote": "Session-II will also be for 45 minutes",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

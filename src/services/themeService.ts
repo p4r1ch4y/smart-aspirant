@@ -92,7 +92,7 @@ const THEME_PALETTES: Record<AppTheme, { neutral: Record<number, string>, primar
 
 export const getThemeVariables = (theme: AppTheme, mode: 'LIGHT' | 'DARK' = 'DARK'): React.CSSProperties => {
   const themePalette = THEME_PALETTES[theme] || THEME_PALETTES.DEFAULT;
-  const vars: any = {};
+  const vars: Record<string, string> = {};
   
   // --- Neutral Mapping (Backgrounds, Main Text) ---
   const neutralKeys = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];

@@ -34,8 +34,8 @@ export const AuthModal: React.FC<Props> = ({ onLoginSuccess, onClose }) => {
         if (error) throw error;
       }
       onLoginSuccess(email);
-    } catch (e: any) {
-      setError(e.message || "Authentication failed");
+    } catch (e: unknown) {
+      setError((e instanceof Error && e.message) || "Authentication failed");
     } finally {
       setLoading(false);
     }
@@ -62,7 +62,7 @@ export const AuthModal: React.FC<Props> = ({ onLoginSuccess, onClose }) => {
           
           {!supabase && (
              <div className="bg-amber-900/20 text-amber-400 p-3 rounded-lg text-xs border border-amber-900/50">
-                Wait! You haven't connected a database yet. You can use the app as a guest, but to log in, you need to configure the database in Settings.
+                Wait! You haven&apos;t connected a database yet. You can use the app as a guest, but to log in, you need to configure the database in Settings.
              </div>
           )}
 

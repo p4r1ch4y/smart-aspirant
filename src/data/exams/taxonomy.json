@@ -1,0 +1,404 @@
+{
+  "areas": [
+    {
+      "id": "gs",
+      "name": "General Studies",
+      "topics": [
+        {
+          "id": "gs.history-ancient",
+          "name": "Ancient Indian history"
+        },
+        {
+          "id": "gs.history-medieval",
+          "name": "Medieval Indian history"
+        },
+        {
+          "id": "gs.history-modern",
+          "name": "Modern Indian history and freedom struggle"
+        },
+        {
+          "id": "gs.history-world",
+          "name": "World history"
+        },
+        {
+          "id": "gs.art-culture",
+          "name": "Indian art and culture"
+        },
+        {
+          "id": "gs.geography-physical",
+          "name": "Physical geography"
+        },
+        {
+          "id": "gs.geography-india",
+          "name": "Indian geography"
+        },
+        {
+          "id": "gs.geography-world",
+          "name": "World geography"
+        },
+        {
+          "id": "gs.polity",
+          "name": "Indian polity and constitution"
+        },
+        {
+          "id": "gs.governance",
+          "name": "Governance and public policy"
+        },
+        {
+          "id": "gs.economy",
+          "name": "Indian economy"
+        },
+        {
+          "id": "gs.environment",
+          "name": "Environment and ecology"
+        },
+        {
+          "id": "gs.science-tech",
+          "name": "Science and technology"
+        },
+        {
+          "id": "gs.general-science",
+          "name": "General science (physics, chemistry, biology)"
+        },
+        {
+          "id": "gs.international-relations",
+          "name": "International relations"
+        },
+        {
+          "id": "gs.internal-security",
+          "name": "Internal security"
+        },
+        {
+          "id": "gs.disaster-management",
+          "name": "Disaster management"
+        },
+        {
+          "id": "gs.society",
+          "name": "Indian society and social issues"
+        },
+        {
+          "id": "gs.ethics",
+          "name": "Ethics, integrity and aptitude"
+        },
+        {
+          "id": "gs.agriculture",
+          "name": "Agriculture"
+        },
+        {
+          "id": "gs.essay",
+          "name": "Essay writing"
+        }
+      ]
+    },
+    {
+      "id": "csat",
+      "name": "Aptitude (CSAT)",
+      "topics": [
+        {
+          "id": "csat.comprehension",
+          "name": "Reading comprehension"
+        },
+        {
+          "id": "csat.interpersonal",
+          "name": "Interpersonal and communication skills"
+        },
+        {
+          "id": "csat.logical-reasoning",
+          "name": "Logical reasoning and analytical ability"
+        },
+        {
+          "id": "csat.decision-making",
+          "name": "Decision making and problem solving"
+        },
+        {
+          "id": "csat.general-mental-ability",
+          "name": "General mental ability"
+        },
+        {
+          "id": "csat.basic-numeracy",
+          "name": "Basic numeracy"
+        },
+        {
+          "id": "csat.data-interpretation",
+          "name": "Data interpretation"
+        }
+      ]
+    },
+    {
+      "id": "quant",
+      "name": "Quantitative aptitude",
+      "topics": [
+        {
+          "id": "quant.number-system",
+          "name": "Number system"
+        },
+        {
+          "id": "quant.simplification",
+          "name": "Simplification and approximation"
+        },
+        {
+          "id": "quant.percentage",
+          "name": "Percentage"
+        },
+        {
+          "id": "quant.ratio-proportion",
+          "name": "Ratio and proportion"
+        },
+        {
+          "id": "quant.average",
+          "name": "Average"
+        },
+        {
+          "id": "quant.profit-loss",
+          "name": "Profit, loss and discount"
+        },
+        {
+          "id": "quant.interest",
+          "name": "Simple and compound interest"
+        },
+        {
+          "id": "quant.time-work",
+          "name": "Time and work"
+        },
+        {
+          "id": "quant.time-speed-distance",
+          "name": "Time, speed and distance"
+        },
+        {
+          "id": "quant.mixture-alligation",
+          "name": "Mixture and alligation"
+        },
+        {
+          "id": "quant.mensuration",
+          "name": "Mensuration"
+        },
+        {
+          "id": "quant.algebra",
+          "name": "Algebra"
+        },
+        {
+          "id": "quant.geometry",
+          "name": "Geometry"
+        },
+        {
+          "id": "quant.trigonometry",
+          "name": "Trigonometry"
+        },
+        {
+          "id": "quant.data-interpretation",
+          "name": "Data interpretation"
+        },
+        {
+          "id": "quant.statistics",
+          "name": "Statistics"
+        },
+        {
+          "id": "quant.number-series",
+          "name": "Number series"
+        },
+        {
+          "id": "quant.quadratic-equations",
+          "name": "Quadratic equations"
+        },
+        {
+          "id": "quant.probability",
+          "name": "Probability, permutation and combination"
+        }
+      ]
+    },
+    {
+      "id": "reasoning",
+      "name": "Reasoning",
+      "topics": [
+        {
+          "id": "reasoning.analogy",
+          "name": "Analogy"
+        },
+        {
+          "id": "reasoning.classification",
+          "name": "Classification"
+        },
+        {
+          "id": "reasoning.series",
+          "name": "Series"
+        },
+        {
+          "id": "reasoning.coding-decoding",
+          "name": "Coding-decoding"
+        },
+        {
+          "id": "reasoning.blood-relations",
+          "name": "Blood relations"
+        },
+        {
+          "id": "reasoning.direction-sense",
+          "name": "Direction sense"
+        },
+        {
+          "id": "reasoning.syllogism",
+          "name": "Syllogism"
+        },
+        {
+          "id": "reasoning.seating-arrangement",
+          "name": "Seating arrangement"
+        },
+        {
+          "id": "reasoning.puzzles",
+          "name": "Puzzles"
+        },
+        {
+          "id": "reasoning.inequality",
+          "name": "Inequality"
+        },
+        {
+          "id": "reasoning.input-output",
+          "name": "Input-output"
+        },
+        {
+          "id": "reasoning.data-sufficiency",
+          "name": "Data sufficiency"
+        },
+        {
+          "id": "reasoning.order-ranking",
+          "name": "Order and ranking"
+        },
+        {
+          "id": "reasoning.statement-conclusion",
+          "name": "Statements, assumptions and conclusions"
+        },
+        {
+          "id": "reasoning.non-verbal",
+          "name": "Non-verbal reasoning"
+        },
+        {
+          "id": "reasoning.venn-diagrams",
+          "name": "Venn diagrams"
+        }
+      ]
+    },
+    {
+      "id": "english",
+      "name": "English",
+      "topics": [
+        {
+          "id": "english.reading-comprehension",
+          "name": "Reading comprehension"
+        },
+        {
+          "id": "english.cloze-test",
+          "name": "Cloze test"
+        },
+        {
+          "id": "english.error-spotting",
+          "name": "Error spotting"
+        },
+        {
+          "id": "english.sentence-improvement",
+          "name": "Sentence improvement"
+        },
+        {
+          "id": "english.fill-blanks",
+          "name": "Fill in the blanks"
+        },
+        {
+          "id": "english.para-jumbles",
+          "name": "Para jumbles"
+        },
+        {
+          "id": "english.vocabulary",
+          "name": "Vocabulary (synonyms, antonyms, one-word substitution)"
+        },
+        {
+          "id": "english.idioms",
+          "name": "Idioms and phrases"
+        },
+        {
+          "id": "english.voice-narration",
+          "name": "Active-passive voice and narration"
+        },
+        {
+          "id": "english.spelling",
+          "name": "Spelling"
+        },
+        {
+          "id": "english.grammar",
+          "name": "Grammar"
+        },
+        {
+          "id": "english.descriptive",
+          "name": "Descriptive writing (essay, letter)"
+        }
+      ]
+    },
+    {
+      "id": "hindi",
+      "name": "Hindi",
+      "topics": [
+        {
+          "id": "hindi.grammar",
+          "name": "Hindi grammar"
+        },
+        {
+          "id": "hindi.comprehension",
+          "name": "Hindi comprehension"
+        }
+      ]
+    },
+    {
+      "id": "ga",
+      "name": "General awareness",
+      "topics": [
+        {
+          "id": "ga.static-gk",
+          "name": "Static GK"
+        },
+        {
+          "id": "ga.current-affairs",
+          "name": "Current affairs"
+        },
+        {
+          "id": "ga.banking-awareness",
+          "name": "Banking awareness"
+        },
+        {
+          "id": "ga.financial-awareness",
+          "name": "Financial and economic awareness"
+        },
+        {
+          "id": "ga.insurance-awareness",
+          "name": "Insurance awareness"
+        },
+        {
+          "id": "ga.sports",
+          "name": "Sports"
+        },
+        {
+          "id": "ga.awards-honours",
+          "name": "Awards and honours"
+        },
+        {
+          "id": "ga.books-authors",
+          "name": "Books and authors"
+        },
+        {
+          "id": "ga.schemes",
+          "name": "Government schemes"
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "name": "Computer",
+      "topics": [
+        {
+          "id": "computer.awareness",
+          "name": "Computer awareness"
+        },
+        {
+          "id": "computer.knowledge",
+          "name": "Computer knowledge"
+        }
+      ]
+    }
+  ]
+}

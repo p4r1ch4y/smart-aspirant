@@ -5,9 +5,11 @@ import { useTracker } from '@/context/TrackerContext';
 import { Layout } from '@/components/tracker/Layout';
 import { Dashboard } from '@/components/tracker/screens/Dashboard';
 import { Landing } from '@/components/tracker/screens/Landing';
-import { Onboarding } from '@/components/tracker/screens/Onboarding';
+import { Onboarding, type OnboardingMeta } from '@/components/tracker/screens/Onboarding';
 import { StudyMode } from '@/components/tracker/screens/StudyMode';
 import AiStatusNotice from '@/components/AiStatusNotice';
+import { hasIndexedDb, useTargets } from '@/db';
+import type { RoadmapItem, UserProfile } from '@/types/tracker';
 
 export default function AdaptiveTrackerPage() {
     const {
@@ -17,8 +19,20 @@ export default function AdaptiveTrackerPage() {
         finishTask,
         guestThemeMode,
         setGuestThemeMode,
-        completeOnboarding
+        completeOnboarding,
+        isInitialized
     } = useTracker();
+
+    // Users who picked exams in the first-run flow skip the planner's Landing step.
+    const targets = useTargets();
+    const targetsReady = targets !== undefined || (isInitialized && !hasIndexedDb());
+    const hasTargets = (targets?.length ?? 0) > 0;
+
+    const handleComplete = (profile: UserProfile, roadmap: RoadmapItem[], meta?: OnboardingMeta) => {
+        completeOnboarding(profile, roadmap, meta?.dayOneTasks);
+        // Seed the countdown from the chosen exam, but never overwrite one the user set.
+        if (meta?.examTarget && !state.examTarget) updateState({ examTarget: meta.examTarget });
+    };
 
 
     // Helper for Study Mode task finding
@@ -27,15 +41,18 @@ export default function AdaptiveTrackerPage() {
     return (
         <Layout>
             <div className="px-4 pt-4"><AiStatusNotice /></div>
-            {state.view === 'LANDING' && (
+            {state.view === 'LANDING' && !targetsReady && (
+                <div className="flex h-64 items-center justify-center text-slate-500" role="status">Loading...</div>
+            )}
+            {state.view === 'LANDING' && targetsReady && !hasTargets && (
                 <Landing
                     onStart={() => updateState({ view: 'ONBOARDING' })}
                     mode={guestThemeMode || 'DARK'}
                     onToggleMode={() => setGuestThemeMode(guestThemeMode === 'LIGHT' ? 'DARK' : 'LIGHT')}
                 />
             )}
-            {state.view === 'ONBOARDING' && (
-                <Onboarding onComplete={completeOnboarding} />
+            {((state.view === 'LANDING' && targetsReady && hasTargets) || state.view === 'ONBOARDING') && (
+                <Onboarding onComplete={handleComplete} />
             )}
             {state.view === 'DASHBOARD' && (
                 <Dashboard

@@ -4,6 +4,23 @@ import { parseNaturalLanguageTask } from '@/services/geminiService';
 import { Task, TaskStatus } from '@/types/tracker';
 import { v4 as uuidv4 } from 'uuid';
 
+interface SpeechRecognitionResultEventLike {
+  results: ArrayLike<ArrayLike<{ transcript: string }>>;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+  onresult: ((event: SpeechRecognitionResultEventLike) => void) | null;
+  start: () => void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
 interface Props {
   userGoal: string;
   onAddTask: (task: Task) => void;
@@ -27,7 +44,7 @@ export const SmartAddTask: React.FC<Props> = ({ userGoal, onAddTask }) => {
         title: parsed.title || input,
         description: parsed.description || '',
         durationMinutes: parsed.durationMinutes || 30,
-        type: (parsed.type as any) || 'CORE',
+        type: parsed.type || 'CORE',
         subject: parsed.subject || 'General',
         topic: parsed.topic || 'General',
         status: TaskStatus.PENDING
@@ -48,8 +65,12 @@ export const SmartAddTask: React.FC<Props> = ({ userGoal, onAddTask }) => {
       return;
     }
 
-    // @ts-ignore
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const speechWindow = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    const SpeechRecognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
     const recognition = new SpeechRecognition();
     recognition.lang = 'en-US';
     recognition.interimResults = false;
@@ -59,7 +80,7 @@ export const SmartAddTask: React.FC<Props> = ({ userGoal, onAddTask }) => {
     recognition.onend = () => setIsListening(false);
     recognition.onerror = () => setIsListening(false);
 
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
       setInput(transcript);
       // Optional: Auto-submit if voice? Let's user review first.

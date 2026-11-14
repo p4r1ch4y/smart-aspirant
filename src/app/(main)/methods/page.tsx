@@ -60,6 +60,49 @@ const METHODS = [
             'Review after 1 week.',
             'Review after 1 month.'
         ]
+    },
+    {
+        id: 'lozanov',
+        title: 'Lozanov Method (Suggestopedia)',
+        icon: 'music_note',
+        color: 'text-violet-500',
+        bgColor: 'bg-violet-500/10',
+        description: 'A relaxed-learning approach developed by Bulgarian educator Georgi Lozanov: a calm setting, soft music and positive framing to lower stress while you review. Results vary between learners, so treat it as a way to review, not a shortcut.',
+        steps: [
+            'Settle into a quiet, comfortable spot.',
+            'Play calm instrumental music at low volume.',
+            'Read through your notes once, slowly and expressively.',
+            'Read them again in a relaxed way, without stopping to memorise.',
+            'Close with a short recap of what you now know.'
+        ]
+    },
+    {
+        id: 'pareto',
+        title: 'Pareto Principle (80/20)',
+        icon: 'trending_up',
+        color: 'text-amber-500',
+        bgColor: 'bg-amber-500/10',
+        description: 'Put your best hours into the topics that carry the most marks. Use the official syllabus and previous year papers to see what is asked most often.',
+        steps: [
+            'List the topics in your exam syllabus.',
+            'Mark the ones that appear most often in previous papers.',
+            'Study those first, in your freshest hours.',
+            'Cover the rest in shorter revision blocks.'
+        ]
+    },
+    {
+        id: '20-20-20',
+        title: '20-20-20 Eye Rule',
+        icon: 'visibility',
+        color: 'text-sky-500',
+        bgColor: 'bg-sky-500/10',
+        description: 'A common eye-care guideline for long screen sessions. Smart Aspirant can remind you gently; you can change this in Settings under Wellness.',
+        steps: [
+            'Every 20 minutes of screen time, pause.',
+            'Look at something about 20 feet (6 metres) away.',
+            'Keep looking for at least 20 seconds.',
+            'Blink fully a few times, then carry on.'
+        ]
     }
 ];
 
@@ -73,7 +116,7 @@ export default function MethodsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {METHODS.map((method) => (
-                    <div key={method.id} className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 hover:shadow-lg transition-shadow">
+                    <div key={method.id} id={method.id} className="scroll-mt-20 bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 hover:shadow-lg transition-shadow">
                         <div className="flex items-start justify-between mb-4">
                             <div className={`w-12 h-12 rounded-xl ${method.bgColor} ${method.color} flex items-center justify-center`}>
                                 <span className="material-symbols-outlined text-2xl">{method.icon}</span>
