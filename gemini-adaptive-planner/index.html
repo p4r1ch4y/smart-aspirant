@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0F172A" />
+    <title>Gemini Adaptive Planner</title>
+    <link rel="manifest" href="/manifest.json" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              // Neutral Scale (Dynamic)
+              slate: {
+                50: 'rgb(var(--c-slate-50) / <alpha-value>)',
+                100: 'rgb(var(--c-slate-100) / <alpha-value>)',
+                200: 'rgb(var(--c-slate-200) / <alpha-value>)',
+                300: 'rgb(var(--c-slate-300) / <alpha-value>)',
+                400: 'rgb(var(--c-slate-400) / <alpha-value>)',
+                500: 'rgb(var(--c-slate-500) / <alpha-value>)',
+                600: 'rgb(var(--c-slate-600) / <alpha-value>)',
+                700: 'rgb(var(--c-slate-700) / <alpha-value>)',
+                800: 'rgb(var(--c-slate-800) / <alpha-value>)',
+                900: 'rgb(var(--c-slate-900) / <alpha-value>)',
+                950: 'rgb(var(--c-slate-950) / <alpha-value>)',
+              },
+              // Primary Scale (Dynamic)
+              indigo: {
+                300: 'rgb(var(--c-primary-300) / <alpha-value>)',
+                400: 'rgb(var(--c-primary-400) / <alpha-value>)',
+                500: 'rgb(var(--c-primary-500) / <alpha-value>)',
+                600: 'rgb(var(--c-primary-600) / <alpha-value>)',
+                900: 'rgb(var(--c-primary-900) / <alpha-value>)',
+              },
+              // Semantic Scales (Dynamic for Light/Dark)
+              emerald: {
+                300: 'rgb(var(--c-emerald-300) / <alpha-value>)',
+                400: 'rgb(var(--c-emerald-400) / <alpha-value>)',
+                500: 'rgb(var(--c-emerald-500) / <alpha-value>)',
+                900: 'rgb(var(--c-emerald-900) / <alpha-value>)',
+              },
+              rose: {
+                300: 'rgb(var(--c-rose-300) / <alpha-value>)',
+                400: 'rgb(var(--c-rose-400) / <alpha-value>)',
+                500: 'rgb(var(--c-rose-500) / <alpha-value>)',
+                900: 'rgb(var(--c-rose-900) / <alpha-value>)',
+              },
+              amber: {
+                300: 'rgb(var(--c-amber-300) / <alpha-value>)',
+                400: 'rgb(var(--c-amber-400) / <alpha-value>)',
+                500: 'rgb(var(--c-amber-500) / <alpha-value>)',
+                900: 'rgb(var(--c-amber-900) / <alpha-value>)',
+              },
+              orange: {
+                300: 'rgb(var(--c-orange-300) / <alpha-value>)',
+                400: 'rgb(var(--c-orange-400) / <alpha-value>)',
+                500: 'rgb(var(--c-orange-500) / <alpha-value>)',
+                900: 'rgb(var(--c-orange-900) / <alpha-value>)',
+              },
+              blue: {
+                300: 'rgb(var(--c-blue-300) / <alpha-value>)',
+                400: 'rgb(var(--c-blue-400) / <alpha-value>)',
+                500: 'rgb(var(--c-blue-500) / <alpha-value>)',
+                900: 'rgb(var(--c-blue-900) / <alpha-value>)',
+              }
+            },
+            animation: {
+              'fade-in': 'fadeIn 0.5s ease-out',
+              'slide-up': 'slideUp 0.5s ease-out',
+              'float': 'float 3s ease-in-out infinite',
+              'pop': 'pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+              'gradient': 'gradient 8s ease infinite',
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              slideUp: {
+                '0%': { transform: 'translateY(20px)', opacity: '0' },
+                '100%': { transform: 'translateY(0)', opacity: '1' },
+              },
+              float: {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-10px)' },
+              },
+              pop: {
+                '0%': { transform: 'scale(0)', opacity: '0' },
+                '70%': { transform: 'scale(1.2)' },
+                '100%': { transform: 'scale(1)', opacity: '1' },
+              },
+              gradient: {
+                '0%, 100%': { 'background-position': '0% 50%' },
+                '50%': { 'background-position': '100% 50%' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: rgb(var(--c-slate-950));
+        color: rgb(var(--c-slate-100));
+        overscroll-behavior-y: none; /* Pull-to-refresh disable for app-like feel */
+      }
+      /* Custom scrollbar for cleaner look */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgb(var(--c-slate-600));
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgb(var(--c-slate-500));
+      }
+      
+      /* Initialize defaults to prevent FOUC */
+      :root {
+        --c-slate-50: 248 250 252;
+        --c-slate-100: 241 245 249;
+        --c-slate-200: 226 232 240;
+        --c-slate-300: 203 213 225;
+        --c-slate-400: 148 163 184;
+        --c-slate-500: 100 116 139;
+        --c-slate-600: 71 85 105;
+        --c-slate-700: 51 65 85;
+        --c-slate-800: 30 41 59;
+        --c-slate-900: 15 23 42;
+        --c-slate-950: 2 6 23;
+
+        --c-primary-300: 165 180 252;
+        --c-primary-400: 129 140 248;
+        --c-primary-500: 99 102 241;
+        --c-primary-600: 79 70 229;
+        --c-primary-900: 49 46 129;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.32.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+    "uuid": "https://aistudiocdn.com/uuid@^13.0.0",
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.39.3",
+    "html2canvas": "https://esm.sh/html2canvas@1.4.1",
+    "canvas-confetti": "https://esm.sh/canvas-confetti@1.9.2"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/service-worker.js')
+            .then(reg => console.log('SW registered'))
+            .catch(err => console.log('SW failed', err));
+        });
+      }
+    </script>
+  </body>
+</html>
