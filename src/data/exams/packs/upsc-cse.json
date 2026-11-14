@@ -1,0 +1,1087 @@
+{
+  "schemaVersion": 1,
+  "id": "upsc-cse",
+  "name": "Civil Services Examination",
+  "shortName": "UPSC CSE",
+  "body": "Union Public Service Commission",
+  "family": "upsc",
+  "officialSite": "https://upsc.gov.in",
+  "stages": [
+    {
+      "id": "prelims",
+      "name": "Civil Services (Preliminary) Examination",
+      "shortName": "Prelims",
+      "papers": [
+        {
+          "id": "gs-1",
+          "name": "General Studies Paper I",
+          "marks": 200,
+          "durationMin": 120,
+          "questions": null,
+          "negativeMarking": "One-third (0.33) of the marks assigned to the question is deducted for each wrong answer; multiple answers count as wrong; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "general-studies-paper-i",
+              "name": "General Studies Paper I",
+              "topics": [
+                {
+                  "id": "current-events-of-national-and-international-importance",
+                  "name": "Current events of national and international importance",
+                  "tags": [
+                    "ga.current-affairs"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "history-of-india-and-indian-national-movement",
+                  "name": "History of India and Indian National Movement",
+                  "tags": [
+                    "gs.history-ancient",
+                    "gs.history-medieval",
+                    "gs.history-modern"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "indian-and-world-geography",
+                  "name": "Indian and World Geography",
+                  "tags": [
+                    "gs.geography-physical",
+                    "gs.geography-india",
+                    "gs.geography-world"
+                  ],
+                  "subtopics": [
+                    "Physical, social and economic geography of India and the world"
+                  ]
+                },
+                {
+                  "id": "indian-polity-and-governance",
+                  "name": "Indian Polity and Governance",
+                  "tags": [
+                    "gs.polity",
+                    "gs.governance"
+                  ],
+                  "subtopics": [
+                    "Constitution",
+                    "Political system",
+                    "Panchayati Raj",
+                    "Public policy",
+                    "Rights issues"
+                  ]
+                },
+                {
+                  "id": "economic-and-social-development",
+                  "name": "Economic and Social Development",
+                  "tags": [
+                    "gs.economy",
+                    "gs.society"
+                  ],
+                  "subtopics": [
+                    "Sustainable development",
+                    "Poverty",
+                    "Inclusion",
+                    "Demographics",
+                    "Social sector initiatives"
+                  ]
+                },
+                {
+                  "id": "environmental-ecology-bio-diversity-and-climate-change",
+                  "name": "Environmental ecology, bio-diversity and climate change",
+                  "tags": [
+                    "gs.environment"
+                  ],
+                  "subtopics": [
+                    "General issues that do not require subject specialization"
+                  ]
+                },
+                {
+                  "id": "general-science",
+                  "name": "General Science",
+                  "tags": [
+                    "gs.general-science"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "csat",
+          "name": "General Studies Paper II (CSAT)",
+          "marks": 200,
+          "durationMin": 120,
+          "questions": null,
+          "negativeMarking": "One-third (0.33) of the marks assigned to the question is deducted for each wrong answer; multiple answers count as wrong; no penalty for a blank",
+          "qualifying": true,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "civil-services-aptitude-test",
+              "name": "Civil Services Aptitude Test",
+              "topics": [
+                {
+                  "id": "comprehension",
+                  "name": "Comprehension",
+                  "tags": [
+                    "csat.comprehension"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "interpersonal-skills-including-communication-skills",
+                  "name": "Interpersonal skills including communication skills",
+                  "tags": [
+                    "csat.interpersonal"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "logical-reasoning-and-analytical-ability",
+                  "name": "Logical reasoning and analytical ability",
+                  "tags": [
+                    "csat.logical-reasoning"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "decision-making-and-problem-solving",
+                  "name": "Decision making and problem solving",
+                  "tags": [
+                    "csat.decision-making"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "general-mental-ability",
+                  "name": "General mental ability",
+                  "tags": [
+                    "csat.general-mental-ability"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "basic-numeracy",
+                  "name": "Basic numeracy",
+                  "tags": [
+                    "csat.basic-numeracy"
+                  ],
+                  "subtopics": [
+                    "Numbers and their relations, orders of magnitude, etc. (Class X level)"
+                  ]
+                },
+                {
+                  "id": "data-interpretation",
+                  "name": "Data interpretation",
+                  "tags": [
+                    "csat.data-interpretation"
+                  ],
+                  "subtopics": [
+                    "Charts, graphs, tables, data sufficiency etc. (Class X level)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mains",
+      "name": "Civil Services (Main) Examination",
+      "shortName": "Mains",
+      "papers": [
+        {
+          "id": "paper-a",
+          "name": "Paper A: Indian Language (qualifying)",
+          "marks": 300,
+          "durationMin": 180,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": true,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "indian-language",
+              "name": "Indian Language",
+              "topics": [
+                {
+                  "id": "comprehension-of-given-passages",
+                  "name": "Comprehension of given passages",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "precis-writing",
+                  "name": "Precis writing",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "usage-and-vocabulary",
+                  "name": "Usage and vocabulary",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "short-essays",
+                  "name": "Short essays",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "translation-from-english-to-the-indian-language-and-vice-ver",
+                  "name": "Translation from English to the Indian language and vice-versa",
+                  "tags": [],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paper-b",
+          "name": "Paper B: English (qualifying)",
+          "marks": 300,
+          "durationMin": 180,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": true,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "english",
+              "name": "English",
+              "topics": [
+                {
+                  "id": "comprehension-of-given-passages",
+                  "name": "Comprehension of given passages",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "precis-writing",
+                  "name": "Precis writing",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "usage-and-vocabulary",
+                  "name": "Usage and vocabulary",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "short-essays",
+                  "name": "Short essays",
+                  "tags": [],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "essay",
+          "name": "Paper I: Essay",
+          "marks": 250,
+          "durationMin": 180,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "essay",
+              "name": "Essay",
+              "topics": [
+                {
+                  "id": "essay-on-multiple-topics",
+                  "name": "Essay on multiple topics",
+                  "tags": [
+                    "gs.essay"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gs-1",
+          "name": "Paper II: General Studies I",
+          "marks": 250,
+          "durationMin": 180,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "indian-heritage-and-culture",
+              "name": "Indian Heritage and Culture",
+              "topics": [
+                {
+                  "id": "indian-culture",
+                  "name": "Indian culture",
+                  "tags": [
+                    "gs.art-culture"
+                  ],
+                  "subtopics": [
+                    "Art forms, literature and architecture from ancient to modern times"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "history",
+              "name": "History",
+              "topics": [
+                {
+                  "id": "modern-indian-history",
+                  "name": "Modern Indian history",
+                  "tags": [
+                    "gs.history-modern"
+                  ],
+                  "subtopics": [
+                    "From about the middle of the eighteenth century until the present: significant events, personalities, issues"
+                  ]
+                },
+                {
+                  "id": "the-freedom-struggle",
+                  "name": "The Freedom Struggle",
+                  "tags": [
+                    "gs.history-modern"
+                  ],
+                  "subtopics": [
+                    "Its various stages and important contributors/contributions from different parts of the country"
+                  ]
+                },
+                {
+                  "id": "post-independence-consolidation-and-reorganization-within-th",
+                  "name": "Post-independence consolidation and reorganization within the country",
+                  "tags": [
+                    "gs.history-modern"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "history-of-the-world",
+                  "name": "History of the world",
+                  "tags": [
+                    "gs.history-world"
+                  ],
+                  "subtopics": [
+                    "Events from 18th century such as industrial revolution, world wars, redrawal of national boundaries, colonization, decolonization",
+                    "Political philosophies like communism, capitalism, socialism etc., their forms and effect on the society"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "society",
+              "name": "Society",
+              "topics": [
+                {
+                  "id": "salient-features-of-indian-society-diversity-of-india",
+                  "name": "Salient features of Indian society, diversity of India",
+                  "tags": [
+                    "gs.society"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "role-of-women-and-women-s-organization-population-and-associ",
+                  "name": "Role of women and women's organization, population and associated issues, poverty and developmental issues, urbanization",
+                  "tags": [
+                    "gs.society"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "effects-of-globalization-on-indian-society",
+                  "name": "Effects of globalization on Indian society",
+                  "tags": [
+                    "gs.society"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "social-empowerment-communalism-regionalism-and-secularism",
+                  "name": "Social empowerment, communalism, regionalism and secularism",
+                  "tags": [
+                    "gs.society"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "geography",
+              "name": "Geography",
+              "topics": [
+                {
+                  "id": "salient-features-of-world-s-physical-geography",
+                  "name": "Salient features of world's physical geography",
+                  "tags": [
+                    "gs.geography-physical",
+                    "gs.geography-world"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "distribution-of-key-natural-resources-across-the-world",
+                  "name": "Distribution of key natural resources across the world",
+                  "tags": [
+                    "gs.geography-world"
+                  ],
+                  "subtopics": [
+                    "Including South Asia and the Indian sub-continent",
+                    "Factors responsible for the location of primary, secondary and tertiary sector industries in various parts of the world (including India)"
+                  ]
+                },
+                {
+                  "id": "important-geophysical-phenomena",
+                  "name": "Important geophysical phenomena",
+                  "tags": [
+                    "gs.geography-physical"
+                  ],
+                  "subtopics": [
+                    "Earthquakes, tsunami, volcanic activity, cyclone etc.",
+                    "Geographical features and their location; changes in critical geographical features (including water-bodies and ice-caps) and in flora and fauna, and the effects of such changes"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gs-2",
+          "name": "Paper III: General Studies II",
+          "marks": 250,
+          "durationMin": 180,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "constitution-and-polity",
+              "name": "Constitution and Polity",
+              "topics": [
+                {
+                  "id": "indian-constitution",
+                  "name": "Indian Constitution",
+                  "tags": [
+                    "gs.polity"
+                  ],
+                  "subtopics": [
+                    "Historical underpinnings, evolution, features, amendments, significant provisions and basic structure"
+                  ]
+                },
+                {
+                  "id": "union-and-states-federal-structure",
+                  "name": "Union and States, federal structure",
+                  "tags": [
+                    "gs.polity"
+                  ],
+                  "subtopics": [
+                    "Functions and responsibilities of the Union and the States",
+                    "Issues and challenges pertaining to the federal structure, devolution of powers and finances up to local levels"
+                  ]
+                },
+                {
+                  "id": "separation-of-powers-and-dispute-redressal-mechanisms",
+                  "name": "Separation of powers and dispute redressal mechanisms",
+                  "tags": [
+                    "gs.polity"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "comparison-of-the-indian-constitutional-scheme-with-that-of",
+                  "name": "Comparison of the Indian constitutional scheme with that of other countries",
+                  "tags": [
+                    "gs.polity"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "parliament-and-state-legislatures",
+                  "name": "Parliament and State legislatures",
+                  "tags": [
+                    "gs.polity"
+                  ],
+                  "subtopics": [
+                    "Structure, functioning, conduct of business, powers and privileges and issues arising out of these"
+                  ]
+                },
+                {
+                  "id": "executive-and-the-judiciary",
+                  "name": "Executive and the Judiciary",
+                  "tags": [
+                    "gs.polity"
+                  ],
+                  "subtopics": [
+                    "Ministries and Departments of the Government",
+                    "Pressure groups and formal/informal associations and their role in the polity"
+                  ]
+                },
+                {
+                  "id": "representation-of-people-s-act",
+                  "name": "Representation of People's Act",
+                  "tags": [
+                    "gs.polity"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "constitutional-posts-and-constitutional-bodies",
+                  "name": "Constitutional posts and Constitutional Bodies",
+                  "tags": [
+                    "gs.polity"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "statutory-regulatory-and-quasi-judicial-bodies",
+                  "name": "Statutory, regulatory and quasi-judicial bodies",
+                  "tags": [
+                    "gs.polity",
+                    "gs.governance"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "governance-and-social-justice",
+              "name": "Governance and Social Justice",
+              "topics": [
+                {
+                  "id": "government-policies-and-interventions-for-development",
+                  "name": "Government policies and interventions for development",
+                  "tags": [
+                    "gs.governance"
+                  ],
+                  "subtopics": [
+                    "Issues arising out of their design and implementation"
+                  ]
+                },
+                {
+                  "id": "development-processes-and-the-development-industry",
+                  "name": "Development processes and the development industry",
+                  "tags": [
+                    "gs.governance"
+                  ],
+                  "subtopics": [
+                    "Role of NGOs, SHGs, various groups and associations, donors, charities, institutional and other stakeholders"
+                  ]
+                },
+                {
+                  "id": "welfare-schemes-for-vulnerable-sections",
+                  "name": "Welfare schemes for vulnerable sections",
+                  "tags": [
+                    "gs.governance",
+                    "gs.society"
+                  ],
+                  "subtopics": [
+                    "By the Centre and States and the performance of these schemes",
+                    "Mechanisms, laws, institutions and bodies for the protection and betterment of vulnerable sections"
+                  ]
+                },
+                {
+                  "id": "social-sector-and-services-health-education-human-resources",
+                  "name": "Social sector and services: health, education, human resources",
+                  "tags": [
+                    "gs.governance",
+                    "gs.society"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "poverty-and-hunger",
+                  "name": "Poverty and hunger",
+                  "tags": [
+                    "gs.society"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "governance-transparency-and-accountability",
+                  "name": "Governance, transparency and accountability",
+                  "tags": [
+                    "gs.governance"
+                  ],
+                  "subtopics": [
+                    "E-governance: applications, models, successes, limitations, potential",
+                    "Citizens charters",
+                    "Institutional and other measures"
+                  ]
+                },
+                {
+                  "id": "role-of-civil-services-in-a-democracy",
+                  "name": "Role of civil services in a democracy",
+                  "tags": [
+                    "gs.governance"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "international-relations",
+              "name": "International Relations",
+              "topics": [
+                {
+                  "id": "india-and-its-neighbourhood-relations",
+                  "name": "India and its neighbourhood relations",
+                  "tags": [
+                    "gs.international-relations"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "bilateral-regional-and-global-groupings-and-agreements",
+                  "name": "Bilateral, regional and global groupings and agreements",
+                  "tags": [
+                    "gs.international-relations"
+                  ],
+                  "subtopics": [
+                    "Involving India and/or affecting India's interests"
+                  ]
+                },
+                {
+                  "id": "effect-of-policies-and-politics-of-developed-and-developing",
+                  "name": "Effect of policies and politics of developed and developing countries on India's interests, Indian diaspora",
+                  "tags": [
+                    "gs.international-relations"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "important-international-institutions-agencies-and-fora",
+                  "name": "Important international institutions, agencies and fora",
+                  "tags": [
+                    "gs.international-relations"
+                  ],
+                  "subtopics": [
+                    "Their structure, mandate"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gs-3",
+          "name": "Paper IV: General Studies III",
+          "marks": 250,
+          "durationMin": 180,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "economy",
+              "name": "Economy",
+              "topics": [
+                {
+                  "id": "indian-economy-planning-mobilization-of-resources-growth-dev",
+                  "name": "Indian economy: planning, mobilization of resources, growth, development and employment",
+                  "tags": [
+                    "gs.economy"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "inclusive-growth-and-issues-arising-from-it",
+                  "name": "Inclusive growth and issues arising from it",
+                  "tags": [
+                    "gs.economy"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "government-budgeting",
+                  "name": "Government budgeting",
+                  "tags": [
+                    "gs.economy"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "effects-of-liberalization-changes-in-industrial-policy-and-t",
+                  "name": "Effects of liberalization, changes in industrial policy and their effects on industrial growth",
+                  "tags": [
+                    "gs.economy"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "infrastructure",
+                  "name": "Infrastructure",
+                  "tags": [
+                    "gs.economy"
+                  ],
+                  "subtopics": [
+                    "Energy, ports, roads, airports, railways etc."
+                  ]
+                },
+                {
+                  "id": "investment-models",
+                  "name": "Investment models",
+                  "tags": [
+                    "gs.economy"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "land-reforms-in-india",
+                  "name": "Land reforms in India",
+                  "tags": [
+                    "gs.economy",
+                    "gs.agriculture"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "agriculture-and-food",
+              "name": "Agriculture and Food",
+              "topics": [
+                {
+                  "id": "major-crops-cropping-patterns-irrigation-and-marketing-of-ag",
+                  "name": "Major crops, cropping patterns, irrigation and marketing of agricultural produce",
+                  "tags": [
+                    "gs.agriculture"
+                  ],
+                  "subtopics": [
+                    "Storage, transport and marketing and related constraints; e-technology in the aid of farmers"
+                  ]
+                },
+                {
+                  "id": "farm-subsidies-minimum-support-prices-and-public-distributio",
+                  "name": "Farm subsidies, minimum support prices and Public Distribution System",
+                  "tags": [
+                    "gs.agriculture",
+                    "gs.economy"
+                  ],
+                  "subtopics": [
+                    "Objectives, functioning, limitations, revamping",
+                    "Buffer stocks and food security",
+                    "Technology missions; economics of animal-rearing"
+                  ]
+                },
+                {
+                  "id": "food-processing-and-related-industries-in-india",
+                  "name": "Food processing and related industries in India",
+                  "tags": [
+                    "gs.agriculture",
+                    "gs.economy"
+                  ],
+                  "subtopics": [
+                    "Scope and significance, location, upstream and downstream requirements, supply chain management"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "science-and-technology",
+              "name": "Science and Technology",
+              "topics": [
+                {
+                  "id": "science-and-technology-developments-applications-and-effects",
+                  "name": "Science and technology: developments, applications and effects in everyday life",
+                  "tags": [
+                    "gs.science-tech"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "achievements-of-indians-in-science-and-technology-indigeniza",
+                  "name": "Achievements of Indians in science and technology; indigenization of technology",
+                  "tags": [
+                    "gs.science-tech"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "awareness-in-it-space-computers-robotics-nano-technology-bio",
+                  "name": "Awareness in IT, space, computers, robotics, nano-technology, bio-technology and intellectual property rights",
+                  "tags": [
+                    "gs.science-tech"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "environment-and-disaster-management",
+              "name": "Environment and Disaster Management",
+              "topics": [
+                {
+                  "id": "conservation-environmental-pollution-and-degradation-environ",
+                  "name": "Conservation, environmental pollution and degradation, environmental impact assessment",
+                  "tags": [
+                    "gs.environment"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "disaster-and-disaster-management",
+                  "name": "Disaster and disaster management",
+                  "tags": [
+                    "gs.disaster-management"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "internal-security",
+              "name": "Internal Security",
+              "topics": [
+                {
+                  "id": "linkages-between-development-and-spread-of-extremism",
+                  "name": "Linkages between development and spread of extremism",
+                  "tags": [
+                    "gs.internal-security"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "role-of-external-state-and-non-state-actors-in-creating-chal",
+                  "name": "Role of external state and non-state actors in creating challenges to internal security",
+                  "tags": [
+                    "gs.internal-security"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "challenges-to-internal-security-through-communication-networ",
+                  "name": "Challenges to internal security through communication networks",
+                  "tags": [
+                    "gs.internal-security"
+                  ],
+                  "subtopics": [
+                    "Role of media and social networking sites",
+                    "Basics of cyber security",
+                    "Money-laundering and its prevention"
+                  ]
+                },
+                {
+                  "id": "security-challenges-and-their-management-in-border-areas",
+                  "name": "Security challenges and their management in border areas",
+                  "tags": [
+                    "gs.internal-security"
+                  ],
+                  "subtopics": [
+                    "Linkages of organized crime with terrorism"
+                  ]
+                },
+                {
+                  "id": "various-security-forces-and-agencies-and-their-mandate",
+                  "name": "Various security forces and agencies and their mandate",
+                  "tags": [
+                    "gs.internal-security"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "gs-4",
+          "name": "Paper V: General Studies IV",
+          "marks": 250,
+          "durationMin": 180,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "descriptive",
+          "subjects": [
+            {
+              "id": "ethics-integrity-and-aptitude",
+              "name": "Ethics, Integrity and Aptitude",
+              "topics": [
+                {
+                  "id": "ethics-and-human-interface",
+                  "name": "Ethics and human interface",
+                  "tags": [
+                    "gs.ethics"
+                  ],
+                  "subtopics": [
+                    "Essence, determinants and consequences of ethics in human actions; dimensions of ethics; ethics in private and public relationships",
+                    "Human values: lessons from the lives and teachings of great leaders, reformers and administrators; role of family, society and educational institutions in inculcating values"
+                  ]
+                },
+                {
+                  "id": "attitude",
+                  "name": "Attitude",
+                  "tags": [
+                    "gs.ethics"
+                  ],
+                  "subtopics": [
+                    "Content, structure, function; its influence and relation with thought and behaviour; moral and political attitudes; social influence and persuasion"
+                  ]
+                },
+                {
+                  "id": "aptitude-and-foundational-values-for-civil-service",
+                  "name": "Aptitude and foundational values for Civil Service",
+                  "tags": [
+                    "gs.ethics"
+                  ],
+                  "subtopics": [
+                    "Integrity, impartiality and non-partisanship, objectivity, dedication to public service, empathy, tolerance and compassion towards the weaker sections"
+                  ]
+                },
+                {
+                  "id": "emotional-intelligence",
+                  "name": "Emotional intelligence",
+                  "tags": [
+                    "gs.ethics"
+                  ],
+                  "subtopics": [
+                    "Concepts, and their utilities and application in administration and governance"
+                  ]
+                },
+                {
+                  "id": "contributions-of-moral-thinkers-and-philosophers-from-india",
+                  "name": "Contributions of moral thinkers and philosophers from India and world",
+                  "tags": [
+                    "gs.ethics"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "public-civil-service-values-and-ethics-in-public-administrat",
+                  "name": "Public/civil service values and ethics in public administration",
+                  "tags": [
+                    "gs.ethics"
+                  ],
+                  "subtopics": [
+                    "Status and problems; ethical concerns and dilemmas in government and private institutions",
+                    "Laws, rules, regulations and conscience as sources of ethical guidance",
+                    "Accountability and ethical governance; ethical issues in international relations and funding; corporate governance"
+                  ]
+                },
+                {
+                  "id": "probity-in-governance",
+                  "name": "Probity in governance",
+                  "tags": [
+                    "gs.ethics",
+                    "gs.governance"
+                  ],
+                  "subtopics": [
+                    "Concept of public service; philosophical basis of governance and probity",
+                    "Information sharing and transparency in government, Right to Information, codes of ethics, codes of conduct, citizen's charters, work culture, quality of service delivery, utilization of public funds, challenges of corruption"
+                  ]
+                },
+                {
+                  "id": "case-studies-on-above-issues",
+                  "name": "Case studies on above issues",
+                  "tags": [
+                    "gs.ethics"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "optional-1",
+          "name": "Paper VI: Optional Subject Paper 1",
+          "marks": 250,
+          "durationMin": 180,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "descriptive",
+          "subjects": []
+        },
+        {
+          "id": "optional-2",
+          "name": "Paper VII: Optional Subject Paper 2",
+          "marks": 250,
+          "durationMin": 180,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "descriptive",
+          "subjects": []
+        }
+      ]
+    },
+    {
+      "id": "interview",
+      "name": "Interview/Personality Test",
+      "shortName": "Interview",
+      "papers": [
+        {
+          "id": "personality-test",
+          "name": "Interview/Personality Test",
+          "marks": 275,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "interview",
+          "subjects": []
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "year": 2027,
+      "stageDates": {
+        "prelims": "2027-05-23",
+        "mains": "2027-08-20"
+      },
+      "notes": "From the UPSC Calendar 2027 as on 20.05.2026; dates are liable to alteration. Notification listed as 13.01.2027.",
+      "sources": [
+        {
+          "url": "https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf",
+          "title": "UPSC Programme of Examinations/Recruitment Tests 2027 (as on 20.05.2026)",
+          "quote": "PROGRAMME OF EXAMINATIONS/RECRUITMENT TESTS (RTs) - 2027",
+          "accessed": "2026-11-15"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf",
+      "title": "Examination Notice No. 05/2026-CSE (Civil Services Examination, 2026)",
+      "quote": "The Examination shall comprise of two compulsory Papers of 200 marks each.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf",
+      "title": "Examination Notice No. 05/2026-CSE, negative marking clause",
+      "quote": "For each question for which a wrong answer has been given by the candidate, one-third (0.33) of the marks assigned to that question will be deducted as penalty.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/Notif-CSP-2026-Engl-060226Rev.pdf",
+      "title": "Examination Notice No. 05/2026-CSE, Main Examination and interview",
+      "quote": "The Interview/Personality Test will carry 275 marks (with no minimum qualifying marks).",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf",
+      "title": "UPSC Programme of Examinations/Recruitment Tests 2027 (as on 20.05.2026)",
+      "quote": "PROGRAMME OF EXAMINATIONS/RECRUITMENT TESTS (RTs) - 2027",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

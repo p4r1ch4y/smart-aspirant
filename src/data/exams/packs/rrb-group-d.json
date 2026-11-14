@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "id": "rrb-group-d",
+  "name": "Level 1 posts (Group D)",
+  "shortName": "RRB Group D",
+  "body": "Railway Recruitment Boards",
+  "family": "railways",
+  "officialSite": "https://indianrailways.gov.in",
+  "stages": [
+    {
+      "id": "cbt",
+      "name": "Computer Based Test (CBT)",
+      "shortName": "CBT",
+      "papers": [
+        {
+          "id": "cbt",
+          "name": "CBT",
+          "marks": 100,
+          "durationMin": 90,
+          "questions": 100,
+          "negativeMarking": "1/3 rd of the marks allotted for each question shall be deducted for each wrong answer.",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "mathematics",
+              "name": "Mathematics",
+              "topics": [
+                {
+                  "id": "number-system",
+                  "name": "Number system",
+                  "tags": [
+                    "quant.number-system"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "bodmas",
+                  "name": "BODMAS",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "decimals-fractions",
+                  "name": "Decimals and fractions",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "lcm-hcf",
+                  "name": "LCM and HCF",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "ratio-proportion",
+                  "name": "Ratio and proportion",
+                  "tags": [
+                    "quant.ratio-proportion"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "percentages",
+                  "name": "Percentages",
+                  "tags": [
+                    "quant.percentage"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "mensuration",
+                  "name": "Mensuration",
+                  "tags": [
+                    "quant.mensuration"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-work",
+                  "name": "Time and work",
+                  "tags": [
+                    "quant.time-work"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-distance",
+                  "name": "Time and distance",
+                  "tags": [
+                    "quant.time-speed-distance"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "interest",
+                  "name": "Simple and compound interest",
+                  "tags": [
+                    "quant.interest"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "profit-loss",
+                  "name": "Profit and loss",
+                  "tags": [
+                    "quant.profit-loss"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "algebra",
+                  "name": "Algebra",
+                  "tags": [
+                    "quant.algebra"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "geometry",
+                  "name": "Geometry",
+                  "tags": [
+                    "quant.geometry"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "trigonometry",
+                  "name": "Trigonometry",
+                  "tags": [
+                    "quant.trigonometry"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "statistics",
+                  "name": "Elementary statistics",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "square-root",
+                  "name": "Square root",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "age",
+                  "name": "Age calculations",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "calendar-clock",
+                  "name": "Calendar and clock",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "pipes-cistern",
+                  "name": "Pipes and cistern",
+                  "tags": [],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "reasoning",
+              "name": "General Intelligence and Reasoning",
+              "topics": [
+                {
+                  "id": "analogies",
+                  "name": "Analogies",
+                  "tags": [
+                    "reasoning.analogy"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "series",
+                  "name": "Alphabetical and number series",
+                  "tags": [
+                    "reasoning.series"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "coding-decoding",
+                  "name": "Coding and decoding",
+                  "tags": [
+                    "reasoning.coding-decoding"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "math-operations",
+                  "name": "Mathematical operations",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "relationships",
+                  "name": "Relationships",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "syllogism",
+                  "name": "Syllogism",
+                  "tags": [
+                    "reasoning.syllogism"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "jumbling",
+                  "name": "Jumbling",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "venn",
+                  "name": "Venn diagram",
+                  "tags": [
+                    "reasoning.venn-diagrams"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "di-sufficiency",
+                  "name": "Data interpretation and sufficiency",
+                  "tags": [
+                    "reasoning.data-sufficiency"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "conclusions-decision",
+                  "name": "Conclusions and decision making",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "similarities-differences",
+                  "name": "Similarities and differences",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "analytical",
+                  "name": "Analytical reasoning",
+                  "tags": [],
+                  "subtopics": []
+                },
+                {
+                  "id": "classification",
+                  "name": "Classification",
+                  "tags": [
+                    "reasoning.classification"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "directions",
+                  "name": "Directions",
+                  "tags": [
+                    "reasoning.direction-sense"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "arguments-assumptions",
+                  "name": "Statement, arguments and assumptions",
+                  "tags": [],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "general-science",
+              "name": "General Science",
+              "topics": [
+                {
+                  "id": "general-science",
+                  "name": "General science (10th standard level, CBSE)",
+                  "tags": [
+                    "gs.general-science"
+                  ],
+                  "subtopics": [
+                    "Physics",
+                    "Chemistry",
+                    "Life Sciences"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "general-awareness",
+              "name": "General Awareness and Current Affairs",
+              "topics": [
+                {
+                  "id": "current-affairs",
+                  "name": "Current affairs",
+                  "tags": [
+                    "ga.current-affairs"
+                  ],
+                  "subtopics": [
+                    "Science and Technology",
+                    "Sports",
+                    "Culture",
+                    "Personalities",
+                    "Economics",
+                    "Politics",
+                    "Any other subject of importance"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pet",
+      "name": "Physical Efficiency Test (PET)",
+      "shortName": "PET",
+      "papers": [
+        {
+          "id": "pet",
+          "name": "PET",
+          "marks": null,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": true,
+          "mode": "physical",
+          "subjects": []
+        }
+      ]
+    }
+  ],
+  "cycles": [],
+  "sources": [
+    {
+      "url": "https://wcr.indianrailways.gov.in/wcr-view/HQ/Head%20Quarter/1771596254046-CEN_%2008_2024_English.pdf",
+      "title": "CEN 08/2024 Recruitment for Various Posts in Level 1 of 7th CPC Pay Matrix (Indian Railways)",
+      "quote": "The exam shall be a single stage Computer Based Test (CBT).",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://wcr.indianrailways.gov.in/wcr-view/HQ/Head%20Quarter/1771596254046-CEN_%2008_2024_English.pdf",
+      "title": "CEN 08/2024 Recruitment for Various Posts in Level 1 of 7th CPC Pay Matrix (Indian Railways)",
+      "quote": "1/3 rd of the marks allotted for each question shall be deducted for each wrong answer.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://wcr.indianrailways.gov.in/wcr-view/HQ/Head%20Quarter/1771596254046-CEN_%2008_2024_English.pdf",
+      "title": "CEN 08/2024 Recruitment for Various Posts in Level 1 of 7th CPC Pay Matrix (Indian Railways)",
+      "quote": "Passing Physical Efficiency Test (PET) is mandatory and the same will be qualifying in nature.",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

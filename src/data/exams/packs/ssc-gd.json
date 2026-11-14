@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "id": "ssc-gd",
+  "name": "Constable (GD) in CAPFs, SSF, Assam Rifles and NCB",
+  "shortName": "SSC GD",
+  "body": "Staff Selection Commission",
+  "family": "ssc",
+  "officialSite": "https://ssc.gov.in",
+  "stages": [
+    {
+      "id": "cbe",
+      "name": "Computer Based Examination (minimum qualifying marks for shortlisting: UR 30%, OBC/EWS 25%, all other categories 20%)",
+      "shortName": "CBE",
+      "papers": [
+        {
+          "id": "cbe",
+          "name": "Computer Based Examination (one objective paper)",
+          "marks": 160,
+          "durationMin": 60,
+          "questions": 80,
+          "negativeMarking": "0.25 marks for each wrong answer",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "reasoning",
+              "name": "Part-A: General Intelligence and Reasoning (20 questions, 40 marks)",
+              "topics": [
+                {
+                  "id": "non-verbal-reasoning",
+                  "name": "Non-verbal reasoning and pattern recognition",
+                  "tags": [
+                    "reasoning.non-verbal",
+                    "reasoning.analogy",
+                    "reasoning.series",
+                    "reasoning.coding-decoding"
+                  ],
+                  "subtopics": [
+                    "Analogies",
+                    "Similarities and differences",
+                    "Spatial visualization",
+                    "Spatial orientation",
+                    "Visual memory",
+                    "Discrimination",
+                    "Observation",
+                    "Relationship concepts",
+                    "Arithmetical reasoning and figural classification",
+                    "Arithmetic number series",
+                    "Non-verbal series",
+                    "Coding and decoding"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "gk",
+              "name": "Part-B: General Knowledge and General Awareness (20 questions, 40 marks)",
+              "topics": [
+                {
+                  "id": "current-events",
+                  "name": "Current events and everyday observation in scientific aspect",
+                  "tags": [
+                    "ga.current-affairs"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "india-neighbours",
+                  "name": "India and its neighbouring countries",
+                  "tags": [
+                    "ga.static-gk"
+                  ],
+                  "subtopics": [
+                    "Sports",
+                    "History",
+                    "Culture",
+                    "Geography",
+                    "Economic scene"
+                  ]
+                },
+                {
+                  "id": "polity-constitution",
+                  "name": "General polity and Indian Constitution",
+                  "tags": [
+                    "gs.polity"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "scientific-research",
+                  "name": "Scientific research",
+                  "tags": [
+                    "gs.science-tech"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "maths",
+              "name": "Part-C: Elementary Mathematics (20 questions, 40 marks)",
+              "topics": [
+                {
+                  "id": "number-system",
+                  "name": "Number systems and fundamental arithmetical operations",
+                  "tags": [
+                    "quant.number-system"
+                  ],
+                  "subtopics": [
+                    "Computation of whole numbers, decimals and fractions",
+                    "Relationship between numbers"
+                  ]
+                },
+                {
+                  "id": "percentage",
+                  "name": "Percentages",
+                  "tags": [
+                    "quant.percentage"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "ratio-proportion",
+                  "name": "Ratio and proportion",
+                  "tags": [
+                    "quant.ratio-proportion"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "average",
+                  "name": "Averages",
+                  "tags": [
+                    "quant.average"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "interest-profit",
+                  "name": "Interest, profit and loss, discount",
+                  "tags": [
+                    "quant.interest",
+                    "quant.profit-loss"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "mensuration",
+                  "name": "Mensuration",
+                  "tags": [
+                    "quant.mensuration"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-distance-work",
+                  "name": "Time and distance, time and work",
+                  "tags": [
+                    "quant.time-speed-distance",
+                    "quant.time-work"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            },
+            {
+              "id": "language",
+              "name": "Part-D: English/Hindi (20 questions, 40 marks)",
+              "topics": [
+                {
+                  "id": "basic-language",
+                  "name": "Basic English/Hindi and basic comprehension",
+                  "tags": [
+                    "english.reading-comprehension",
+                    "hindi.comprehension"
+                  ],
+                  "subtopics": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pet-pst",
+      "name": "Physical Efficiency Test / Physical Standard Test",
+      "shortName": "PET / PST",
+      "papers": [
+        {
+          "id": "pet",
+          "name": "Physical Efficiency Test (PET) / Physical Standard Test (PST)",
+          "marks": null,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "physical",
+          "subjects": [
+            {
+              "id": "pet",
+              "name": "PET and PST",
+              "topics": [
+                {
+                  "id": "race",
+                  "name": "Race",
+                  "tags": [],
+                  "subtopics": [
+                    "Male: 5 Kms in 24 minutes (Ladakh region: 1.6 Kms in 7 minutes)",
+                    "Female: 1.6 Kms in 8 1/2 minutes (Ladakh region: 800 metres in 5 minutes)"
+                  ]
+                },
+                {
+                  "id": "pst",
+                  "name": "Physical Standard Test",
+                  "tags": [],
+                  "subtopics": [
+                    "Measurement of height, weight and chest (as applicable)"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cycles": [],
+  "sources": [
+    {
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CTGD_2026.pdf",
+      "title": "SSC notice: Constable (GD) in CAPFs and SSF, and Rifleman (GD) in Assam Rifles Examination, 2026",
+      "quote": "There will be a negative marking of 0.25 marks for each wrong answer.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CTGD_2026.pdf",
+      "title": "SSC notice: Constable (GD) Examination, 2026 (scheme)",
+      "quote": "one Objective Type Paper containing 80 questions carrying 2 marks each",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}

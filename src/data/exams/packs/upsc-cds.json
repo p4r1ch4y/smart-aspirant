@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "id": "upsc-cds",
+  "name": "Combined Defence Services Examination",
+  "shortName": "UPSC CDS",
+  "body": "Union Public Service Commission",
+  "family": "upsc",
+  "officialSite": "https://upsc.gov.in",
+  "stages": [
+    {
+      "id": "written",
+      "name": "Written Examination",
+      "shortName": "Written",
+      "papers": [
+        {
+          "id": "english",
+          "name": "English (Code 11)",
+          "marks": 100,
+          "durationMin": 120,
+          "questions": null,
+          "negativeMarking": "One-third (0.33) of the marks assigned to the question is deducted for each wrong answer; multiple answers count as wrong; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "english",
+              "name": "English",
+              "topics": [
+                {
+                  "id": "english-understanding-and-workmanlike-use-of-words",
+                  "name": "English understanding and workmanlike use of words",
+                  "tags": [],
+                  "subtopics": [
+                    "Designed to test the candidates' understanding of English and workmanlike use of words"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "general-knowledge",
+          "name": "General Knowledge (Code 12)",
+          "marks": 100,
+          "durationMin": 120,
+          "questions": null,
+          "negativeMarking": "One-third (0.33) of the marks assigned to the question is deducted for each wrong answer; multiple answers count as wrong; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "general-knowledge",
+              "name": "General Knowledge",
+              "topics": [
+                {
+                  "id": "general-knowledge-including-current-events",
+                  "name": "General Knowledge including current events",
+                  "tags": [
+                    "ga.current-affairs"
+                  ],
+                  "subtopics": [
+                    "Knowledge of current events"
+                  ]
+                },
+                {
+                  "id": "everyday-observation-and-experience-in-their-scientific-aspe",
+                  "name": "Everyday observation and experience in their scientific aspects",
+                  "tags": [
+                    "gs.general-science"
+                  ],
+                  "subtopics": [
+                    "As may be expected of an educated person who has not made a special study of any scientific subject"
+                  ]
+                },
+                {
+                  "id": "history-of-india",
+                  "name": "History of India",
+                  "tags": [],
+                  "subtopics": [
+                    "Questions a candidate should be able to answer without special study"
+                  ]
+                },
+                {
+                  "id": "geography",
+                  "name": "Geography",
+                  "tags": [],
+                  "subtopics": [
+                    "Questions a candidate should be able to answer without special study"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "elementary-mathematics",
+          "name": "Elementary Mathematics (Code 13; IMA, INA and AFA only)",
+          "marks": 100,
+          "durationMin": 120,
+          "questions": null,
+          "negativeMarking": "One-third (0.33) of the marks assigned to the question is deducted for each wrong answer; multiple answers count as wrong; no penalty for a blank",
+          "qualifying": false,
+          "mode": "objective",
+          "subjects": [
+            {
+              "id": "elementary-mathematics",
+              "name": "Elementary Mathematics",
+              "topics": [
+                {
+                  "id": "arithmetic",
+                  "name": "Arithmetic",
+                  "tags": [
+                    "quant.number-system",
+                    "quant.percentage",
+                    "quant.interest",
+                    "quant.profit-loss",
+                    "quant.ratio-proportion",
+                    "quant.time-work",
+                    "quant.time-speed-distance"
+                  ],
+                  "subtopics": [
+                    "Number system: natural numbers, integers, rational and real numbers; fundamental operations, square roots, decimal fractions",
+                    "Unitary method, time and distance, time and work, percentages, simple and compound interest, profit and loss, ratio and proportion, variation"
+                  ]
+                },
+                {
+                  "id": "elementary-number-theory",
+                  "name": "Elementary number theory",
+                  "tags": [
+                    "quant.number-system"
+                  ],
+                  "subtopics": [
+                    "Division algorithm; prime and composite numbers; tests of divisibility by 2, 3, 4, 5, 9 and 11",
+                    "Multiples and factors; factorisation theorem; H.C.F. and L.C.M.; Euclidean algorithm",
+                    "Logarithms to base 10, laws of logarithms, use of logarithmic tables"
+                  ]
+                },
+                {
+                  "id": "algebra",
+                  "name": "Algebra",
+                  "tags": [
+                    "quant.algebra",
+                    "quant.quadratic-equations"
+                  ],
+                  "subtopics": [
+                    "Basic operations, simple factors, remainder theorem, H.C.F., L.C.M., theory of polynomials",
+                    "Solutions of quadratic equations, relation between roots and coefficients (only real roots)",
+                    "Simultaneous linear equations in two unknowns, analytical and graphical solutions; simultaneous linear inequations in two variables",
+                    "Set language and set notation, rational expressions and conditional identities, laws of indices"
+                  ]
+                },
+                {
+                  "id": "trigonometry",
+                  "name": "Trigonometry",
+                  "tags": [
+                    "quant.trigonometry"
+                  ],
+                  "subtopics": [
+                    "Sine, cosine, tangent when 0 degrees < x < 90 degrees; values for 0, 30, 45, 60 and 90 degrees",
+                    "Simple trigonometric identities; use of trigonometric tables; simple cases of heights and distances"
+                  ]
+                },
+                {
+                  "id": "geometry",
+                  "name": "Geometry",
+                  "tags": [
+                    "quant.geometry"
+                  ],
+                  "subtopics": [
+                    "Lines and angles, plane and plane figures",
+                    "Properties of angles at a point, parallel lines, sides and angles of a triangle, congruency and similarity of triangles, concurrence of medians and altitudes",
+                    "Properties of parallelogram, rectangle and square; circles including tangents and normals; loci"
+                  ]
+                },
+                {
+                  "id": "mensuration",
+                  "name": "Mensuration",
+                  "tags": [
+                    "quant.mensuration"
+                  ],
+                  "subtopics": [
+                    "Areas of squares, rectangles, parallelograms, triangle and circle; areas of figures which can be split up into these figures",
+                    "Surface area and volume of cuboids; lateral surface and volume of right circular cones and cylinders; surface area and volume of spheres"
+                  ]
+                },
+                {
+                  "id": "statistics",
+                  "name": "Statistics",
+                  "tags": [
+                    "quant.statistics"
+                  ],
+                  "subtopics": [
+                    "Collection and tabulation of statistical data",
+                    "Graphical representation: frequency polygons, histograms, bar charts, pie charts etc.",
+                    "Measures of central tendency"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interview",
+      "name": "Intelligence and Personality Test (SSB)",
+      "shortName": "SSB interview",
+      "papers": [
+        {
+          "id": "ssb",
+          "name": "SSB Intelligence and Personality Test",
+          "marks": null,
+          "durationMin": null,
+          "questions": null,
+          "negativeMarking": null,
+          "qualifying": false,
+          "mode": "interview",
+          "subjects": [
+            {
+              "id": "ssb-procedure",
+              "name": "SSB procedure",
+              "topics": [
+                {
+                  "id": "stage-i",
+                  "name": "Stage I",
+                  "tags": [],
+                  "subtopics": [
+                    "Officer Intelligence Rating (OIR) tests and Picture Perception and Description Test (PP&DT)"
+                  ]
+                },
+                {
+                  "id": "stage-ii",
+                  "name": "Stage II",
+                  "tags": [],
+                  "subtopics": [
+                    "Interview, Group Testing Officer tasks, Psychology tests and the Conference, conducted over 4 days"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "year": 2027,
+      "stageDates": {
+        "written": "2027-04-11"
+      },
+      "notes": "CDS (I) 2027 per UPSC Calendar 2027 as on 20.05.2026; notification listed as 02.12.2026. CDS (II) 2027 is listed for 2027-09-19. Dates are liable to alteration.",
+      "sources": [
+        {
+          "url": "https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf",
+          "title": "UPSC Programme of Examinations/Recruitment Tests 2027 (as on 20.05.2026)",
+          "quote": "PROGRAMME OF EXAMINATIONS/RECRUITMENT TESTS (RTs) - 2027",
+          "accessed": "2026-11-15"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/Notif-CDS-II-2026-Engl-200526.pdf",
+      "title": "Examination Notice CDS-II 2026, Appendix I: scheme of examination",
+      "quote": "The papers in all the subjects will consist of objective type questions only.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/Notif-CDS-II-2026-Engl-200526.pdf",
+      "title": "Examination Notice CDS-II 2026, negative marking clause",
+      "quote": "For each question for which a wrong answer has been given by the candidate, one third (0.33) of the marks assigned to that question will be deducted as penalty.",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/Notif-CDS-II-2026-Engl-200526.pdf",
+      "title": "Examination Notice CDS-II 2026, interview and marks",
+      "quote": "the maximum marks allotted to the written examination and to the interviews will be 300, 300, 300 and 200 each for admission to the Indian Military Academy, Indian Naval Academy, Air Force Academy and Officers",
+      "accessed": "2026-11-15"
+    },
+    {
+      "url": "https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf",
+      "title": "UPSC Programme of Examinations/Recruitment Tests 2027 (as on 20.05.2026)",
+      "quote": "PROGRAMME OF EXAMINATIONS/RECRUITMENT TESTS (RTs) - 2027",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "lastVerified": "2026-11-15",
+  "origin": "curated"
+}
