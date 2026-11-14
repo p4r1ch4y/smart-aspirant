@@ -7,6 +7,7 @@ import QuoteCard from '@/components/QuoteCard';
 import ChartCard from '@/components/ChartCard';
 import LearningList from '@/components/LearningList';
 import SmartMethodsGrid from '@/components/SmartMethodsGrid';
+import Greeting from '@/components/Greeting';
 
 export default function DashboardPage() {
     return (
@@ -14,8 +15,8 @@ export default function DashboardPage() {
             {/* Welcome Section */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">Good Morning, Aspirant</h2>
-                    <p className="text-gray-500 dark:text-gray-400 mt-2 text-lg">Consistency is the key to conquering UPSC. Let&apos;s make today count.</p>
+                    <Greeting />
+                    <p className="text-gray-500 dark:text-gray-400 mt-2 text-lg">Consistency beats intensity. Let&apos;s make today count.</p>
                 </div>
                 <div className="flex gap-3">
                     <CalendarExportButton />

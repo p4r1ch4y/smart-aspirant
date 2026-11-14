@@ -2,6 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { Course, DayPlan, TaskStatus, Task } from '@/types/tracker';
 import { Button } from './Button';
+import { toLocalDateKey } from '@/utils/date';
 
 interface Props {
   course: Course;
@@ -74,7 +75,7 @@ export const CourseCalendarModal: React.FC<Props> = ({ course, history, backlog,
   };
 
   const toggleDate = (date: Date) => {
-    const dateStr = date.toISOString().split('T')[0];
+    const dateStr = toLocalDateKey(date);
     const current = getStatus(dateStr);
     
     let next: 'PRESENT' | 'ABSENT' | 'NONE' = 'PRESENT';
@@ -115,7 +116,7 @@ export const CourseCalendarModal: React.FC<Props> = ({ course, history, backlog,
               ))}
 
               {calendarDays.map(date => {
-                 const dateStr = date.toISOString().split('T')[0];
+                 const dateStr = toLocalDateKey(date);
                  const status = getStatus(dateStr);
                  const isRecovering = getRecoveryStatus(dateStr) && status === 'ABSENT';
                  const isLikelyClass = classDays.has(date.getDay());

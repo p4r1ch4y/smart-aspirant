@@ -2,8 +2,26 @@
 import { GoogleGenAI, Type, Schema } from "@google/genai";
 import { Task, UserProfile, DayPlan, TaskStatus, StudyResource, Course } from "@/types/tracker";
 
-// Initialize the API client
-const ai = new GoogleGenAI({ apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY || '' });
+import { AiKeyMissingError, getGeminiKey } from "@/services/ai/keyStore";
+
+// The client is built per call from the user's own key, which stays in this
+// browser (see keyStore.ts). No key is ever bundled into the app.
+const getAi = (): GoogleGenAI => {
+  const apiKey = getGeminiKey();
+  if (!apiKey) throw new AiKeyMissingError();
+  return new GoogleGenAI({ apiKey });
+};
+
+/** Checks a key with a cheap metadata call before the user saves it. */
+export const testGeminiKey = async (apiKey: string): Promise<{ ok: true } | { ok: false; message: string }> => {
+  try {
+    await new GoogleGenAI({ apiKey }).models.get({ model: "gemini-2.5-flash" });
+    return { ok: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { ok: false, message: message.slice(0, 200) };
+  }
+};
 
 // --- Schemas ---
 
@@ -114,7 +132,7 @@ export const generateInitialRoadmap = async (profile: UserProfile): Promise<any[
   `;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: modelId,
       contents: prompt,
       config: {
@@ -154,7 +172,7 @@ export const analyzeCourseContent = async (courseName: string, rawContext: strin
   `;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: modelId,
       contents: prompt,
       config: {
@@ -227,7 +245,7 @@ export const recalibrateSchedule = async (
   `;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: modelId,
       contents: prompt,
       config: {
@@ -259,7 +277,7 @@ export const getStudyResources = async (topic: string, subject?: string): Promis
   const prompt = `Suggested 3 high-quality learning resources (Video, Article, or Docs) for: "${context}". Keep summaries concise.`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: modelId,
       contents: prompt,
       config: {
@@ -283,7 +301,7 @@ export const summarizeNotes = async (rawNotes: string, topic: string): Promise<s
   const prompt = `Clean up these student notes on "${topic}". format them as clear bullet points and identify 1 action item for next time.\n\nNotes:\n${rawNotes}`;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: modelId,
       contents: prompt,
     });
@@ -303,7 +321,7 @@ export const parseNaturalLanguageTask = async (input: string, userGoal: string):
   `;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await getAi().models.generateContent({
       model: modelId,
       contents: prompt,
       config: {
