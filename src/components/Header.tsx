@@ -1,9 +1,20 @@
 'use client';
 
+import Link from 'next/link';
 import { useTracker } from '@/context/TrackerContext';
 
+const initialsOf = (name: string) =>
+    name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase() ?? '')
+        .join('') || 'A';
+
 export default function Header() {
-    const { toggleMobileMenu } = useTracker();
+    const { toggleMobileMenu, state, isSignedIn } = useTracker();
+    const name = state.userProfile?.name?.trim() || 'Guest';
+    const subtitle = isSignedIn ? 'Signed in, syncing' : 'Guest, data stays on this device';
 
     return (
         <header className="h-16 flex items-center justify-between px-6 border-b border-gray-200 dark:border-gray-800 bg-surface-light dark:bg-surface-dark sticky top-0 z-10">
@@ -32,22 +43,18 @@ export default function Header() {
 
             {/* Right Actions */}
             <div className="flex items-center gap-4 ml-6">
-                <button className="relative p-2 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-background-dark rounded-full transition-colors">
-                    <span className="material-symbols-outlined text-[24px]">notifications</span>
-                    <span className="absolute top-2 right-2 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-surface-dark"></span>
-                </button>
-                <div className="h-8 w-[1px] bg-gray-200 dark:bg-gray-700 mx-2"></div>
-                <button className="flex items-center gap-3 focus:outline-none">
+                <Link href="/settings" className="flex items-center gap-3 focus:outline-none" aria-label={`Profile and settings for ${name}`}>
                     <div
-                        className="w-10 h-10 rounded-full bg-cover bg-center border-2 border-primary/20"
-                        style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDkP_k297cP50fYoZAvgK_Txj2CzMZP4S-006UBYHLsq_IDOnzk3JeC98A8yu8bqtR-QprQgEAT6VDUFIUMfIro-K0-6b_SyL0x4c-9zj4bS7ajw6nGwfnO0JVDTSxr3lt2mRIlhDnxp1KZo8Qfu9lQGpKh_t1KMfZv2yh4o-TiuZyJeX5HXbkkJMrKZsCjMKYkd80-JLLhyy0n-132IAXq7-WvJW5Rtr6GuCTjbAz7QDTxvz3Xh9EFKQry6i-D8t1BhGH_ikJbRv_0')" }}
-                    ></div>
-                    <div className="hidden lg:block text-left">
-                        <p className="text-sm font-semibold text-gray-900 dark:text-white">Officer Sharma</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">Pro Plan</p>
+                        aria-hidden="true"
+                        className="w-10 h-10 rounded-full bg-primary/15 text-primary border-2 border-primary/20 flex items-center justify-center text-sm font-bold"
+                    >
+                        {initialsOf(name)}
                     </div>
-                    <span className="material-symbols-outlined text-gray-400 hidden lg:block">expand_more</span>
-                </button>
+                    <div className="hidden lg:block text-left">
+                        <p className="text-sm font-semibold text-gray-900 dark:text-white">{name}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{subtitle}</p>
+                    </div>
+                </Link>
             </div>
         </header>
     );

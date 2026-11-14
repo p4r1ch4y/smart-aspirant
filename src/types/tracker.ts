@@ -82,6 +82,13 @@ export interface RoadmapItem {
   status: 'LOCKED' | 'ACTIVE' | 'DONE';
 }
 
+/** The exam the countdown tracks. Replaced by multi-exam targets in Phase 2. */
+export interface ExamTarget {
+  name: string;
+  /** Exam day as a local `YYYY-MM-DD` key. */
+  date: string;
+}
+
 export interface AppState {
   view: 'LANDING' | 'ONBOARDING' | 'DASHBOARD' | 'STUDY_MODE';
   userProfile: UserProfile | null;
@@ -92,6 +99,7 @@ export interface AppState {
   activeTaskId: string | null;
   videoCourses: VideoCourse[];
   videoNotes: VideoNote[];
+  examTarget?: ExamTarget;
 }
 
 export interface StudyResource {
