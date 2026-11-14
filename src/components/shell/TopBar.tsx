@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useTracker } from '@/context/TrackerContext';
 import { useSetting } from '@/db';
 import { FOCUS_RING } from '@/design-kit/ui';
+import { QuickLinksButton } from '@/components/quicklinks/QuickLinksButton';
 import { ExamSwitcher } from './ExamSwitcher';
 import { initialsOf, titleForPath } from './navConfig';
 
@@ -19,6 +20,7 @@ export function TopBar() {
             <div className="flex min-h-14 items-center gap-2 px-4 sm:px-6 xl:px-8">
                 <p className="min-w-0 flex-1 truncate text-xl font-bold leading-7">{titleForPath(pathname)}</p>
                 <ExamSwitcher />
+                <QuickLinksButton />
                 <Link
                     href="/settings"
                     aria-label={`${name}, open settings`}

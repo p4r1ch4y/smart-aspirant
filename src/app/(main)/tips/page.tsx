@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AiToolsExplorer } from '@/components/AiToolsExplorer';
+import Link from 'next/link';
 
 export default function TipsPage() {
     return (
@@ -141,8 +141,19 @@ export default function TipsPage() {
                 </div>
             </div>
 
-            {/* Section 3: AI Tools Directory */}
-            <AiToolsExplorer />
+            {/* Section 3: AI tools now live in the curated resources list */}
+            <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 p-6 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">Free AI study tools</h3>
+                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">A short, checked list of AI tools for studying, with the other free resources.</p>
+                </div>
+                <Link
+                    href="/resources?category=ai-tools"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-primary px-4 font-semibold text-on-primary hover:brightness-110"
+                >
+                    See AI study tools
+                </Link>
+            </div>
 
             <div className="h-12 text-center text-sm text-gray-400 italic">
                 More tools added weekly based on community feedback.

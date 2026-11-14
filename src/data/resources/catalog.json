@@ -1,0 +1,1846 @@
+{
+  "schemaVersion": 1,
+  "resources": [
+    {
+      "id": "gemini-guided-learning",
+      "title": "Gemini (Guided Learning)",
+      "url": "https://gemini.google.com/app",
+      "description": "Google's AI tutor. Pick Guided Learning to work through a tough topic step by step.",
+      "category": "ai-tools",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Google",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Free with a Google account",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "notebooklm",
+      "title": "NotebookLM",
+      "url": "https://notebooklm.google.com",
+      "description": "Upload your notes and PDFs, then ask questions, get summaries and audio overviews grounded in them.",
+      "category": "ai-tools",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Google",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Free with a Google account",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "upsc-official",
+      "title": "UPSC official website",
+      "url": "https://upsc.gov.in",
+      "description": "Notifications, exam calendar, syllabus and results from the Union Public Service Commission.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "defence"
+      ],
+      "publisher": "Union Public Service Commission",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "upsc-previous-papers",
+      "title": "UPSC previous question papers",
+      "url": "https://upsc.gov.in/examinations/previous-question-papers",
+      "description": "Official question papers of past UPSC exams (CSE, CDS, CAPF and more), free to download.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "defence"
+      ],
+      "publisher": "Union Public Service Commission",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "upsc-online-otr",
+      "title": "UPSC online application (OTR)",
+      "url": "https://upsconline.gov.in",
+      "description": "Official portal for One Time Registration and applying to UPSC examinations.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "defence"
+      ],
+      "publisher": "Union Public Service Commission",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Free registration",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "ssc-official",
+      "title": "SSC official website",
+      "url": "https://ssc.gov.in",
+      "description": "Notices, exam schedules, results and answer keys from the Staff Selection Commission.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "ssc"
+      ],
+      "publisher": "Staff Selection Commission",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "ibps-official",
+      "title": "IBPS official website",
+      "url": "https://www.ibps.in",
+      "description": "Official CRP notifications, schedules, results and information handouts for bank exams.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "banking"
+      ],
+      "publisher": "Institute of Banking Personnel Selection",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "rbi-opportunities",
+      "title": "RBI Opportunities",
+      "url": "https://opportunities.rbi.org.in",
+      "description": "Reserve Bank of India recruitment notices, including Grade B, Assistant and others.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "banking"
+      ],
+      "publisher": "Reserve Bank of India",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "rbi-official",
+      "title": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in",
+      "description": "Policy statements, press releases and publications, useful for banking and economy prep.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "banking",
+        "upsc"
+      ],
+      "publisher": "Reserve Bank of India",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "sbi-careers",
+      "title": "SBI Careers",
+      "url": "https://sbi.bank.in/web/careers",
+      "description": "State Bank of India recruitment notices for PO, Clerk and other posts.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "banking"
+      ],
+      "publisher": "State Bank of India",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "lic-careers",
+      "title": "LIC Careers",
+      "url": "https://licindia.in/Bottom-Links/careers",
+      "description": "Life Insurance Corporation of India recruitment notices (AAO, ADO and more).",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "insurance"
+      ],
+      "publisher": "Life Insurance Corporation of India",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "indian-railways-official",
+      "title": "Indian Railways",
+      "url": "https://indianrailways.gov.in",
+      "description": "Official Indian Railways portal, the parent site for Railway Recruitment Boards.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "railways"
+      ],
+      "publisher": "Ministry of Railways",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "rrb-official-portal",
+      "title": "Railway Recruitment Board portal",
+      "url": "https://rrb.indianrailways.gov.in",
+      "description": "Official RRB site with notifications and notices (regional boards link from here).",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "railways"
+      ],
+      "publisher": "Railway Recruitment Board",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "employment-news",
+      "title": "Employment News",
+      "url": "https://employmentnews.gov.in",
+      "description": "Weekly government job notices and career articles, free to read online.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Publications Division, Govt. of India",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "national-career-service",
+      "title": "National Career Service",
+      "url": "https://www.ncs.gov.in",
+      "description": "Government job portal with openings, career resources and free skill content.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Ministry of Labour and Employment",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Free with registration",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "join-indian-army",
+      "title": "Join Indian Army",
+      "url": "https://joinindianarmy.nic.in",
+      "description": "Official Indian Army recruitment portal with notifications and eligibility details.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "defence"
+      ],
+      "publisher": "Indian Army",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Free with registration",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "ncert-textbooks",
+      "title": "NCERT textbooks",
+      "url": "https://ncert.nic.in/textbook.php",
+      "description": "Free NCERT books (classes 1 to 12) online and as PDFs, the base for UPSC and state PSC prep.",
+      "category": "books",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc",
+        "ssc",
+        "defence"
+      ],
+      "publisher": "NCERT",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200",
+        "note": "certificate chain incomplete for scripts; curl -k returned 200"
+      }
+    },
+    {
+      "id": "nios-material",
+      "title": "NIOS study material",
+      "url": "https://www.nios.ac.in/online-course-material.aspx",
+      "description": "Free online course material and books for secondary and senior secondary subjects.",
+      "category": "books",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "National Institute of Open Schooling",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "national-digital-library",
+      "title": "National Digital Library of India",
+      "url": "https://ndl.iitkgp.ac.in",
+      "description": "Free digital library of books, papers and lectures from many institutions.",
+      "category": "books",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "IIT Kharagpur for Ministry of Education",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Free with registration",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "diksha",
+      "title": "DIKSHA",
+      "url": "https://diksha.gov.in",
+      "description": "Government learning platform with textbooks and learning content, including Hindi.",
+      "category": "books",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Ministry of Education",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "swayam",
+      "title": "SWAYAM",
+      "url": "https://swayam.gov.in",
+      "description": "Free online courses from Indian institutions, many on polity, economy and history.",
+      "category": "books",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc",
+        "all"
+      ],
+      "publisher": "Ministry of Education",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Free to learn; certificates may carry a fee",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "swayam-prabha",
+      "title": "SWAYAM Prabha",
+      "url": "https://www.swayamprabha.gov.in",
+      "description": "Free educational TV channels streaming lectures round the clock.",
+      "category": "video",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Ministry of Education",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "indian-culture-portal",
+      "title": "Indian Culture Portal",
+      "url": "https://indianculture.gov.in",
+      "description": "Government repository of art, history, archives and heritage for culture prep.",
+      "category": "books",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Ministry of Culture",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "constitution-of-india",
+      "title": "Constitution of India",
+      "url": "https://legislative.gov.in/constitution-of-india/",
+      "description": "Official text of the Constitution of India, with amendments, from the Legislative Department.",
+      "category": "government-reports",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "ssc",
+        "state-psc",
+        "defence",
+        "all"
+      ],
+      "publisher": "Legislative Department, Govt. of India",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "india-code",
+      "title": "India Code",
+      "url": "https://www.indiacode.nic.in",
+      "description": "Official digital repository of central and state Acts.",
+      "category": "government-reports",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Ministry of Law and Justice",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "economic-survey",
+      "title": "Economic Survey",
+      "url": "https://www.indiabudget.gov.in/economicsurvey/",
+      "description": "Annual Economic Survey volumes and statistical appendix, key for UPSC and RBI Grade B.",
+      "category": "government-reports",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "banking",
+        "state-psc"
+      ],
+      "publisher": "Ministry of Finance",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "union-budget",
+      "title": "Union Budget",
+      "url": "https://www.indiabudget.gov.in",
+      "description": "Budget speech, Budget at a Glance and expenditure documents for the current year.",
+      "category": "government-reports",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "banking",
+        "state-psc",
+        "ssc"
+      ],
+      "publisher": "Ministry of Finance",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "rbi-annual-reports",
+      "title": "RBI annual and policy reports",
+      "url": "https://www.rbi.org.in/Scripts/AnnualReportPublications.aspx",
+      "description": "RBI Annual Report, Report on Trend and Progress of Banking, and other flagship reports.",
+      "category": "government-reports",
+      "kind": "website",
+      "families": [
+        "banking",
+        "upsc"
+      ],
+      "publisher": "Reserve Bank of India",
+      "official": true,
+      "languages": [
+        "en"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "niti-aayog",
+      "title": "NITI Aayog",
+      "url": "https://www.niti.gov.in",
+      "description": "Policy think tank site with indices, reports and strategy documents.",
+      "category": "government-reports",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc",
+        "banking"
+      ],
+      "publisher": "NITI Aayog",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "niti-aayog-reports",
+      "title": "NITI Aayog reports",
+      "url": "https://www.niti.gov.in/reports",
+      "description": "Listing of NITI Aayog reports, indices and working papers.",
+      "category": "government-reports",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "NITI Aayog",
+      "official": true,
+      "languages": [
+        "en"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "prs-india",
+      "title": "PRS Legislative Research",
+      "url": "https://prsindia.org",
+      "description": "Independent, non-profit summaries of bills, Acts and parliamentary debates.",
+      "category": "government-reports",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "PRS Legislative Research",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "prs-bill-track",
+      "title": "PRS Bill Track",
+      "url": "https://prsindia.org/billtrack",
+      "description": "Plain-language bill summaries and status for each bill in Parliament.",
+      "category": "government-reports",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "PRS Legislative Research",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "sansad-portal",
+      "title": "Sansad (Parliament of India)",
+      "url": "https://sansad.in",
+      "description": "Parliament portal with debates, questions and bills of Lok Sabha and Rajya Sabha.",
+      "category": "government-reports",
+      "kind": "website",
+      "families": [
+        "upsc"
+      ],
+      "publisher": "Parliament of India",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "pib",
+      "title": "Press Information Bureau",
+      "url": "https://pib.gov.in",
+      "description": "Official government press releases and backgrounders, the base of current affairs prep.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Press Information Bureau",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "air-news",
+      "title": "All India Radio News",
+      "url": "https://www.newsonair.gov.in",
+      "description": "Official AIR news, bulletins and analysis, free to read.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Prasar Bharati",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "dd-news",
+      "title": "DD News",
+      "url": "https://ddnews.gov.in",
+      "description": "Public broadcaster news site in English and Hindi.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Prasar Bharati",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "drishti-ca",
+      "title": "Drishti IAS current affairs",
+      "url": "https://www.drishtiias.com/current-affairs-news-analysis-editorials",
+      "description": "Daily news analysis and editorial summaries for UPSC.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Drishti IAS",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Some paid courses on the same site",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "drishti-hindi",
+      "title": "Drishti IAS Hindi",
+      "url": "https://www.drishtiias.com/hindi",
+      "description": "Hindi hub for daily current affairs, editorials and notes.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Drishti IAS",
+      "official": false,
+      "languages": [
+        "hi"
+      ],
+      "freeNote": "Some paid courses on the same site",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "insights-ias",
+      "title": "Insights on India",
+      "url": "https://www.insightsonindia.com",
+      "description": "Free daily current affairs, editorial notes and mock questions for UPSC.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "InsightsIAS",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Some paid courses on the same site",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "forumias-blog",
+      "title": "ForumIAS blog",
+      "url": "https://forumias.com/blog/",
+      "description": "Free daily news, 9 PM brief and explainers for UPSC.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "ForumIAS",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Some paid courses on the same site",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "vision-ias-ca",
+      "title": "Vision IAS current affairs",
+      "url": "https://visionias.in/current-affairs",
+      "description": "Current affairs pages from Vision IAS; check which items are free.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Vision IAS",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Some content needs sign-up or payment",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "iasbaba",
+      "title": "IASBaba",
+      "url": "https://iasbaba.com",
+      "description": "Free daily current affairs, quizzes and answer writing prompts.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "IASbaba",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Some paid courses on the same site",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "mrunal-org",
+      "title": "Mrunal.org",
+      "url": "https://www.mrunal.org",
+      "description": "Free articles on economy, budget and Economic Survey by Mrunal Patel.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "banking",
+        "state-psc"
+      ],
+      "publisher": "Mrunal Patel",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Some paid courses on the same site",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "adda247-ca",
+      "title": "Adda247 current affairs",
+      "url": "https://currentaffairs.adda247.com/",
+      "description": "Daily and monthly current affairs with quizzes for banking, SSC and railways.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "banking",
+        "ssc",
+        "railways",
+        "insurance"
+      ],
+      "publisher": "Adda247",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Some paid courses on the same site",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "bankersadda",
+      "title": "BankersAdda",
+      "url": "https://www.bankersadda.com",
+      "description": "Free articles, current affairs and practice for bank and insurance exams.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "banking",
+        "insurance"
+      ],
+      "publisher": "Adda247",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Some paid courses on the same site",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "affairscloud",
+      "title": "AffairsCloud",
+      "url": "https://affairscloud.com",
+      "description": "Daily current affairs and capsules aimed at bank and insurance exams.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "banking",
+        "insurance",
+        "ssc"
+      ],
+      "publisher": "AffairsCloud",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "gktoday",
+      "title": "GKToday",
+      "url": "https://www.gktoday.in",
+      "description": "General knowledge and daily current affairs articles with quizzes.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "GKToday",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "studyiq-site",
+      "title": "StudyIQ",
+      "url": "https://www.studyiq.com",
+      "description": "Free articles and current affairs from StudyIQ for UPSC, SSC and banking.",
+      "category": "current-affairs",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "ssc",
+        "banking"
+      ],
+      "publisher": "StudyIQ Education",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Paid courses on the same site",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "dd-news-yt",
+      "title": "DD News (YouTube)",
+      "url": "https://www.youtube.com/user/ddnewsofficial",
+      "description": "Public broadcaster news channel on YouTube.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "all"
+      ],
+      "publisher": "Prasar Bharati",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: DD News; linked from ddnews.gov.in"
+      }
+    },
+    {
+      "id": "mrunal-patel-yt",
+      "title": "Mrunal Patel",
+      "url": "https://www.youtube.com/c/TheMrunalPatel",
+      "description": "Economy, budget and GS lectures by Mrunal Patel.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "upsc",
+        "banking",
+        "state-psc"
+      ],
+      "publisher": "Mrunal Patel",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: Mrunal Patel Unacademy; linked from mrunal.org"
+      }
+    },
+    {
+      "id": "drishti-ias-hindi-yt",
+      "title": "Drishti IAS (Hindi)",
+      "url": "https://www.youtube.com/@DrishtiIASvideos",
+      "description": "Free Hindi lectures, current affairs and PYQ discussions.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Drishti IAS",
+      "official": false,
+      "languages": [
+        "hi"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: Drishti IAS; linked from drishtiias.com"
+      }
+    },
+    {
+      "id": "drishti-ias-english-yt",
+      "title": "Drishti IAS (English)",
+      "url": "https://www.youtube.com/@DrishtiIASEnglish",
+      "description": "English lectures and daily news analysis for UPSC.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Drishti IAS",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: Drishti IAS : English; linked from drishtiias.com"
+      }
+    },
+    {
+      "id": "studyiq-ias-yt",
+      "title": "StudyIQ IAS",
+      "url": "https://www.youtube.com/channel/UCrC8mOqJQpoB7NuIMKIS6rQ",
+      "description": "Free UPSC lectures, daily analysis and PIB summaries.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "StudyIQ Education",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: StudyIQ IAS; linked from studyiq.com"
+      }
+    },
+    {
+      "id": "lets-crack-upsc-yt",
+      "title": "Unacademy: Lets Crack UPSC CSE",
+      "url": "https://www.youtube.com/channel/UCABe2FgVNv2hgBeMu2mySVg",
+      "description": "Unacademy free UPSC CSE lectures and strategy sessions.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Unacademy",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: Lets Crack UPSC CSE; linked from the Unacademy UPSC page"
+      }
+    },
+    {
+      "id": "insights-ias-yt",
+      "title": "Insights IAS",
+      "url": "https://www.youtube.com/channel/UCpoccbCX9GEIwaiIe4HLjwA",
+      "description": "Free lectures, current affairs discussions and strategy from InsightsIAS.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "InsightsIAS",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: INSIGHTS IAS; linked from insightsonindia.com"
+      }
+    },
+    {
+      "id": "forumias-yt",
+      "title": "ForumIAS",
+      "url": "https://www.youtube.com/channel/UCzuYmh_kQUpJpguQCwLKoPg",
+      "description": "Free UPSC lectures, news analysis and answer writing tips.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "ForumIAS",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: ForumIAS Official; linked from forumias.com"
+      }
+    },
+    {
+      "id": "iasbaba-yt",
+      "title": "IASBaba (YouTube)",
+      "url": "https://www.youtube.com/channel/UChvbVdio9Wgj7Z3nQz1Q0ZQ",
+      "description": "Free UPSC videos, current affairs and test discussions.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "IASbaba",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: IAS BABA; linked from iasbaba.com"
+      }
+    },
+    {
+      "id": "kgs-ias-hindi-yt",
+      "title": "KGS IAS Hindi",
+      "url": "https://www.youtube.com/@KGS-IASHindi",
+      "description": "Hindi UPSC lectures from Khan Global Studies.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Khan Global Studies",
+      "official": false,
+      "languages": [
+        "hi"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: KGS IAS Hindi; linked from khanglobalstudies.com"
+      }
+    },
+    {
+      "id": "kgs-bpsc-yt",
+      "title": "KGS BPSC",
+      "url": "https://www.youtube.com/@KGSBPSC1",
+      "description": "Hindi BPSC and Bihar state exam lectures from Khan Global Studies.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "state-psc"
+      ],
+      "publisher": "Khan Global Studies",
+      "official": false,
+      "languages": [
+        "hi"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: KGS BPSC; linked from khanglobalstudies.com"
+      }
+    },
+    {
+      "id": "kgs-defence-yt",
+      "title": "KGS Defence",
+      "url": "https://www.youtube.com/@kgs_Defence",
+      "description": "Hindi lectures for NDA, CDS and other defence exams.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "defence"
+      ],
+      "publisher": "Khan Global Studies",
+      "official": false,
+      "languages": [
+        "hi"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: KGS Defence; linked from khanglobalstudies.com"
+      }
+    },
+    {
+      "id": "oliveboard-yt",
+      "title": "Oliveboard",
+      "url": "https://www.youtube.com/channel/UCRvrHAyNdOMI_JBkE2pjZtw",
+      "description": "Free banking, SSC and insurance lessons and strategy.",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "banking",
+        "insurance",
+        "ssc"
+      ],
+      "publisher": "Oliveboard",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Some paid courses are sold separately",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: Oliveboard; linked from oliveboard.in"
+      }
+    },
+    {
+      "id": "nptel-yt",
+      "title": "NPTEL",
+      "url": "https://www.youtube.com/user/nptelhrd",
+      "description": "Free university-level lecture series from the IITs and IISc (economics, statistics, polity).",
+      "category": "video",
+      "kind": "youtube",
+      "families": [
+        "all"
+      ],
+      "publisher": "NPTEL (IITs and IISc)",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "youtube-page",
+        "note": "Channel title: nptelhrd; linked from nptel.ac.in"
+      }
+    },
+    {
+      "id": "nptel-site",
+      "title": "NPTEL",
+      "url": "https://nptel.ac.in",
+      "description": "Free online courses from IITs and IISc; certificates are optional and paid.",
+      "category": "video",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "NPTEL (IITs and IISc)",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Free to learn; certification exam has a fee",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "insights-ias-tg",
+      "title": "InsightsIAS Telegram",
+      "url": "https://t.me/insightsIAStips",
+      "description": "Official InsightsIAS channel with guidance, tips and daily updates.",
+      "category": "telegram",
+      "kind": "telegram",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "InsightsIAS",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Channel is free; the publisher also sells paid courses",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "telegram-preview",
+        "note": "Preview title: InsightsIAS (official) Guidance - Tips for Success. Owner links to it from insightsonindia.com"
+      }
+    },
+    {
+      "id": "forumias-tg",
+      "title": "ForumIAS Telegram",
+      "url": "https://t.me/forumiasofficial",
+      "description": "Official ForumIAS channel with news, test and event updates.",
+      "category": "telegram",
+      "kind": "telegram",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "ForumIAS",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Channel is free; the publisher also sells paid courses",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "telegram-preview",
+        "note": "Preview title: ForumIASOfficial. Owner links to it from the forumias.com header"
+      }
+    },
+    {
+      "id": "vision-ias-tg",
+      "title": "Vision IAS Telegram",
+      "url": "https://t.me/VisionIAS_UPSC",
+      "description": "Official Vision IAS channel with free resources and announcements.",
+      "category": "telegram",
+      "kind": "telegram",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Vision IAS",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Channel is free; the publisher also sells paid courses",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "telegram-preview",
+        "note": "Preview title: Vision IAS (Official). Owner links to it from visionias.in"
+      }
+    },
+    {
+      "id": "vision-ias-hindi-tg",
+      "title": "Vision IAS Hindi Telegram",
+      "url": "https://t.me/hindi_visionias",
+      "description": "Official Hindi channel of Vision IAS.",
+      "category": "telegram",
+      "kind": "telegram",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Vision IAS",
+      "official": false,
+      "languages": [
+        "hi"
+      ],
+      "freeNote": "Channel is free; the publisher also sells paid courses",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "telegram-preview",
+        "note": "Preview title: VisionIAS Hindi (Official). Owner links to it from visionias.in"
+      }
+    },
+    {
+      "id": "iasbaba-tg",
+      "title": "IASBaba Telegram",
+      "url": "https://t.me/IASbabaOfficialAccount",
+      "description": "Official IASbaba channel with daily updates and quizzes.",
+      "category": "telegram",
+      "kind": "telegram",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "IASbaba",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Channel is free; the publisher also sells paid courses",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "telegram-preview",
+        "note": "Preview title: IASbaba (Official) Telegram Channel. Owner links to it from iasbaba.com"
+      }
+    },
+    {
+      "id": "mrunal-tg",
+      "title": "Mrunal Telegram",
+      "url": "https://t.me/mrunalorg",
+      "description": "Official channel of Mrunal Patel for GS, economy and current affairs.",
+      "category": "telegram",
+      "kind": "telegram",
+      "families": [
+        "upsc",
+        "banking",
+        "state-psc"
+      ],
+      "publisher": "Mrunal Patel",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Channel is free; the publisher also sells paid courses",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "telegram-preview",
+        "note": "Preview title: Mrunal's Official Channel: General Studies, Current Affairs, Economy for UPSC. Owner links to it from the mrunal.org menu (telegram.me/mrunalorg)"
+      }
+    },
+    {
+      "id": "adda247-tg",
+      "title": "Adda247 Telegram",
+      "url": "https://t.me/adda247live",
+      "description": "Official Adda247 channel for banking and insurance updates and free material.",
+      "category": "telegram",
+      "kind": "telegram",
+      "families": [
+        "banking",
+        "insurance"
+      ],
+      "publisher": "Adda247",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Channel is free; the publisher also sells paid courses",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "telegram-preview",
+        "note": "Preview title: Adda247. Owner links to it from bankersadda.com"
+      }
+    },
+    {
+      "id": "ssc-adda247-tg",
+      "title": "SSC Adda247 Telegram",
+      "url": "https://t.me/sscadda_official",
+      "description": "Official SSC Adda247 channel for SSC and railway updates.",
+      "category": "telegram",
+      "kind": "telegram",
+      "families": [
+        "ssc",
+        "railways"
+      ],
+      "publisher": "Adda247",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Channel is free; the publisher also sells paid courses",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "telegram-preview",
+        "note": "Preview title: SSC Adda247. Owner links to it from currentaffairs.adda247.com"
+      }
+    },
+    {
+      "id": "affairscloud-tg",
+      "title": "AffairsCloud Telegram",
+      "url": "https://t.me/AffairsCloudOfficial",
+      "description": "Official AffairsCloud channel for current affairs updates.",
+      "category": "telegram",
+      "kind": "telegram",
+      "families": [
+        "banking",
+        "insurance",
+        "ssc"
+      ],
+      "publisher": "AffairsCloud",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Channel is free; the publisher also sells paid courses",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "telegram-preview",
+        "note": "Preview title: AffairsCloud Official. Owner links to it from affairscloud.com"
+      }
+    },
+    {
+      "id": "insights-secure",
+      "title": "Insights Secure",
+      "url": "https://www.insightsonindia.com/insights-secure/",
+      "description": "Free daily UPSC answer writing challenge (Secure) from InsightsIAS.",
+      "category": "practice",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "InsightsIAS",
+      "official": false,
+      "languages": [
+        "en"
+      ],
+      "freeNote": "Free with sign-up",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "drishti-quiz",
+      "title": "Drishti IAS quizzes",
+      "url": "https://www.drishtiias.com/quiz",
+      "description": "Free daily MCQ quizzes on current affairs and static topics.",
+      "category": "practice",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Drishti IAS",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Some paid courses on the same site",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "testbook-pyq",
+      "title": "Testbook previous year papers",
+      "url": "https://testbook.com/previous-year-papers",
+      "description": "Previous year papers for many government exams; some papers need sign-up.",
+      "category": "practice",
+      "kind": "website",
+      "families": [
+        "ssc",
+        "banking",
+        "railways",
+        "insurance",
+        "defence"
+      ],
+      "publisher": "Testbook",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Free with sign-up; paid test series exist",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "bhuvan",
+      "title": "Bhuvan (ISRO)",
+      "url": "https://bhuvan.nrsc.gov.in",
+      "description": "ISRO geoportal with satellite imagery and thematic maps for geography prep.",
+      "category": "maps-data",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc",
+        "ssc"
+      ],
+      "publisher": "ISRO NRSC",
+      "official": true,
+      "languages": [
+        "en"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "survey-of-india",
+      "title": "Survey of India",
+      "url": "https://surveyofindia.gov.in",
+      "description": "National mapping agency with official maps and geospatial information.",
+      "category": "maps-data",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc",
+        "ssc"
+      ],
+      "publisher": "Survey of India",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "data-gov-in",
+      "title": "Open Government Data Platform",
+      "url": "https://data.gov.in",
+      "description": "Official open datasets across ministries, useful for economy and statistics.",
+      "category": "maps-data",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "banking",
+        "state-psc"
+      ],
+      "publisher": "Govt. of India",
+      "official": true,
+      "languages": [
+        "en"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "mospi",
+      "title": "MoSPI",
+      "url": "https://mospi.gov.in",
+      "description": "Official statistics: GDP, inflation, employment surveys and publications.",
+      "category": "maps-data",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "banking",
+        "state-psc",
+        "ssc"
+      ],
+      "publisher": "Ministry of Statistics and Programme Implementation",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "india-wris",
+      "title": "India-WRIS",
+      "url": "https://indiawris.gov.in/wris/",
+      "description": "Official water resources atlas: rivers, basins, dams and rainfall maps.",
+      "category": "maps-data",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "state-psc"
+      ],
+      "publisher": "Ministry of Jal Shakti",
+      "official": true,
+      "languages": [
+        "en"
+      ],
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200",
+        "note": "certificate chain incomplete for scripts; curl -k returned 200"
+      }
+    },
+    {
+      "id": "anki",
+      "title": "Anki",
+      "url": "https://apps.ankiweb.net",
+      "description": "Free open-source spaced-repetition flashcards, good for facts and current affairs.",
+      "category": "apps",
+      "kind": "app",
+      "families": [
+        "all"
+      ],
+      "publisher": "Anki (open source)",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Free on desktop and Android; iOS app is paid",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    },
+    {
+      "id": "ankiweb",
+      "title": "AnkiWeb",
+      "url": "https://ankiweb.net",
+      "description": "Free web version and sync for Anki flashcards, plus shared decks.",
+      "category": "apps",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Anki (open source)",
+      "official": false,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Free with account",
+      "verified": {
+        "on": "2026-11-15",
+        "method": "http-200"
+      }
+    }
+  ]
+}

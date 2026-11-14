@@ -7,7 +7,7 @@ import { useSessions, useSetting, useStreak, useTargets, useTodayMinutes } from 
 import { toLocalDateKey } from '@/utils/date';
 import { TaskStatus } from '@/types/tracker';
 import { Countdowns } from './Countdowns';
-import { FreeTools } from './FreeTools';
+import { QuickLinksCard } from '@/components/quicklinks/QuickLinksCard';
 import { NextUp } from './NextUp';
 import { NoTargets } from './NoTargets';
 import { PlanCard } from './PlanCard';
@@ -59,7 +59,7 @@ function TodayBody() {
         plan: <PlanCard tasks={todaysTasks} ready={isInitialized} />,
         syllabus: <SyllabusCard />,
         week: <WeekChart days={days} />,
-        tools: <FreeTools />,
+        tools: <QuickLinksCard />,
         quote: <QuoteOfDay now={now} />,
     };
     const examCards = hasTargets || loadingTargets;
