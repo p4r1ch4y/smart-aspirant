@@ -4,7 +4,7 @@ export interface Quote {
   author: string;
 }
 
-const QUOTES: Quote[] = [
+export const QUOTES: readonly Quote[] = [
   { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
   { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius" },
   { text: "Fall seven times, stand up eight.", author: "Japanese Proverb" },
