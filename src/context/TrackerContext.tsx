@@ -1,8 +1,9 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef, useCallback, ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { AppState, UserProfile, TaskStatus, DayPlan, RoadmapItem, VideoCourse } from '@/types/tracker';
+import { AppState, UserProfile, TaskStatus, DayPlan, RoadmapItem, Task, VideoCourse } from '@/types/tracker';
+import { useSetting } from '@/db';
 import { loadState, saveState, clearSavedState } from '@/utils/storage';
 import { syncUserData, fetchUserData, getClient } from '@/services/supabase';
 import { clearGeminiKey } from '@/services/ai/keyStore';
@@ -72,7 +73,7 @@ interface TrackerContextType {
     finishTask: (notes: string, confidence: number) => void;
     guestThemeMode: 'LIGHT' | 'DARK';
     setGuestThemeMode: (mode: 'LIGHT' | 'DARK') => void;
-    completeOnboarding: (profile: UserProfile, roadmap: RoadmapItem[]) => void;
+    completeOnboarding: (profile: UserProfile, roadmap: RoadmapItem[], dayOneTasks?: Task[]) => void;
     isInitialized: boolean;
     mobileMenuOpen: boolean;
     toggleMobileMenu: () => void;
@@ -90,7 +91,17 @@ interface TrackerContextType {
 const TrackerContext = createContext<TrackerContextType | undefined>(undefined);
 
 export function TrackerProvider({ children }: { children: ReactNode }) {
-    const [state, setState] = useState<AppState>(INITIAL_STATE);
+    const [rawState, setState] = useState<AppState>(INITIAL_STATE);
+    // Name sync: setting 'profile.name' is the source of truth. It is overlaid on an
+    // existing planner profile (never creates one). Derived, not an effect, so no loop;
+    // the overlaid name is what gets saved and synced.
+    const profileName = useSetting<string>('profile.name', '')?.trim() ?? '';
+    const state = useMemo<AppState>(
+        () => (profileName && rawState.userProfile && rawState.userProfile.name !== profileName
+            ? { ...rawState, userProfile: { ...rawState.userProfile, name: profileName } }
+            : rawState),
+        [rawState, profileName],
+    );
     const [isInitialized, setIsInitialized] = useState(false);
     const [guestThemeMode, setGuestThemeMode] = useState<'LIGHT' | 'DARK'>('DARK');
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -236,8 +247,8 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
         });
     };
 
-    const completeOnboarding = (profile: UserProfile, roadmap: RoadmapItem[]) => {
-        const day1Tasks = [
+    const completeOnboarding = (profile: UserProfile, roadmap: RoadmapItem[], dayOneTasks?: Task[]) => {
+        const day1Tasks: Task[] = dayOneTasks && dayOneTasks.length > 0 ? dayOneTasks : [
             {
                 id: uuidv4(),
                 title: `Intro to ${roadmap[0].topic}`,

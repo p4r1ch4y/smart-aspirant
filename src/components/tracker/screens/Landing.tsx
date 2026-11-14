@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/tracker/Button';
 import { AuthModal } from '@/components/tracker/AuthModal';
 import { HabitGrid } from '@/components/tracker/HabitGrid';
@@ -87,6 +88,11 @@ export const Landing: React.FC<Props> = ({ onStart, mode, onToggleMode }) => {
           <Button onClick={onStart} className="w-full text-lg py-4 shadow-2xl shadow-indigo-900/40 hover:scale-[1.02] transition-transform">
             Start Your Journey
           </Button>
+          <p className="text-sm text-slate-400 mt-4">
+            Preparing for a government exam?{' '}
+            <Link href="/welcome" className="text-indigo-400 underline">Pick your exams first</Link>{' '}
+            and the planner fills itself in.
+          </p>
           <p className="text-xs text-slate-500 mt-4">Free forever for students • No credit card required</p>
         </div>
       </section>
