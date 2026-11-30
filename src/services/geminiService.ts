@@ -12,7 +12,12 @@ const getAi = (): GoogleGenAI => {
   return new GoogleGenAI({ apiKey });
 };
 
-const MODEL_CANDIDATES = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-2.5-flash"] as const;
+const MODEL_CANDIDATES = [
+  "gemini-flash-latest",
+  "gemini-3.8-flash",
+  "gemini-flash-lite-latest",
+  "gemini-2.5-flash",
+] as const;
 
 function formatGeminiError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
@@ -25,9 +30,36 @@ function formatGeminiError(error: unknown): string {
   return raw.slice(0, 400);
 }
 
-function isModelUnavailableError(error: unknown): boolean {
+function isInvalidKeyError(error: unknown): boolean {
   const msg = formatGeminiError(error).toLowerCase();
   return (
+    msg.includes("api key not valid") ||
+    msg.includes("api_key_invalid") ||
+    msg.includes("invalid api key") ||
+    msg.includes("key expired") ||
+    msg.includes("permission_denied")
+  );
+}
+
+function isTransientCapacityError(error: unknown): boolean {
+  const msg = formatGeminiError(error).toLowerCase();
+  return (
+    msg.includes("high demand") ||
+    msg.includes("overloaded") ||
+    msg.includes("try again later") ||
+    msg.includes("temporarily") ||
+    msg.includes("503") ||
+    msg.includes("unavailable") ||
+    msg.includes("429") ||
+    msg.includes("rate limit")
+  );
+}
+
+function shouldTryNextModel(error: unknown): boolean {
+  if (isInvalidKeyError(error)) return false;
+  const msg = formatGeminiError(error).toLowerCase();
+  return (
+    isTransientCapacityError(error) ||
     msg.includes("no longer available") ||
     msg.includes("not found") ||
     msg.includes("not supported") ||
@@ -61,7 +93,7 @@ async function callWithModelFallback(
     } catch (err) {
       if (err instanceof AiKeyMissingError) throw err;
       lastErr = err;
-      if (!isModelUnavailableError(err)) throw err;
+      if (!shouldTryNextModel(err)) throw err;
     }
   }
   throw lastErr;
@@ -77,7 +109,7 @@ async function generateWithModelFallback(
 
 export type GeminiKeyTestResult =
   | { ok: true; model: string; reply: string }
-  | { ok: false; message: string };
+  | { ok: false; transient?: boolean; message: string };
 
 /** Runs a live generateContent call (e.g. "hi") so the user sees an actual AI response. */
 export const testGeminiKeyWithPrompt = async (
@@ -93,7 +125,11 @@ export const testGeminiKeyWithPrompt = async (
     }
     return { ok: true, model, reply };
   } catch (error) {
-    return { ok: false, message: formatGeminiError(error) };
+    return {
+      ok: false,
+      transient: isTransientCapacityError(error),
+      message: formatGeminiError(error),
+    };
   }
 };
 

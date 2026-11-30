@@ -62,7 +62,7 @@ function ModalBody({ onClose, onSaved }: { onClose: () => void; onSaved?: () => 
         const res = await testGeminiKeyWithPrompt(targetKey, prompt);
         setBusy(false);
         setResult(res);
-        setTestedKey(res.ok ? targetKey : null);
+        setTestedKey(res.ok || res.transient ? targetKey : null);
     };
 
     const saveTestedKey = () => {
@@ -191,12 +191,27 @@ function ModalBody({ onClose, onSaved }: { onClose: () => void; onSaved?: () => 
                         ) : null}
                     </div>
                 ) : (
-                    <div role="alert" className="flex items-start gap-2 rounded-card border border-danger/40 bg-danger/10 p-4 text-sm text-text">
-                        <Icon name="error" className="mt-0.5 text-xl text-danger" />
-                        <div className="space-y-1">
-                            <p className="font-bold">Test failed</p>
-                            <p className="break-words text-muted">{result.message}</p>
+                    <div
+                        role="alert"
+                        className={cx(
+                            'space-y-3 rounded-card border p-4 text-sm text-text',
+                            result.transient ? 'border-warning/40 bg-warning/10' : 'border-danger/40 bg-danger/10',
+                        )}
+                    >
+                        <div className="flex items-start gap-2">
+                            <Icon name={result.transient ? 'schedule' : 'error'} className={cx('mt-0.5 text-xl', result.transient ? 'text-warning' : 'text-danger')} />
+                            <div className="space-y-1">
+                                <p className="font-bold">
+                                    {result.transient ? 'Key reached Google, but Gemini is temporarily busy' : 'Test failed'}
+                                </p>
+                                <p className="break-words text-muted">{result.message}</p>
+                            </div>
                         </div>
+                        {result.transient && testedKey && testedKey !== getGeminiKey() ? (
+                            <Button variant="secondary" icon="save" className="w-full" onClick={saveTestedKey}>
+                                Save key anyway &amp; retry later
+                            </Button>
+                        ) : null}
                     </div>
                 )
             ) : null}

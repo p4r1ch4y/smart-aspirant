@@ -46,6 +46,7 @@ export default function AiKeySettings() {
     const [persistence, setPersistence] = useState<KeyPersistence>('device');
     const [busy, setBusy] = useState(false);
     const [feedback, setFeedback] = useState<Feedback>(null);
+    const [pendingTransientKey, setPendingTransientKey] = useState<string | null>(null);
     const [testModalOpen, setTestModalOpen] = useState(false);
 
     const handleSave = async () => {
@@ -55,11 +56,20 @@ export default function AiKeySettings() {
             return;
         }
         setBusy(true);
+        setPendingTransientKey(null);
         setFeedback({ tone: 'info', text: 'Sending test prompt to Gemini...' });
         const result = await testGeminiKey(key);
         setBusy(false);
         if (!result.ok) {
-            setFeedback({ tone: 'error', text: `Google did not accept this key: ${result.message}` });
+            if (result.transient) {
+                setPendingTransientKey(key);
+                setFeedback({
+                    tone: 'info',
+                    text: `Your key reached Google, but Gemini is temporarily busy: ${result.message} You can save it now or retry in a moment.`,
+                });
+            } else {
+                setFeedback({ tone: 'error', text: `Google did not accept this key: ${result.message}` });
+            }
             return;
         }
         if (!setGeminiKey(key, persistence)) {
@@ -67,9 +77,24 @@ export default function AiKeySettings() {
             return;
         }
         setInput('');
+        setPendingTransientKey(null);
         setFeedback({
             tone: 'ok',
             text: `${persistence === 'device' ? 'Key verified and saved on this device.' : 'Key verified and saved for this tab only.'} Gemini reply: "${result.reply}"`,
+        });
+    };
+
+    const handleSaveAnyway = () => {
+        if (!pendingTransientKey) return;
+        if (!setGeminiKey(pendingTransientKey, persistence)) {
+            setFeedback({ tone: 'error', text: 'This browser blocked storage, so the key could not be saved.' });
+            return;
+        }
+        setInput('');
+        setPendingTransientKey(null);
+        setFeedback({
+            tone: 'ok',
+            text: persistence === 'device' ? 'Key saved on this device.' : 'Key saved for this tab only.',
         });
     };
 
@@ -153,6 +178,11 @@ export default function AiKeySettings() {
                     <Button variant="secondary" icon="bolt" onClick={() => setTestModalOpen(true)}>
                         {status.hasKey ? 'Test saved key' : 'Open test modal'}
                     </Button>
+                    {pendingTransientKey && (
+                        <Button variant="secondary" icon="save" onClick={handleSaveAnyway}>
+                            Save key anyway
+                        </Button>
+                    )}
                     {status.hasKey && (
                         <Button variant="danger" onClick={handleDelete}>
                             Delete key
