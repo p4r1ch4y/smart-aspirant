@@ -111,7 +111,7 @@ function ModalBody({ onClose, onSaved }: { onClose: () => void; onSaved?: () => 
                                 setKeyInput(e.target.value);
                                 setSavedMsg(null);
                             }}
-                            placeholder={status.hasKey ? 'Leave blank to test saved key, or paste new key...' : 'AIza...'}
+                            placeholder={status.hasKey ? 'Leave blank to test saved key, or paste new key...' : 'AIza... or AQ.Ab...'}
                             className={cx(INPUT_CLASS, 'flex-1 font-mono')}
                         />
                         <IconButton

@@ -48,26 +48,26 @@ export default function InstallPrompt() {
     if (!showPrompt) return null;
 
     return (
-        <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-gray-800 rounded-xl shadow-2xl p-4 flex flex-col gap-4 z-50 animate-fade-in-up">
+        <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 bg-surface border border-border rounded-card shadow-float p-4 flex flex-col gap-4 z-50 animate-fade-in-up">
             <div className="flex gap-4">
-                <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center text-primary flex-shrink-0">
+                <div className="w-12 h-12 bg-primary/15 rounded-control flex items-center justify-center text-primary flex-shrink-0">
                     <span className="material-symbols-outlined text-2xl">download_for_offline</span>
                 </div>
                 <div>
-                    <h3 className="font-bold text-gray-900 dark:text-white">Install App</h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Install Aspirant AI for a better experience, offline access, and full screen mode.</p>
+                    <h3 className="font-bold text-text">Install App</h3>
+                    <p className="text-sm text-muted">Install Smart Aspirant for a better experience, offline access, and full screen mode.</p>
                 </div>
             </div>
             <div className="flex gap-2 justify-end">
                 <button
                     onClick={handleDismiss}
-                    className="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                    className="px-4 py-2 text-sm font-medium text-muted hover:bg-surface-2 rounded-control transition-colors"
                 >
                     Not Now
                 </button>
                 <button
                     onClick={handleInstallClick}
-                    className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-lg shadow-lg shadow-primary/30 transition-all"
+                    className="px-4 py-2 text-sm font-medium text-on-primary bg-primary rounded-control transition-all"
                 >
                     Install
                 </button>

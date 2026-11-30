@@ -133,7 +133,7 @@ export default function AiKeySettings() {
                         spellCheck={false}
                         value={input}
                         onChange={e => setInput(e.target.value)}
-                        placeholder="AIza..."
+                        placeholder="AIza... or AQ.Ab..."
                         className={cx(INPUT_CLASS, 'font-mono')}
                     />
                 </Field>

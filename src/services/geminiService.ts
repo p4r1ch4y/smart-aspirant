@@ -12,46 +12,67 @@ const getAi = (): GoogleGenAI => {
   return new GoogleGenAI({ apiKey });
 };
 
-const PRIMARY_REASONING_MODEL = "gemini-2.5-flash";
-const FALLBACK_FLASH_MODEL = "gemini-2.5-flash";
+const MODEL_CANDIDATES = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-2.5-flash"] as const;
 
 function formatGeminiError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
   try {
     const parsed = JSON.parse(raw) as { error?: { message?: string } };
-    if (parsed?.error?.message) return parsed.error.message.slice(0, 240);
+    if (parsed?.error?.message) return parsed.error.message.slice(0, 400);
   } catch {
     // Not raw JSON, fall through.
   }
-  return raw.slice(0, 240);
+  return raw.slice(0, 400);
+}
+
+function isModelUnavailableError(error: unknown): boolean {
+  const msg = formatGeminiError(error).toLowerCase();
+  return (
+    msg.includes("no longer available") ||
+    msg.includes("not found") ||
+    msg.includes("not supported") ||
+    msg.includes("deprecated")
+  );
 }
 
 /**
- * Generates structured/text output using the reliable Gemini Flash model.
+ * Runs generateContent across MODEL_CANDIDATES (defaulting to gemini-flash-latest)
+ * using the provided client or the saved browser key.
  */
-async function generateWithModelFallback(
+async function callWithModelFallback(
   contents: string,
   config?: Record<string, unknown>,
+  client?: GoogleGenAI,
 ) {
-  const ai = getAi();
+  const ai = client ?? getAi();
   const cleanConfig = config ? { ...config } : undefined;
   if (cleanConfig && "thinkingConfig" in cleanConfig) {
     delete cleanConfig.thinkingConfig;
   }
-  try {
-    return await ai.models.generateContent({
-      model: PRIMARY_REASONING_MODEL,
-      contents,
-      config: cleanConfig,
-    });
-  } catch (err) {
-    if (err instanceof AiKeyMissingError) throw err;
-    return await ai.models.generateContent({
-      model: FALLBACK_FLASH_MODEL,
-      contents,
-      config: cleanConfig,
-    });
+  let lastErr: unknown;
+  for (const model of MODEL_CANDIDATES) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents,
+        config: cleanConfig,
+      });
+      return { response, model };
+    } catch (err) {
+      if (err instanceof AiKeyMissingError) throw err;
+      lastErr = err;
+      if (!isModelUnavailableError(err)) throw err;
+    }
   }
+  throw lastErr;
+}
+
+async function generateWithModelFallback(
+  contents: string,
+  config?: Record<string, unknown>,
+) {
+  const { response } = await callWithModelFallback(contents, config);
+  return response;
 }
 
 export type GeminiKeyTestResult =
@@ -64,15 +85,13 @@ export const testGeminiKeyWithPrompt = async (
   prompt = "Hi! Reply in one short friendly sentence to confirm this Gemini API key is working.",
 ): Promise<GeminiKeyTestResult> => {
   try {
-    const response = await new GoogleGenAI({ apiKey }).models.generateContent({
-      model: FALLBACK_FLASH_MODEL,
-      contents: prompt.trim() || "Hi",
-    });
+    const client = new GoogleGenAI({ apiKey });
+    const { response, model } = await callWithModelFallback(prompt.trim() || "Hi", undefined, client);
     const reply = (response.text ?? "").trim();
     if (!reply) {
       return { ok: false, message: "Connected to Gemini, but received an empty response." };
     }
-    return { ok: true, model: FALLBACK_FLASH_MODEL, reply };
+    return { ok: true, model, reply };
   } catch (error) {
     return { ok: false, message: formatGeminiError(error) };
   }
@@ -344,20 +363,14 @@ export const recalibrateSchedule = async (
 };
 
 export const getStudyResources = async (topic: string, subject?: string): Promise<StudyResource[]> => {
-  // Use Flash for speed
-  const modelId = "gemini-2.5-flash";
   const context = subject ? `Subject: ${subject}, Topic: ${topic}` : `Topic: ${topic}`;
 
   const prompt = `Suggested 3 high-quality learning resources (Video, Article, or Docs) for: "${context}". Keep summaries concise.`;
 
   try {
-    const response = await getAi().models.generateContent({
-      model: modelId,
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: resourcesSchema,
-      },
+    const response = await generateWithModelFallback(prompt, {
+      responseMimeType: "application/json",
+      responseSchema: resourcesSchema,
     });
 
     if (response.text) {
@@ -371,23 +384,17 @@ export const getStudyResources = async (topic: string, subject?: string): Promis
 };
 
 export const summarizeNotes = async (rawNotes: string, topic: string): Promise<string> => {
-  const modelId = "gemini-2.5-flash";
   const prompt = `Clean up these student notes on "${topic}". format them as clear bullet points and identify 1 action item for next time.\n\nNotes:\n${rawNotes}`;
 
   try {
-    const response = await getAi().models.generateContent({
-      model: modelId,
-      contents: prompt,
-    });
+    const response = await generateWithModelFallback(prompt);
     return response.text || rawNotes;
-  } catch (e) {
+  } catch {
     return rawNotes;
   }
 };
 
 export const parseNaturalLanguageTask = async (input: string, userGoal: string): Promise<Partial<Task>> => {
-  const modelId = "gemini-2.5-flash";
-
   const prompt = `
     Parse this student request into a structured task: "${input}".
     The student's overall goal is: "${userGoal}".
@@ -395,13 +402,9 @@ export const parseNaturalLanguageTask = async (input: string, userGoal: string):
   `;
 
   try {
-    const response = await getAi().models.generateContent({
-      model: modelId,
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: taskParserSchema
-      }
+    const response = await generateWithModelFallback(prompt, {
+      responseMimeType: "application/json",
+      responseSchema: taskParserSchema
     });
 
     if (response.text) {
