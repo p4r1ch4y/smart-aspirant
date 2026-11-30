@@ -12,47 +12,75 @@ const getAi = (): GoogleGenAI => {
   return new GoogleGenAI({ apiKey });
 };
 
-const PRIMARY_REASONING_MODEL = "gemini-3-pro-preview";
+const PRIMARY_REASONING_MODEL = "gemini-2.5-flash";
 const FALLBACK_FLASH_MODEL = "gemini-2.5-flash";
 
+function formatGeminiError(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  try {
+    const parsed = JSON.parse(raw) as { error?: { message?: string } };
+    if (parsed?.error?.message) return parsed.error.message.slice(0, 240);
+  } catch {
+    // Not raw JSON, fall through.
+  }
+  return raw.slice(0, 240);
+}
+
 /**
- * Tries the reasoning model first and falls back to Flash if unavailable or rate-limited.
+ * Generates structured/text output using the reliable Gemini Flash model.
  */
 async function generateWithModelFallback(
   contents: string,
   config?: Record<string, unknown>,
 ) {
   const ai = getAi();
+  const cleanConfig = config ? { ...config } : undefined;
+  if (cleanConfig && "thinkingConfig" in cleanConfig) {
+    delete cleanConfig.thinkingConfig;
+  }
   try {
     return await ai.models.generateContent({
       model: PRIMARY_REASONING_MODEL,
       contents,
-      config,
+      config: cleanConfig,
     });
   } catch (err) {
     if (err instanceof AiKeyMissingError) throw err;
-    // Retry on Flash without thinkingConfig in case Pro/Preview is unavailable for the user's key.
-    const restConfig = config ? { ...config } : undefined;
-    if (restConfig && "thinkingConfig" in restConfig) {
-      delete restConfig.thinkingConfig;
-    }
     return await ai.models.generateContent({
       model: FALLBACK_FLASH_MODEL,
       contents,
-      config: restConfig,
+      config: cleanConfig,
     });
   }
 }
 
-/** Checks a key with a cheap metadata call before the user saves it. */
-export const testGeminiKey = async (apiKey: string): Promise<{ ok: true } | { ok: false; message: string }> => {
+export type GeminiKeyTestResult =
+  | { ok: true; model: string; reply: string }
+  | { ok: false; message: string };
+
+/** Runs a live generateContent call (e.g. "hi") so the user sees an actual AI response. */
+export const testGeminiKeyWithPrompt = async (
+  apiKey: string,
+  prompt = "Hi! Reply in one short friendly sentence to confirm this Gemini API key is working.",
+): Promise<GeminiKeyTestResult> => {
   try {
-    await new GoogleGenAI({ apiKey }).models.get({ model: FALLBACK_FLASH_MODEL });
-    return { ok: true };
+    const response = await new GoogleGenAI({ apiKey }).models.generateContent({
+      model: FALLBACK_FLASH_MODEL,
+      contents: prompt.trim() || "Hi",
+    });
+    const reply = (response.text ?? "").trim();
+    if (!reply) {
+      return { ok: false, message: "Connected to Gemini, but received an empty response." };
+    }
+    return { ok: true, model: FALLBACK_FLASH_MODEL, reply };
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return { ok: false, message: message.slice(0, 200) };
+    return { ok: false, message: formatGeminiError(error) };
   }
+};
+
+/** Checks a key with a live test prompt before the user saves it. */
+export const testGeminiKey = async (apiKey: string): Promise<GeminiKeyTestResult> => {
+  return testGeminiKeyWithPrompt(apiKey);
 };
 
 // --- Schemas ---
@@ -303,8 +331,11 @@ export const recalibrateSchedule = async (
     throw new Error("Empty response");
   } catch (error) {
     console.error("Recalibration failed", error);
+    const reason = error instanceof AiKeyMissingError
+      ? "No Gemini API key is saved in this browser yet. Add & test your key to enable AI adaptation."
+      : `AI planner error (${formatGeminiError(error)}). Using a simple review block for now.`;
     return {
-      reasoning: "We're having trouble reaching the AI planner, but we've simplified your list for now.",
+      reasoning: reason,
       tasks: [
         { title: "Quick Review", description: "Review missed concepts", durationMinutes: 15, type: "REVIEW", subject: "General", topic: "Review" }
       ]

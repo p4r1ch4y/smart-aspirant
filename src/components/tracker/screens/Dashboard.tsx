@@ -12,6 +12,7 @@ import { SubjectGraphModal } from '@/components/tracker/SubjectGraphModal';
 import { SmartAddTask } from '@/components/tracker/SmartAddTask';
 import { AchievementsModal } from '@/components/tracker/AchievementsModal';
 import { DailyReflectionModal } from '@/components/tracker/DailyReflectionModal';
+import { AiKeyTestModal } from '@/components/settings/AiKeyTestModal';
 import { triggerConfetti, triggerSmallConfetti } from '@/services/confetti';
 import { getRandomQuote } from '@/services/quotes';
 import { generateICS, downloadICS } from '@/utils/calendar';
@@ -476,6 +477,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
   const [showRecalibrateMenu, setShowRecalibrateMenu] = useState(false);
   const [showNotebookGuide, setShowNotebookGuide] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showAiTestModal, setShowAiTestModal] = useState(false);
   const [activeTab, setActiveTab] = useState<'PLAN' | 'RESOURCES' | 'ROADMAP'>('PLAN');
   const [resourceSubjectFilter, setResourceSubjectFilter] = useState<string>('ALL');
   const [editingDependencyId, setEditingDependencyId] = useState<string | null>(null);
@@ -1058,6 +1060,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
              onComplete={handleEndDay}
           />
       )}
+      <AiKeyTestModal open={showAiTestModal} onClose={() => setShowAiTestModal(false)} />
 
       {/* Sync Toast */}
       {showSyncToast && (
@@ -1083,6 +1086,14 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
             </p>
           </div>
           <div className="flex gap-3 items-center shrink-0">
+            <button 
+                onClick={() => setShowAiTestModal(true)}
+                className="flex items-center gap-1 px-3 py-1.5 bg-indigo-900/30 hover:bg-indigo-900/50 border border-indigo-500/40 rounded-lg text-xs font-bold text-indigo-300 transition-colors"
+                title="Test Gemini API key"
+            >
+                ⚡ Test AI
+            </button>
+
             {/* Export to Calendar Button */}
             <button 
                 onClick={handleExportCalendar}

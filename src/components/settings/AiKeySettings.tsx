@@ -6,6 +6,7 @@ import { useGeminiKey } from '@/services/ai/useGeminiKey';
 import { testGeminiKey } from '@/services/geminiService';
 import { Field, INPUT_CLASS } from '@/components/exams/ui';
 import { Button, Card, Icon, cx } from '@/design-kit/ui';
+import { AiKeyTestModal } from './AiKeyTestModal';
 
 type Feedback = { tone: 'ok' | 'error' | 'info'; text: string } | null;
 
@@ -45,6 +46,7 @@ export default function AiKeySettings() {
     const [persistence, setPersistence] = useState<KeyPersistence>('device');
     const [busy, setBusy] = useState(false);
     const [feedback, setFeedback] = useState<Feedback>(null);
+    const [testModalOpen, setTestModalOpen] = useState(false);
 
     const handleSave = async () => {
         const key = normalizeGeminiKey(input);
@@ -53,7 +55,7 @@ export default function AiKeySettings() {
             return;
         }
         setBusy(true);
-        setFeedback({ tone: 'info', text: 'Checking the key with Google...' });
+        setFeedback({ tone: 'info', text: 'Sending test prompt to Gemini...' });
         const result = await testGeminiKey(key);
         setBusy(false);
         if (!result.ok) {
@@ -65,7 +67,10 @@ export default function AiKeySettings() {
             return;
         }
         setInput('');
-        setFeedback({ tone: 'ok', text: persistence === 'device' ? 'Key saved on this device.' : 'Key saved for this tab only. It is removed when you close the tab.' });
+        setFeedback({
+            tone: 'ok',
+            text: `${persistence === 'device' ? 'Key verified and saved on this device.' : 'Key verified and saved for this tab only.'} Gemini reply: "${result.reply}"`,
+        });
     };
 
     const handleDelete = () => {
@@ -143,7 +148,10 @@ export default function AiKeySettings() {
                 </fieldset>
                 <div className="flex flex-wrap gap-3">
                     <Button onClick={handleSave} disabled={busy || input.trim() === ''} loading={busy}>
-                        {busy ? 'Checking...' : 'Test and save'}
+                        {busy ? 'Testing...' : 'Test and save'}
+                    </Button>
+                    <Button variant="secondary" icon="bolt" onClick={() => setTestModalOpen(true)}>
+                        {status.hasKey ? 'Test saved key' : 'Open test modal'}
                     </Button>
                     {status.hasKey && (
                         <Button variant="danger" onClick={handleDelete}>
@@ -160,6 +168,7 @@ export default function AiKeySettings() {
                     )}
                 </div>
             </div>
+            <AiKeyTestModal open={testModalOpen} onClose={() => setTestModalOpen(false)} />
         </Card>
     );
 }
