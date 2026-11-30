@@ -2,6 +2,7 @@
 
 import React from 'react';
 import AiKeySettings from '@/components/settings/AiKeySettings';
+import DataBackupSettings from '@/components/settings/DataBackupSettings';
 import ProfileSettings from '@/components/settings/ProfileSettings';
 import { ALL_SECTIONS } from '@/components/shell/navConfig';
 import { WellnessSettings } from '@/components/wellness/WellnessSettings';
@@ -62,6 +63,8 @@ export default function SettingsPage() {
             <AiKeySettings />
 
             <WellnessSettings />
+
+            <DataBackupSettings />
 
             {/* Every page, generated from the same config as the menus so it cannot drift. */}
             <Card aria-labelledby="all-pages-heading" role="region" className="p-6 sm:p-6">

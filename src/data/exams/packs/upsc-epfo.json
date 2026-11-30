@@ -30,10 +30,17 @@
                   "id": "general-english",
                   "name": "General English",
                   "tags": [
-                    "english.vocabulary"
+                    "english.grammar",
+                    "english.vocabulary",
+                    "english.reading-comprehension",
+                    "english.idioms"
                   ],
                   "subtopics": [
-                    "To evaluate a candidate's understanding of English language and workman-like use of words"
+                    "Reading comprehension",
+                    "Grammar, parts of speech, tenses and voice",
+                    "Vocabulary, synonyms, antonyms and one-word substitution",
+                    "Error spotting and sentence improvement",
+                    "Idioms, phrases and cloze test"
                   ]
                 },
                 {
@@ -41,17 +48,30 @@
                   "name": "Indian Culture, Heritage and Freedom Movements",
                   "tags": [
                     "gs.art-culture",
-                    "gs.history-modern"
+                    "gs.history-modern",
+                    "gs.history-ancient",
+                    "gs.history-medieval"
                   ],
-                  "subtopics": []
+                  "subtopics": [
+                    "Indian art, architecture, paintings, music and literature",
+                    "Ancient and medieval cultural heritage and philosophical traditions",
+                    "1857 Revolt and socio-religious reform movements",
+                    "Indian National Movement (1885-1947), Gandhian phase and key personalities"
+                  ]
                 },
                 {
                   "id": "developmental-issues-and-present-trends-in-indian-economy",
                   "name": "Developmental Issues and Present Trends in Indian Economy",
                   "tags": [
-                    "gs.economy"
+                    "gs.economy",
+                    "ga.schemes"
                   ],
-                  "subtopics": []
+                  "subtopics": [
+                    "National income, growth, inflation and monetary policy",
+                    "Fiscal policy, Union Budget, Economic Survey and taxation",
+                    "Poverty, unemployment, inequality and inclusive development",
+                    "Flagship social welfare, financial inclusion and employment schemes"
+                  ]
                 },
                 {
                   "id": "governance-and-constitution-of-india",
@@ -60,49 +80,87 @@
                     "gs.polity",
                     "gs.governance"
                   ],
-                  "subtopics": []
+                  "subtopics": [
+                    "Preamble, Fundamental Rights, DPSP and Fundamental Duties",
+                    "Parliament, Union & State Executive, and Judiciary",
+                    "Federalism, Panchayati Raj and Constitutional/Statutory bodies",
+                    "Public policy, e-governance, RTI and citizen charters"
+                  ]
                 },
                 {
                   "id": "general-science-and-basic-knowledge-of-computer-applications",
                   "name": "General Science and Basic Knowledge of Computer Applications",
                   "tags": [
                     "gs.general-science",
+                    "gs.science-tech",
                     "computer.awareness"
                   ],
-                  "subtopics": []
+                  "subtopics": [
+                    "Everyday Physics, Chemistry and Biology (human health, nutrition, diseases)",
+                    "Recent developments in Space, Biotech and IT",
+                    "Computer hardware, OS, memory, networking and internet basics",
+                    "MS Office, cybersecurity and digital governance tools"
+                  ]
                 },
                 {
                   "id": "elementary-mathematics-statistics-and-general-mental-ability",
                   "name": "Elementary Mathematics, Statistics and General Mental Ability",
                   "tags": [
+                    "quant.number-system",
+                    "quant.percentage",
+                    "quant.average",
                     "quant.statistics",
                     "csat.general-mental-ability"
                   ],
-                  "subtopics": []
+                  "subtopics": [
+                    "Number system, LCM/HCF, percentages, ratio and averages",
+                    "Profit & loss, SI/CI, time & work, time-speed-distance, mensuration",
+                    "Statistics: mean, median, mode, standard deviation, tables and graphs",
+                    "Logical reasoning, series, coding-decoding, syllogism and puzzles"
+                  ]
                 },
                 {
                   "id": "industrial-relations-labour-codes-and-social-security-in-ind",
                   "name": "Industrial Relations, Labour Codes and Social Security in India",
-                  "tags": [],
+                  "tags": [
+                    "gs.governance",
+                    "ga.schemes"
+                  ],
                   "subtopics": [
-                    "2025 advertisement words this as Labour Laws"
+                    "Code on Wages (2019) and Minimum Wages / Payment of Bonus concepts",
+                    "Industrial Relations Code (2020): trade unions, standing orders, dispute resolution",
+                    "Code on Social Security (2020) and Occupational Safety, Health & Working Conditions Code",
+                    "EPF & MP Act 1952, ESI Act 1948, Gratuity, Maternity Benefit and Employees Compensation",
+                    "ILO conventions, gig/platform workers and India social security schemes"
                   ]
                 },
                 {
                   "id": "principles-of-accountancy-auditing-and-insurance",
                   "name": "Principles of Accountancy, Auditing and Insurance",
                   "tags": [
-                    "ga.insurance-awareness"
+                    "ga.insurance-awareness",
+                    "ga.financial-awareness"
                   ],
-                  "subtopics": []
+                  "subtopics": [
+                    "Accounting concepts, conventions, GAAP, journal, ledger and trial balance",
+                    "Final accounts (Trading, P&L, Balance Sheet), depreciation and bank reconciliation",
+                    "Non-profit organisation accounts, partnership, share capital and ratio analysis",
+                    "Auditing basics: vouching, verification, internal control and statutory audit",
+                    "Principles of insurance, life & general insurance, underwriting and claims"
+                  ]
                 },
                 {
                   "id": "current-events-of-national-and-international-importance",
                   "name": "Current Events of National and International Importance",
                   "tags": [
-                    "ga.current-affairs"
+                    "ga.current-affairs",
+                    "ga.schemes"
                   ],
-                  "subtopics": []
+                  "subtopics": [
+                    "National policies, bills, summits and Supreme Court landmark rulings",
+                    "International relations, groupings (G20, BRICS, UN, ILO) and global reports/indices",
+                    "Economy, labour, science, environment and awards/sports highlights"
+                  ]
                 }
               ]
             }

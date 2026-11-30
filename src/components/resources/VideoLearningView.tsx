@@ -17,9 +17,19 @@ const TEXTAREA_CLASS = `${INPUT_CLASS} resize-none py-2`;
 
 const parseYouTubeUrl = (url: string) => {
     try {
-        const urlObj = new URL(url);
-        const v = urlObj.searchParams.get('v');
+        const urlObj = new URL(url.trim());
+        const host = urlObj.hostname.replace(/^www\./, '');
+        let v = urlObj.searchParams.get('v');
         const list = urlObj.searchParams.get('list');
+        if (!v && host === 'youtu.be') {
+            v = urlObj.pathname.split('/').filter(Boolean)[0] ?? null;
+        }
+        if (!v && (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com')) {
+            const parts = urlObj.pathname.split('/').filter(Boolean);
+            if (parts[0] === 'shorts' || parts[0] === 'live' || parts[0] === 'embed') {
+                v = parts[1] ?? null;
+            }
+        }
         return { v, list, host: urlObj.hostname };
     } catch {
         return { v: null, list: null, host: null };
@@ -71,9 +81,11 @@ export default function VideoLearningView() {
     const handleCourseSelect = (courseId: string) => {
         setActiveCourseId(courseId);
         const course = courses.find(c => c.id === courseId);
-        if (course) {
+        if (course && course.videos.length > 0) {
             const firstIncomplete = course.videos.find((v) => !v.completed);
             setActiveVideoId(firstIncomplete ? firstIncomplete.id : course.videos[0].id);
+        } else {
+            setActiveVideoId(null);
         }
         setView('player');
     };
@@ -603,7 +615,24 @@ export default function VideoLearningView() {
                                     value={activeNote}
                                     onChange={(e) => handleNoteChange(e.target.value)}
                                 ></textarea>
-                                <Button variant="secondary" className="mt-3 w-full">
+                                <Button
+                                    variant="secondary"
+                                    className="mt-3 w-full"
+                                    disabled={!activeNote.trim() || !activeVideo}
+                                    onClick={() => {
+                                        if (!activeVideo || !activeNote.trim()) return;
+                                        const text = `# ${activeVideo.title}\n\n${activeNote}`;
+                                        const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+                                        const url = URL.createObjectURL(blob);
+                                        const a = document.createElement('a');
+                                        a.href = url;
+                                        a.download = `${activeVideo.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'video'}-notes.md`;
+                                        document.body.appendChild(a);
+                                        a.click();
+                                        a.remove();
+                                        URL.revokeObjectURL(url);
+                                    }}
+                                >
                                     Download Notes
                                 </Button>
                             </div>

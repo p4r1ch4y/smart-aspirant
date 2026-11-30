@@ -15,6 +15,7 @@ const publicSans = Public_Sans({
 export const metadata: Metadata = {
   title: "Smart Aspirant",
   description: "A study planner and tracker for government exam aspirants. Your data stays on your device.",
+  manifest: "/manifest.json",
 };
 
 export const viewport: Viewport = {

@@ -54,7 +54,7 @@ export const STUDY_TIPS: StudyTip[] = [
         implementation: [
             'List all topics and rate them 1-5 by comfort level',
             'Schedule your 1-2 rated topics during peak energy hours',
-            'Use spaced repetition only for topics you already know well',
+            'Use spaced repetition with shorter intervals for weak topics and longer intervals for strong ones',
             'Track time spent per topic; aim for inverse ratio to comfort',
         ],
         antiPattern:
@@ -288,7 +288,7 @@ export const CATEGORY_LABELS: Record<StudyTip['category'], string> = {
 
 export const CATEGORY_ICONS: Record<StudyTip['category'], string> = {
     mindset: 'psychology',
-    strategy: 'strategy',
+    strategy: 'track_changes',
     execution: 'build_circle',
     wellbeing: 'self_improvement',
 };

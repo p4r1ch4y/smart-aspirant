@@ -12,10 +12,42 @@ const getAi = (): GoogleGenAI => {
   return new GoogleGenAI({ apiKey });
 };
 
+const PRIMARY_REASONING_MODEL = "gemini-3-pro-preview";
+const FALLBACK_FLASH_MODEL = "gemini-2.5-flash";
+
+/**
+ * Tries the reasoning model first and falls back to Flash if unavailable or rate-limited.
+ */
+async function generateWithModelFallback(
+  contents: string,
+  config?: Record<string, unknown>,
+) {
+  const ai = getAi();
+  try {
+    return await ai.models.generateContent({
+      model: PRIMARY_REASONING_MODEL,
+      contents,
+      config,
+    });
+  } catch (err) {
+    if (err instanceof AiKeyMissingError) throw err;
+    // Retry on Flash without thinkingConfig in case Pro/Preview is unavailable for the user's key.
+    const restConfig = config ? { ...config } : undefined;
+    if (restConfig && "thinkingConfig" in restConfig) {
+      delete restConfig.thinkingConfig;
+    }
+    return await ai.models.generateContent({
+      model: FALLBACK_FLASH_MODEL,
+      contents,
+      config: restConfig,
+    });
+  }
+}
+
 /** Checks a key with a cheap metadata call before the user saves it. */
 export const testGeminiKey = async (apiKey: string): Promise<{ ok: true } | { ok: false; message: string }> => {
   try {
-    await new GoogleGenAI({ apiKey }).models.get({ model: "gemini-2.5-flash" });
+    await new GoogleGenAI({ apiKey }).models.get({ model: FALLBACK_FLASH_MODEL });
     return { ok: true };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -141,7 +173,6 @@ export const generateInitialRoadmap = async (
   profile: UserProfile,
   options: RoadmapOptions = {},
 ): Promise<GeneratedRoadmapItem[]> => {
-  const modelId = "gemini-3-pro-preview"; // High reasoning for roadmap
   const weeks = Math.min(12, Math.max(1, Math.round(options.weeks ?? 4)));
 
   const coursesContext = profile.courses.length > 0
@@ -170,14 +201,10 @@ export const generateInitialRoadmap = async (
     Focus on a logical progression.
   `;
 
-  const response = await getAi().models.generateContent({
-    model: modelId,
-    contents: prompt,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: roadmapSchema,
-      thinkingConfig: { thinkingBudget: 1024 } // Use thinking for better planning
-    },
+  const response = await generateWithModelFallback(prompt, {
+    responseMimeType: "application/json",
+    responseSchema: roadmapSchema,
+    thinkingConfig: { thinkingBudget: 1024 } // Use thinking for better planning
   });
 
   if (!response.text) throw new Error("Empty response from AI");
@@ -187,8 +214,6 @@ export const generateInitialRoadmap = async (
 };
 
 export const analyzeCourseContent = async (courseName: string, rawContext: string, userGoal: string): Promise<Partial<Course>> => {
-  const modelId = "gemini-3-pro-preview";
-
   const prompt = `
     Analyze the following course context (syllabus, brochure, or description) for the course "${courseName}".
     The student's main goal is: "${userGoal}".
@@ -200,13 +225,9 @@ export const analyzeCourseContent = async (courseName: string, rawContext: strin
   `;
 
   try {
-    const response = await getAi().models.generateContent({
-      model: modelId,
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: courseAnalysisSchema
-      }
+    const response = await generateWithModelFallback(prompt, {
+      responseMimeType: "application/json",
+      responseSchema: courseAnalysisSchema
     });
 
     if (response.text) {
@@ -232,8 +253,6 @@ export const recalibrateSchedule = async (
   timeAvailableMinutes: number,
   mode: 'NORMAL' | 'RECOVERY' = 'NORMAL'
 ): Promise<{ tasks: GeneratedTask[], reasoning: string }> => {
-  const modelId = "gemini-3-pro-preview"; // Complex trade-offs
-
   let specificPrompt = "";
 
   if (mode === 'RECOVERY') {
@@ -273,13 +292,9 @@ export const recalibrateSchedule = async (
   `;
 
   try {
-    const response = await getAi().models.generateContent({
-      model: modelId,
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: recalibrationSchema,
-      },
+    const response = await generateWithModelFallback(prompt, {
+      responseMimeType: "application/json",
+      responseSchema: recalibrationSchema,
     });
 
     if (response.text) {

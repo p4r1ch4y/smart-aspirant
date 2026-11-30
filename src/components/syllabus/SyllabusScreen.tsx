@@ -1,12 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { StudyTopicSheet } from '@/components/handoff';
-import { Button, Card, Chip, EmptyState, ProgressRing, Segmented, cx, FOCUS_RING, Icon } from '@/design-kit/ui';
-import { useActiveTarget, useExamPack, useTargets, useTopicProgress } from '@/db';
+import { Field, INPUT_CLASS } from '@/components/exams/ui';
+import { Button, Card, Chip, EmptyState, ProgressRing, Segmented, Sheet, cx, FOCUS_RING, Icon, useToast } from '@/design-kit/ui';
+import { addCustomTopicToExam, useActiveTarget, useExamPack, useTargets, useTopicProgress } from '@/db';
 import type { TopicProgress } from '@/db/types';
+import { dueReviewTopics } from '@/domain/exam/revision';
 import type { ExamPack, Topic } from '@/domain/exam/schema';
 import { flattenTopics, sharedTopicTags, syllabusProgress, type FlatTopic } from '@/domain/exam/selectors';
+import { toLocalDateKey } from '@/utils/date';
 import { otherExamsFor, viewPaper } from './filters';
 import { stageShortName } from '@/domain/exam/selectors';
 import { PaperCard } from './PaperCard';
@@ -23,8 +26,10 @@ export function SyllabusScreen() {
     const [stagePick, setStagePick] = useState<string | null>(null);
     const [query, setQuery] = useState('');
     const [sharedOnly, setSharedOnly] = useState(false);
+    const [reviewOnly, setReviewOnly] = useState(false);
     const [openPapers, setOpenPapers] = useState<Record<string, boolean>>({});
     const [sheetItem, setSheetItem] = useState<FlatTopic | null>(null);
+    const [addOpen, setAddOpen] = useState(false);
 
     const examIds = useMemo(() => (targets ?? []).map(t => t.examId), [targets]);
     const examId = picked && examIds.includes(picked) ? picked : (activeTarget?.examId ?? examIds[0] ?? null);
@@ -83,6 +88,8 @@ export function SyllabusScreen() {
                     setQuery={setQuery}
                     sharedOnly={sharedOnly}
                     setSharedOnly={setSharedOnly}
+                    reviewOnly={reviewOnly}
+                    setReviewOnly={setReviewOnly}
                     stagePick={stagePick}
                     setStagePick={setStagePick}
                     openPapers={openPapers}
@@ -92,11 +99,20 @@ export function SyllabusScreen() {
                     nameOf={nameOf}
                     flat={flat}
                     onOpen={setSheetItem}
+                    onAddTopic={() => setAddOpen(true)}
                 />
             )}
 
             {pack ? (
-                <StudyTopicSheet open={sheetItem !== null} onClose={() => setSheetItem(null)} pack={pack} item={sheetItem} />
+                <>
+                    <StudyTopicSheet open={sheetItem !== null} onClose={() => setSheetItem(null)} pack={pack} item={sheetItem} />
+                    <AddTopicSheet
+                        open={addOpen}
+                        onClose={() => setAddOpen(false)}
+                        pack={pack}
+                        defaultStageId={stagePick ?? pack.stages[0]?.id ?? 'exam'}
+                    />
+                </>
             ) : null}
         </div>
     );
@@ -110,6 +126,8 @@ interface BodyProps {
     setQuery: (v: string) => void;
     sharedOnly: boolean;
     setSharedOnly: (v: boolean) => void;
+    reviewOnly: boolean;
+    setReviewOnly: (v: boolean) => void;
     stagePick: string | null;
     setStagePick: (v: string) => void;
     openPapers: Record<string, boolean>;
@@ -119,16 +137,29 @@ interface BodyProps {
     nameOf: (id: string) => string;
     flat: FlatTopic[];
     onOpen: (item: FlatTopic) => void;
+    onAddTopic: () => void;
 }
 
 function SyllabusBody(p: BodyProps) {
     const { pack, examId, progressMap, shared } = p;
+    const todayKey = toLocalDateKey();
     const summary = syllabusProgress(pack, progressMap);
-    const filtering = p.query.trim() !== '' || p.sharedOnly;
+    const dueCount = useMemo(() => dueReviewTopics(p.flat, progressMap, todayKey).length, [p.flat, progressMap, todayKey]);
+    const filtering = p.query.trim() !== '' || p.sharedOnly || p.reviewOnly;
     const stage = pack.stages.find(s => s.id === p.stagePick) ?? pack.stages[0];
 
     const views = (stage?.papers ?? [])
-        .map(paper => viewPaper(paper, { query: p.query, sharedOnly: p.sharedOnly, shared, examId }))
+        .map(paper =>
+            viewPaper(paper, {
+                query: p.query,
+                sharedOnly: p.sharedOnly,
+                shared,
+                examId,
+                reviewOnly: p.reviewOnly,
+                progress: progressMap,
+                todayKey,
+            }),
+        )
         // While filtering, hide papers with no match.
         .filter(v => !filtering || v.topicIds.length > 0);
 
@@ -152,8 +183,8 @@ function SyllabusBody(p: BodyProps) {
                     <p className="text-sm text-muted">{pack.name}</p>
                     <p className="mt-1 text-sm">
                         {summary.total === 0
-                            ? 'The official notice lists sections only, so there are no topics to track yet.'
-                            : `${summary.done} of ${summary.total} topics done, ${summary.inProgress} in progress`}
+                            ? 'No topics listed yet. Add your own topics to track progress here.'
+                            : `${summary.done} of ${summary.total} topics done, ${summary.inProgress} in progress${dueCount > 0 ? `, ${dueCount} due for review` : ''}`}
                     </p>
                 </div>
                 <div className="flex w-full flex-wrap items-center gap-2">
@@ -171,11 +202,19 @@ function SyllabusBody(p: BodyProps) {
                             )}
                         />
                     </label>
+                    {dueCount > 0 || p.reviewOnly ? (
+                        <Chip icon="event_repeat" selected={p.reviewOnly} onClick={() => p.setReviewOnly(!p.reviewOnly)}>
+                            {`Due for review (${dueCount})`}
+                        </Chip>
+                    ) : null}
                     {p.multi ? (
                         <Chip icon="join_inner" selected={p.sharedOnly} onClick={() => p.setSharedOnly(!p.sharedOnly)}>
                             Shared with my other exams
                         </Chip>
                     ) : null}
+                    <Button variant="secondary" icon="add" onClick={p.onAddTopic}>
+                        Add topic
+                    </Button>
                     <Button href={`/roadmap?exam=${encodeURIComponent(examId)}`} variant="secondary" icon="map">
                         Roadmap view
                     </Button>
@@ -223,5 +262,125 @@ function SyllabusBody(p: BodyProps) {
                 </div>
             )}
         </>
+    );
+}
+
+function AddTopicSheet({
+    open,
+    onClose,
+    pack,
+    defaultStageId,
+}: {
+    open: boolean;
+    onClose: () => void;
+    pack: ExamPack;
+    defaultStageId: string;
+}) {
+    const toast = useToast();
+    const stageOptions = pack.stages;
+    const [stageId, setStageId] = useState(defaultStageId);
+    const stage = stageOptions.find(s => s.id === stageId) ?? stageOptions[0];
+    const paperOptions = stage?.papers ?? [];
+    const [paperId, setPaperId] = useState(paperOptions[0]?.id ?? 'custom-paper');
+    const [subjectName, setSubjectName] = useState('');
+    const [topicName, setTopicName] = useState('');
+    const [subtopicsText, setSubtopicsText] = useState('');
+    const [error, setError] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+
+    const activePaperId = paperOptions.some(p => p.id === paperId) ? paperId : (paperOptions[0]?.id ?? 'custom-paper');
+
+    const submit = async (e: FormEvent) => {
+        e.preventDefault();
+        if (!subjectName.trim() || !topicName.trim()) {
+            setError('Enter both a subject and a topic name.');
+            return;
+        }
+        setBusy(true);
+        setError(null);
+        try {
+            await addCustomTopicToExam({
+                examId: pack.id,
+                stageId: stage?.id ?? 'exam',
+                paperId: activePaperId,
+                subjectName: subjectName.trim(),
+                topicName: topicName.trim(),
+                subtopics: subtopicsText.split(',').map(s => s.trim()).filter(Boolean),
+            });
+            toast.show(`Added "${topicName.trim()}" to ${pack.shortName}.`, 'success');
+            setTopicName('');
+            setSubtopicsText('');
+            onClose();
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Could not add topic.');
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <Sheet open={open} onClose={onClose} title={`Add topic to ${pack.shortName}`}>
+            <form onSubmit={submit} className="space-y-4" noValidate>
+                {stageOptions.length > 1 ? (
+                    <Field label="Stage" htmlFor="add-topic-stage">
+                        <select
+                            id="add-topic-stage"
+                            className={INPUT_CLASS}
+                            value={stage?.id ?? ''}
+                            onChange={e => setStageId(e.target.value)}
+                        >
+                            {stageOptions.map(s => (
+                                <option key={s.id} value={s.id}>{s.name}</option>
+                            ))}
+                        </select>
+                    </Field>
+                ) : null}
+                {paperOptions.length > 1 ? (
+                    <Field label="Paper" htmlFor="add-topic-paper">
+                        <select
+                            id="add-topic-paper"
+                            className={INPUT_CLASS}
+                            value={activePaperId}
+                            onChange={e => setPaperId(e.target.value)}
+                        >
+                            {paperOptions.map(p => (
+                                <option key={p.id} value={p.id}>{p.name}</option>
+                            ))}
+                        </select>
+                    </Field>
+                ) : null}
+                <Field label="Subject" htmlFor="add-topic-subject" hint="For example: Optional Paper 1 or State GK">
+                    <input
+                        id="add-topic-subject"
+                        className={INPUT_CLASS}
+                        value={subjectName}
+                        maxLength={80}
+                        onChange={e => setSubjectName(e.target.value)}
+                    />
+                </Field>
+                <Field label="Topic name" htmlFor="add-topic-name" error={error}>
+                    <input
+                        id="add-topic-name"
+                        className={INPUT_CLASS}
+                        value={topicName}
+                        maxLength={120}
+                        onChange={e => setTopicName(e.target.value)}
+                    />
+                </Field>
+                <Field label="Subtopics (optional, comma-separated)" htmlFor="add-topic-subtopics">
+                    <input
+                        id="add-topic-subtopics"
+                        className={INPUT_CLASS}
+                        value={subtopicsText}
+                        maxLength={240}
+                        onChange={e => setSubtopicsText(e.target.value)}
+                    />
+                </Field>
+                <div className="flex flex-wrap justify-end gap-2">
+                    <Button variant="secondary" onClick={onClose}>Cancel</Button>
+                    <Button type="submit" loading={busy}>Add topic</Button>
+                </div>
+            </form>
+        </Sheet>
     );
 }

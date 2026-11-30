@@ -1,7 +1,14 @@
 import { Button, Card, Icon } from '@/design-kit/ui';
 import { StudyHubTabs } from '@/components/shell/StudyHubTabs';
 
-const METHODS = [
+const METHODS: Array<{
+    id: string;
+    title: string;
+    icon: string;
+    description: string;
+    steps: string[];
+    action?: { label: string; href: string; icon: string };
+}> = [
     {
         id: 'pomodoro',
         title: 'Pomodoro Technique',
@@ -13,7 +20,8 @@ const METHODS = [
             'Work on your task until the time is up.',
             'Take a 5 minute break.',
             'Every 4 pomodoros, take a longer 15-30 minute break.'
-        ]
+        ],
+        action: { label: 'Start 25 min Pomodoro', href: '/tracker?preset=25', icon: 'play_arrow' }
     },
     {
         id: 'feynman',
@@ -50,7 +58,8 @@ const METHODS = [
             'Review after 3 days.',
             'Review after 1 week.',
             'Review after 1 month.'
-        ]
+        ],
+        action: { label: 'Check due revisions', href: '/syllabus', icon: 'event_repeat' }
     },
     {
         id: 'lozanov',
@@ -75,7 +84,8 @@ const METHODS = [
             'Mark the ones that appear most often in previous papers.',
             'Study those first, in your freshest hours.',
             'Cover the rest in shorter revision blocks.'
-        ]
+        ],
+        action: { label: 'Review syllabus topics', href: '/syllabus', icon: 'menu_book' }
     },
     {
         id: '20-20-20',
@@ -87,7 +97,8 @@ const METHODS = [
             'Look at something about 20 feet (6 metres) away.',
             'Keep looking for at least 20 seconds.',
             'Blink fully a few times, then carry on.'
-        ]
+        ],
+        action: { label: 'Configure eye breaks', href: '/settings#wellness', icon: 'tune' }
     }
 ];
 
@@ -123,6 +134,13 @@ export default function MethodsPage() {
                                     ))}
                                 </ol>
                             </div>
+                            {method.action ? (
+                                <div className="mt-4">
+                                    <Button href={method.action.href} variant="secondary" icon={method.action.icon}>
+                                        {method.action.label}
+                                    </Button>
+                                </div>
+                            ) : null}
                         </Card>
                     </li>
                 ))}

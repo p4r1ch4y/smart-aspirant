@@ -1,11 +1,11 @@
 {
-    "name": "Stitch Aspirant Dashboard",
-    "short_name": "Aspirant AI",
-    "description": "Smart dashboard for UPSC aspirants with adaptive tracking and AI tools.",
-    "start_url": "/",
+    "name": "Smart Aspirant",
+    "short_name": "Smart Aspirant",
+    "description": "A local-first study planner, syllabus tracker, and focus timer for Indian competitive exam aspirants.",
+    "start_url": "/dashboard",
     "display": "standalone",
-    "background_color": "#ffffff",
-    "theme_color": "#4f46e5",
+    "background_color": "#0e1720",
+    "theme_color": "#0f74d1",
     "icons": [
         {
             "src": "/icons/icon-192x192.png",

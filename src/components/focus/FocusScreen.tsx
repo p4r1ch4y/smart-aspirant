@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTargetPacks } from '@/components/syllabus/useTargetPacks';
 import { Button, Card, Segmented, useToast } from '@/design-kit/ui';
-import { logSession, useActiveTarget, useTargets, useTodayMinutes } from '@/db';
+import { logSession, setTopicStatus, useActiveTarget, useTargets, useTodayMinutes, useTopicProgress } from '@/db';
 import { flattenTopics } from '@/domain/exam/selectors';
 import { useNow, useWakeLock } from './hooks';
 import { ManualLog } from './ManualLog';
@@ -34,6 +34,9 @@ export function FocusScreen() {
     const params = useSearchParams();
     const examParam = params.get('exam');
     const topicParam = params.get('topic');
+    const presetParam = params.get('preset');
+    const initialPreset: Preset =
+        presetParam === '25' || presetParam === '50' || presetParam === '90' || presetParam === 'free' ? presetParam : '25';
 
     const { target: activeTarget } = useActiveTarget();
     const targets = useTargets();
@@ -49,7 +52,7 @@ export function FocusScreen() {
 
     const [touched, setTouched] = useState<PickerValue | null>(null);
     const [note, setNote] = useState('');
-    const [preset, setPreset] = useState<Preset>('25');
+    const [preset, setPreset] = useState<Preset>(initialPreset);
     const [customMin, setCustomMin] = useState('30');
     const [customError, setCustomError] = useState('');
     const [busy, setBusy] = useState(false);
@@ -65,6 +68,7 @@ export function FocusScreen() {
         return { ...EMPTY_PICKER, examId, subjectId: hit?.subjectId ?? null, topicId: hit?.topicId ?? null };
     }, [examParam, topicParam, packs, targets, activeTarget]);
     const picker: PickerValue = timer ? timer.ctx : (touched ?? initial);
+    const topicProgress = useTopicProgress(picker.examId);
 
     const remaining = timer ? remainingMs(timer, now) : null;
     const timeUp = remaining === 0;
@@ -110,6 +114,12 @@ export function FocusScreen() {
                 source: 'timer',
                 startedAt: timer.startedAt,
             });
+            if (timer.ctx.examId && timer.ctx.topicId) {
+                const current = topicProgress?.get(timer.ctx.topicId)?.status;
+                if (!current || current === 'not-started') {
+                    await setTopicStatus(timer.ctx.examId, timer.ctx.topicId, 'in-progress').catch(() => {});
+                }
+            }
             writeTimer(null);
             setNote('');
             setTouched(null);

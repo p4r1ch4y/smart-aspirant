@@ -51,6 +51,8 @@ describe('nextExamDate', () => {
     it('picks the earliest upcoming cycle date when no year chosen', () => {
         expect(nextExamDate(base, p, '2026-01-01')?.date).toBe('2026-05-01');
         expect(nextExamDate({ ...base, stageFocus: 'mains' }, p, '2026-06-01')?.date).toBe('2026-09-01');
+        // After Prelims passes, an unfocused target advances to Mains in the same cycle.
+        expect(nextExamDate(base, p, '2026-06-01')).toMatchObject({ date: '2026-09-01', stageId: 'mains', source: 'cycle' });
     });
 
     it('returns null with no pack or no dates', () => {

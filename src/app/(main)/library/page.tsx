@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { useTracker } from '@/context/TrackerContext';
 import { Badge, Field, INPUT_CLASS } from '@/components/exams/ui';
-import { Button, Card, EmptyState, FOCUS_RING, Icon, IconButton, Sheet, cx } from '@/design-kit/ui';
+import { Button, Card, EmptyState, FOCUS_RING, Icon, IconButton, Sheet, cx, useToast } from '@/design-kit/ui';
 import { toLocalDateKey } from '@/utils/date';
 
 // Types
@@ -49,8 +49,100 @@ const TRUSTED_LIBRARIES = [
 
 const TEXTAREA_CLASS = `${INPUT_CLASS} resize-none py-2`;
 
+const LIBRARY_STORAGE_KEY = 'aspirant_library_v1';
+
+const DEFAULT_RESOURCES: Resource[] = [
+    { id: '1', title: 'NCERT Official Textbooks', type: 'Website', url: 'https://ncert.nic.in/textbook.php', date: '2026-11-15' },
+    { id: '2', title: 'NDL Education', type: 'Website', url: 'https://ndl.education.gov.in/home', date: '2026-11-15' },
+    { id: '3', title: 'NDL IIT Kharagpur', type: 'Website', url: 'https://ndl.iitkgp.ac.in/', date: '2026-11-15' },
+    { id: '4', title: 'Press Information Bureau (PIB)', type: 'Website', url: 'https://pib.gov.in/', date: '2026-11-15' },
+    { id: '5', title: 'Economic Survey (Ministry of Finance)', type: 'Website', url: 'https://www.indiabudget.gov.in/economicsurvey/', date: '2026-11-15' },
+];
+
+const DEFAULT_BOOKS: Book[] = [
+    { id: '1', title: 'Polity (Laxmikanth)', color: 'bg-danger' },
+    { id: '2', title: 'History (Spectrum)', color: 'bg-primary' },
+    { id: '3', title: 'Geography (NCERT)', color: 'bg-success' },
+];
+
+function sanitizeExternalUrl(raw: string): string | null {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const candidate = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) ? trimmed : `https://${trimmed}`;
+    try {
+        const u = new URL(candidate);
+        return u.protocol === 'http:' || u.protocol === 'https:' ? u.toString() : null;
+    } catch {
+        return null;
+    }
+}
+
+interface LibraryStore {
+    customNotes: Note[];
+    resources: Resource[];
+    books: Book[];
+}
+
+const DEFAULT_STORE: LibraryStore = {
+    customNotes: [],
+    resources: DEFAULT_RESOURCES,
+    books: DEFAULT_BOOKS,
+};
+
+let cachedRaw: string | null = null;
+let cachedStore: LibraryStore = DEFAULT_STORE;
+const listeners = new Set<() => void>();
+
+function subscribeLibrary(cb: () => void) {
+    listeners.add(cb);
+    const onStorage = (e: StorageEvent) => {
+        if (e.key === LIBRARY_STORAGE_KEY) cb();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => {
+        listeners.delete(cb);
+        window.removeEventListener('storage', onStorage);
+    };
+}
+
+function getLibrarySnapshot(): LibraryStore {
+    try {
+        const raw = localStorage.getItem(LIBRARY_STORAGE_KEY);
+        if (raw === cachedRaw) return cachedStore;
+        cachedRaw = raw;
+        if (!raw) {
+            cachedStore = DEFAULT_STORE;
+            return cachedStore;
+        }
+        const parsed = JSON.parse(raw) as Partial<LibraryStore>;
+        cachedStore = {
+            customNotes: Array.isArray(parsed.customNotes) ? parsed.customNotes : DEFAULT_STORE.customNotes,
+            resources: Array.isArray(parsed.resources)
+                ? parsed.resources.filter(r => sanitizeExternalUrl(r.url) !== null)
+                : DEFAULT_STORE.resources,
+            books: Array.isArray(parsed.books) ? parsed.books : DEFAULT_STORE.books,
+        };
+        return cachedStore;
+    } catch {
+        return DEFAULT_STORE;
+    }
+}
+
+function writeLibraryStore(next: LibraryStore) {
+    const serialized = JSON.stringify(next);
+    cachedRaw = serialized;
+    cachedStore = next;
+    try {
+        localStorage.setItem(LIBRARY_STORAGE_KEY, serialized);
+    } catch {
+        // Storage may be full or blocked.
+    }
+    listeners.forEach(cb => cb());
+}
+
 export default function LibraryPage() {
     const { state } = useTracker();
+    const toast = useToast();
 
     // --- State ---
     const [activeTab, setActiveTab] = useState<TabId>('NOTES');
@@ -58,21 +150,8 @@ export default function LibraryPage() {
     const [showAddResource, setShowAddResource] = useState(false);
     const [showManageBooks, setShowManageBooks] = useState(false);
 
-    // Initial Data
-    const [customNotes, setCustomNotes] = useState<Note[]>([]);
-    const [resources, setResources] = useState<Resource[]>([
-        { id: '1', title: 'Free UPSC Materials', type: 'Website', url: 'https://freeupsc.org/', date: '2024-01-15' },
-        { id: '2', title: 'NDL Education', type: 'Website', url: 'https://ndl.education.gov.in/home', date: '2024-01-15' },
-        { id: '3', title: 'NDL IIT Kharagpur', type: 'Website', url: 'https://ndl.iitkgp.ac.in/', date: '2024-01-15' },
-        { id: '4', title: 'ISSF Strategies', type: 'Website', url: 'https://issf.org.in/', date: '2024-01-15' },
-        { id: '5', title: 'Drishti IAS Blog', type: 'Website', url: 'https://www.drishtiias.com/blog/', date: '2024-01-15' },
-        { id: '6', title: 'Economic Survey 2024 Summary', type: 'PDF', url: '#', date: '2024-02-01' },
-    ]);
-    const [books, setBooks] = useState<Book[]>([
-        { id: '1', title: 'Polity (Laxmikanth)', color: 'bg-danger' },
-        { id: '2', title: 'History (Spectrum)', color: 'bg-primary' },
-        { id: '3', title: 'Geography (NCERT)', color: 'bg-success' },
-    ]);
+    const store = useSyncExternalStore(subscribeLibrary, getLibrarySnapshot, () => DEFAULT_STORE);
+    const { customNotes, resources, books } = store;
     const [newNote, setNewNote] = useState({ title: '', content: '' });
     const [newResource, setNewResource] = useState<{ title: string; url: string; type: Resource['type'] }>({ title: '', url: '', type: 'Website' });
     const [newBookTitle, setNewBookTitle] = useState('');
@@ -109,34 +188,47 @@ export default function LibraryPage() {
             type: 'custom',
             tags: ['Personal']
         };
-        setCustomNotes([note, ...customNotes]);
+        writeLibraryStore({ ...store, customNotes: [note, ...customNotes] });
         setNewNote({ title: '', content: '' });
         setShowAddNote(false);
     };
 
     const handleSaveResource = () => {
-        if (!newResource.title || !newResource.url) return;
+        if (!newResource.title.trim() || !newResource.url.trim()) return;
+        const safeUrl = sanitizeExternalUrl(newResource.url);
+        if (!safeUrl) {
+            toast.show('Enter a valid http:// or https:// web address.', 'danger');
+            return;
+        }
         const resource: Resource = {
             id: Date.now().toString(),
-            title: newResource.title,
+            title: newResource.title.trim(),
             type: newResource.type,
-            url: newResource.url.startsWith('http') ? newResource.url : `https://${newResource.url}`,
+            url: safeUrl,
             date: toLocalDateKey()
         };
-        setResources([resource, ...resources]);
+        writeLibraryStore({ ...store, resources: [resource, ...resources] });
         setNewResource({ title: '', url: '', type: 'Website' });
         setShowAddResource(false);
+    };
+
+    const handleDeleteNote = (id: string) => {
+        writeLibraryStore({ ...store, customNotes: customNotes.filter(n => n.id !== id) });
+    };
+
+    const handleDeleteResource = (id: string) => {
+        writeLibraryStore({ ...store, resources: resources.filter(r => r.id !== id) });
     };
 
     const handleAddBook = () => {
         if (!newBookTitle) return;
         const randomColor = BOOK_COLORS[Math.floor(Math.random() * BOOK_COLORS.length)];
-        setBooks([...books, { id: Date.now().toString(), title: newBookTitle, color: randomColor }]);
+        writeLibraryStore({ ...store, books: [...books, { id: Date.now().toString(), title: newBookTitle, color: randomColor }] });
         setNewBookTitle('');
     };
 
     const handleRemoveBook = (id: string) => {
-        setBooks(books.filter(b => b.id !== id));
+        writeLibraryStore({ ...store, books: books.filter(b => b.id !== id) });
     };
 
     const onTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -209,7 +301,16 @@ export default function LibraryPage() {
                                                 {note.type === 'task' && <Icon name="check_circle" className="text-xl text-success" />}
                                                 <h3 className="min-w-0 break-words text-base font-bold text-text">{note.title}</h3>
                                             </div>
-                                            <span className="shrink-0 text-xs text-muted">{note.date}</span>
+                                            <div className="flex shrink-0 items-center gap-1">
+                                                <span className="text-xs text-muted">{note.date}</span>
+                                                {note.type === 'custom' ? (
+                                                    <IconButton
+                                                        icon="delete"
+                                                        aria-label={`Delete note ${note.title}`}
+                                                        onClick={() => handleDeleteNote(note.id)}
+                                                    />
+                                                ) : null}
+                                            </div>
                                         </div>
                                         <p className="whitespace-pre-wrap rounded-control border border-border bg-surface-2 p-3 text-sm leading-relaxed text-text">
                                             {note.content}
@@ -245,26 +346,32 @@ export default function LibraryPage() {
                             {resources.map((res) => {
                                 const style = RESOURCE_STYLE[res.type];
                                 return (
-                                    <a
+                                    <div
                                         key={res.id}
-                                        href={res.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className={cx(
-                                            'flex min-h-14 items-center gap-3 rounded-card border border-border bg-surface p-4 transition-colors hover:bg-surface-2',
-                                            FOCUS_RING,
-                                        )}
+                                        className="flex min-h-14 items-center gap-1 rounded-card border border-border bg-surface pr-1 transition-colors hover:bg-surface-2"
                                     >
-                                        <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-control', style.tile)}>
-                                            <Icon name={style.icon} className="text-xl" />
-                                        </span>
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block truncate text-base font-semibold text-text">{res.title}</span>
-                                            <span className="block text-sm text-muted">{res.type}, {res.date}</span>
-                                        </span>
-                                        <Icon name="open_in_new" className="text-xl text-muted" />
-                                        <span className="sr-only">(opens in a new tab)</span>
-                                    </a>
+                                        <a
+                                            href={res.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={cx('flex min-w-0 flex-1 items-center gap-3 rounded-card p-4', FOCUS_RING)}
+                                        >
+                                            <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-control', style.tile)}>
+                                                <Icon name={style.icon} className="text-xl" />
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate text-base font-semibold text-text">{res.title}</span>
+                                                <span className="block text-sm text-muted">{res.type}, {res.date}</span>
+                                            </span>
+                                            <Icon name="open_in_new" className="text-xl text-muted" />
+                                            <span className="sr-only">(opens in a new tab)</span>
+                                        </a>
+                                        <IconButton
+                                            icon="delete"
+                                            aria-label={`Remove ${res.title}`}
+                                            onClick={() => handleDeleteResource(res.id)}
+                                        />
+                                    </div>
                                 );
                             })}
                             <button

@@ -46,9 +46,14 @@ export function nextExamDate(target: TargetLike, pack: ExamPack | null, todayKey
         const dates = cycle.stageDates;
         let stageId: string | undefined;
         if (target.stageFocus) {
-            stageId = dates[target.stageFocus] ? target.stageFocus : undefined;
+            const date = dates[target.stageFocus];
+            stageId = date && date >= todayKey ? target.stageFocus : undefined;
         } else {
-            stageId = stages.find(s => dates[s.id])?.id ?? Object.keys(dates)[0];
+            // Find the earliest upcoming stage in stage order (e.g. Mains if Prelims already passed).
+            stageId = stages.find(s => {
+                const d = dates[s.id];
+                return Boolean(d && d >= todayKey);
+            })?.id ?? Object.keys(dates).find(id => dates[id] >= todayKey);
         }
         if (!stageId) return null;
         const date = dates[stageId];

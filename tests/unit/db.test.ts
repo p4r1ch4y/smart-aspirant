@@ -2,9 +2,11 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from '@/db/db';
 import {
-    addTarget, createCustomExam, deleteSession, getActiveTargetId, getPack, getSetting, listSessions,
-    listTargets, listTopicProgress, logSession, removeTarget, reorderTargets, saveCustomPack,
-    setActiveTargetId, setSetting, setTopicConfidence, setTopicStatus, updateTarget,
+    addCustomTopicToExam, addTarget, createCustomExam, deleteSession, exportLocalDbBackup,
+    getActiveTargetId, getPack, getSetting, importLocalDbBackup, listSessions, listTargets,
+    listTopicProgress, logSession, markTopicReviewed, removeCustomTopicFromExam, removeTarget,
+    reorderTargets, saveCustomPack, setActiveTargetId, setSetting, setTopicConfidence, setTopicStatus,
+    updateTarget,
 } from '@/db/repo';
 import { computeStreak } from '@/db/hooks';
 import { runLegacyMigration } from '@/db/migrateLegacy';
@@ -197,6 +199,45 @@ describe('legacy migration', () => {
         await addTarget({ examId: 'a' });
         stubLegacy({ examTarget: { name: 'Old', date: '2027-05-05' } });
         await runLegacyMigration();
+        expect(await listTargets()).toHaveLength(1);
+    });
+});
+
+describe('spaced repetition, custom topics, and backup', () => {
+    it('schedules and advances spaced repetition review dates', async () => {
+        await setTopicStatus('e', 't1', 'done');
+        let [row] = await listTopicProgress('e');
+        expect(row.reviewOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        await markTopicReviewed('e', 't1', '2026-12-01', 5);
+        [row] = await listTopicProgress('e');
+        expect(row.reviewOn).toBe('2026-12-15');
+        await setTopicStatus('e', 't1', 'not-started');
+        [row] = await listTopicProgress('e');
+        expect(row.reviewOn).toBeNull();
+    });
+
+    it('adds and removes custom topics on custom packs', async () => {
+        const { pack } = await createCustomExam({ name: 'RAS Prelims' });
+        const added = await addCustomTopicToExam({
+            examId: pack.id,
+            subjectName: 'Rajasthan History',
+            topicName: 'Mewar & Marwar',
+            subtopics: ['Rana Kumbha', 'Rana Pratap'],
+        });
+        const merged = await getPack(pack.id);
+        expect(merged?.stages[0].papers[0].subjects[0].topics.map(t => t.name)).toContain('Mewar & Marwar');
+        await removeCustomTopicFromExam(pack.id, added.topic.id);
+        const after = await getPack(pack.id);
+        expect(after?.stages[0].papers).toEqual([]);
+    });
+
+    it('exports and restores a full IndexedDB backup', async () => {
+        await addTarget({ examId: 'upsc-cse' });
+        await logSession({ minutes: 40, source: 'timer', label: 'Polity' });
+        const backup = await exportLocalDbBackup();
+        await resetDb();
+        expect(await listTargets()).toHaveLength(0);
+        await importLocalDbBackup(backup);
         expect(await listTargets()).toHaveLength(1);
     });
 });
