@@ -168,7 +168,7 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
   return (
     <div className="flex flex-col h-full bg-slate-950">
       {/* Top Bar: Timer */}
-      <div className="bg-slate-900 text-slate-100 p-6 flex justify-between items-center sticky top-0 z-10 border-b border-slate-800">
+      <div className="bg-slate-900 text-slate-100 p-6 flex justify-between items-center sticky top-[calc(3.5rem+1px+env(safe-area-inset-top))] z-10 border-b border-slate-800">
         <div>
           <h2 className="text-sm opacity-75 truncate max-w-[200px] text-slate-300">{task.title}</h2>
           <div className="font-mono text-3xl font-bold tracking-wider">{formatTime(timeLeft)}</div>

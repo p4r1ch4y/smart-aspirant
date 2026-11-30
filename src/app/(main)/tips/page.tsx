@@ -1,163 +1,191 @@
-'use client';
+import { Button, Card, FOCUS_RING, Icon, cx } from '@/design-kit/ui';
+import { StudyHubTabs } from '@/components/shell/StudyHubTabs';
+import { StudyTipsSection } from '@/components/tips/StudyTipsSection';
 
-import React from 'react';
-import Link from 'next/link';
+const NOTEBOOK_FEATURES = [
+    {
+        id: 'import',
+        icon: 'upload_file',
+        title: 'Importing Resources',
+        body: 'Don\'t just read PDFs. Upload your standard books, coaching notes, and current affairs PDFs into NotebookLM. It creates a secluded "Brain" that knows exactly what you uploaded and nothing else.',
+        tip: 'Tip: Upload your entire NCERT History ZIP to query across timelines.',
+    },
+    {
+        id: 'podcast',
+        icon: 'podcasts',
+        title: 'Deep Dive Podcast',
+        body: 'Tired of reading? Use the "Audio Overview" feature to turn complex topics like "Fiscal Policy" into an engaging 2-person podcast conversation. Listen while commuting.',
+        tip: 'Tip: Great for revising "The Hindu" editorials weekly.',
+    },
+    {
+        id: 'research',
+        icon: 'search',
+        title: 'Deep Research',
+        body: 'Ask complex questions like "Compare the land revenue systems of Mughal and British India based on my notes." It analyzes your sources to give citations, not hallucinations.',
+    },
+    {
+        id: 'mind-tree',
+        icon: 'account_tree',
+        title: 'Mind Tree Method',
+        body: 'Use it to generate \'suggested questions\'. Treat these as a mind map. If you can\'t answer a suggested question, that\'s a hole in your preparation. Fill it immediately.',
+    },
+] as const;
+
+const TOOLS = [
+    {
+        name: 'Momentum',
+        kind: 'Browser Extension',
+        icon: 'dashboard',
+        href: 'https://momentumdash.com/',
+        body: 'Replaces your new tab page with a personal dashboard featuring to-do, weather, and daily inspiration to eliminate distractions.',
+    },
+    {
+        name: 'Forest',
+        kind: 'Mobile App',
+        icon: 'park',
+        href: 'https://www.forestapp.cc/',
+        body: 'Stay focused by planting real trees. If you leave the app to check Instagram, your tree dies. Gamified focus timer.',
+    },
+    {
+        name: 'Notion',
+        kind: 'Knowledge Base',
+        icon: 'edit_note',
+        href: 'https://www.notion.so/',
+        body: 'The all-in-one workspace. We recommend creating a personal wiki for your "Error Logs" (mistakes made in mock tests).',
+    },
+] as const;
+
+function IconTile({ icon, size = 'md' }: { icon: string; size?: 'md' | 'lg' }) {
+    return (
+        <span
+            className={cx(
+                'flex shrink-0 items-center justify-center rounded-control bg-primary/15 text-primary',
+                size === 'lg' ? 'size-12' : 'size-10',
+            )}
+        >
+            <Icon name={icon} className={size === 'lg' ? 'text-3xl' : 'text-2xl'} />
+        </span>
+    );
+}
 
 export default function TipsPage() {
     return (
-        <div className="space-y-10 max-w-5xl mx-auto">
-            <div className="text-center md:text-left">
-                <h2 className="text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">Pro Tips &amp; Tools</h2>
-                <p className="text-xl text-gray-500 dark:text-gray-400 mt-2">Supercharge your preparation with AI, smart tools, and the right mindset.</p>
-            </div>
+        <div className="space-y-6">
+            <StudyHubTabs className="w-full sm:w-auto" />
 
-            {/* Section 0: Mindset & Body (Top Priority) */}
-            <div className="bg-gradient-to-r from-orange-500/10 to-yellow-500/10 rounded-2xl p-8 border border-orange-200 dark:border-orange-900/30">
-                <div className="flex items-start gap-6">
-                    <div className="w-16 h-16 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 rounded-full flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-3xl">self_improvement</span>
-                    </div>
-                    <div>
-                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Mind &amp; Body: The Foundation</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <h4 className="font-bold text-orange-700 dark:text-orange-400 mb-2">Refresh the Mind</h4>
-                                <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
-                                    Your brain needs downtime to consolidate memory. Spend free time away from screens—walk in nature, meditate, or practice deep breathing. A refreshed mind retains 2x more information.
-                                </p>
-                            </div>
-                            <div>
-                                <h4 className="font-bold text-orange-700 dark:text-orange-400 mb-2">Train the Body</h4>
-                                <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
-                                    Physical fitness directly impacts confidence. A strong posture and steady breath are crucial for the Interview stage. 30 mins of daily exercise builds the stamina needed for 3-hour exam sit-downs.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <StudyTipsSection />
 
-            {/* Section 1: AI Power Guide (NotebookLM) */}
-            <div className="space-y-6">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg flex items-center justify-center">
-                        <span className="material-symbols-outlined">auto_awesome</span>
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white">NotebookLM: Your AI Research Assistant</h3>
-                        <a href="https://notebooklm.google/" target="_blank" rel="noopener noreferrer" className="text-xs px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors flex items-center gap-1">
-                            Visit Website <span className="material-symbols-outlined text-[10px]">open_in_new</span>
-                        </a>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition-shadow">
-                        <h4 className="font-bold text-lg mb-2 text-gray-900 dark:text-white flex items-center gap-2">
-                            <span className="material-symbols-outlined text-blue-500">upload_file</span> Importing Resources
-                        </h4>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                            Don&apos;t just read PDFs. Upload your standard books, coaching notes, and current affairs PDFs into NotebookLM. It creates a secluded &quot;Brain&quot; that knows exactly what you uploaded and nothing else.
-                        </p>
-                        <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded text-xs text-blue-700 dark:text-blue-300 font-mono">
-                            Tip: Upload your entire NCERT History ZIP to query across timelines.
-                        </div>
-                    </div>
-
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition-shadow">
-                        <h4 className="font-bold text-lg mb-2 text-gray-900 dark:text-white flex items-center gap-2">
-                            <span className="material-symbols-outlined text-purple-500">podcasts</span> Deep Dive Podcast
-                        </h4>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                            Tired of reading? Use the &quot;Audio Overview&quot; feature to turn complex topics like &quot;Fiscal Policy&quot; into an engaging 2-person podcast conversation. Listen while commuting.
-                        </p>
-                        <div className="bg-purple-50 dark:bg-purple-900/20 p-3 rounded text-xs text-purple-700 dark:text-purple-300 font-mono">
-                            Tip: Great for revising &quot;The Hindu&quot; editorials weekly.
-                        </div>
-                    </div>
-
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition-shadow">
-                        <h4 className="font-bold text-lg mb-2 text-gray-900 dark:text-white flex items-center gap-2">
-                            <span className="material-symbols-outlined text-green-500">search</span> Deep Research
-                        </h4>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                            Ask complex questions like &quot;Compare the land revenue systems of Mughal and British India based on my notes.&quot; It analyzes *your* sources to give citations, not hallucinations.
-                        </p>
-                    </div>
-
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition-shadow">
-                        <h4 className="font-bold text-lg mb-2 text-gray-900 dark:text-white flex items-center gap-2">
-                            <span className="material-symbols-outlined text-amber-500">account_tree</span> Mind Tree Method
-                        </h4>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                            Use it to generate &apos;suggested questions&apos;. Treat these as a mind map. If you can&apos;t answer a suggested question, that&apos;s a hole in your preparation. Fill it immediately.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            {/* Section 2: Productivity Arsenal */}
-            <div className="space-y-6">
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-lg flex items-center justify-center">
-                        <span className="material-symbols-outlined">build</span>
-                    </div>
-                    <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Productivity Toolkit</h3>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <a href="https://momentumdash.com/" target="_blank" rel="noopener noreferrer" className="group block bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 hover:border-teal-500 transition-colors">
-                        <div className="h-24 bg-gray-200 dark:bg-gray-700 bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80')" }}></div>
-                        <div className="p-5">
-                            <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-1 flex items-center justify-between">
-                                Momentum <span className="material-symbols-outlined text-teal-500 opacity-0 group-hover:opacity-100 transition-opacity">open_in_new</span>
-                            </h4>
-                            <p className="text-xs text-gray-500 mb-3">Browser Extension</p>
-                            <p className="text-gray-600 dark:text-gray-400 text-sm">Replaces your new tab page with a personal dashboard featuring to-do, weather, and daily inspiration to eliminate distractions.</p>
-                        </div>
-                    </a>
-
-                    <a href="https://www.forestapp.cc/" target="_blank" rel="noopener noreferrer" className="group block bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 hover:border-green-500 transition-colors">
-                        <div className="h-24 bg-green-100 dark:bg-green-900 bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=800&q=80')" }}></div>
-                        <div className="p-5">
-                            <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-1 flex items-center justify-between">
-                                Forest <span className="material-symbols-outlined text-green-500 opacity-0 group-hover:opacity-100 transition-opacity">open_in_new</span>
-                            </h4>
-                            <p className="text-xs text-gray-500 mb-3">Mobile App</p>
-                            <p className="text-gray-600 dark:text-gray-400 text-sm">Stay focused by planting real trees. If you leave the app to check Instagram, your tree dies. Gamified focus timer.</p>
-                        </div>
-                    </a>
-
-                    <a href="https://www.notion.so/" target="_blank" rel="noopener noreferrer" className="group block bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 hover:border-gray-500 transition-colors">
-                        <div className="h-24 bg-gray-100 dark:bg-gray-800 bg-cover bg-center group-hover:scale-105 transition-transform duration-500" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=800&q=80')" }}></div>
-                        <div className="p-5">
-                            <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-1 flex items-center justify-between">
-                                Notion <span className="material-symbols-outlined text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity">open_in_new</span>
-                            </h4>
-                            <p className="text-xs text-gray-500 mb-3">Knowledge Base</p>
-                            <p className="text-gray-600 dark:text-gray-400 text-sm">The all-in-one workspace. We recommend creating a personal wiki for your &quot;Error Logs&quot; (mistakes made in mock tests).</p>
-                        </div>
-                    </a>
-                </div>
-            </div>
-
-            {/* Section 3: AI tools now live in the curated resources list */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 p-6 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+            <section aria-labelledby="pro-tips-heading" className="space-y-6 border-t border-border pt-6">
                 <div>
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">Free AI study tools</h3>
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">A short, checked list of AI tools for studying, with the other free resources.</p>
+                    <h2 id="pro-tips-heading" className="text-xl font-bold text-text">
+                        Pro Tips &amp; Tools
+                    </h2>
+                    <p className="mt-1 text-base text-muted">
+                        Supercharge your preparation with AI, smart tools, and the right mindset.
+                    </p>
                 </div>
-                <Link
-                    href="/resources?category=ai-tools"
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-primary px-4 font-semibold text-on-primary hover:brightness-110"
-                >
-                    See AI study tools
-                </Link>
-            </div>
 
-            <div className="h-12 text-center text-sm text-gray-400 italic">
-                More tools added weekly based on community feedback.
-            </div>
+                <Card>
+                    <div className="flex items-center gap-3">
+                        <IconTile icon="self_improvement" />
+                        <h3 className="text-xl font-bold text-text">Mind &amp; Body: The Foundation</h3>
+                    </div>
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <h4 className="mb-1 text-base font-semibold text-text">Refresh the Mind</h4>
+                            <p className="text-sm leading-6 text-muted">
+                                Your brain needs downtime to consolidate memory. Spend free time away from screens: walk in nature,
+                                meditate, or practice deep breathing. Rest and sleep help memory, so protect them.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 className="mb-1 text-base font-semibold text-text">Train the Body</h4>
+                            <p className="text-sm leading-6 text-muted">
+                                Physical fitness directly impacts confidence. A strong posture and steady breath are crucial for the
+                                Interview stage. 30 mins of daily exercise builds the stamina needed for 3-hour exam sit-downs.
+                            </p>
+                        </div>
+                    </div>
+                </Card>
+
+                <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                            <IconTile icon="auto_awesome" />
+                            <h3 className="min-w-0 text-xl font-bold text-text">NotebookLM: Your AI Research Assistant</h3>
+                        </div>
+                        <Button variant="secondary" href="https://notebooklm.google/" target="_blank" rel="noopener noreferrer" icon="open_in_new">
+                            Visit Website
+                            <span className="sr-only"> (opens in a new tab)</span>
+                        </Button>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {NOTEBOOK_FEATURES.map((feature) => (
+                            <Card key={feature.id}>
+                                <h4 className="mb-2 flex items-center gap-2 text-lg font-bold text-text">
+                                    <Icon name={feature.icon} className="text-2xl text-primary" />
+                                    {feature.title}
+                                </h4>
+                                <p className="text-sm leading-6 text-muted">{feature.body}</p>
+                                {'tip' in feature ? (
+                                    <p className="mt-3 rounded-control border border-border bg-surface-2 p-3 text-sm text-text">
+                                        {feature.tip}
+                                    </p>
+                                ) : null}
+                            </Card>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                        <IconTile icon="build" />
+                        <h3 className="text-xl font-bold text-text">Productivity Toolkit</h3>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        {TOOLS.map((tool) => (
+                            <a
+                                key={tool.name}
+                                href={tool.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={cx('block rounded-card', FOCUS_RING)}
+                            >
+                                <Card className="h-full transition-colors hover:bg-surface-2">
+                                    <div className="flex items-start gap-3">
+                                        <IconTile icon={tool.icon} />
+                                        <div className="min-w-0 flex-1">
+                                            <h4 className="flex items-center justify-between gap-2 text-lg font-bold text-text">
+                                                {tool.name}
+                                                <Icon name="open_in_new" className="text-xl text-muted" />
+                                            </h4>
+                                            <p className="text-sm text-muted">{tool.kind}</p>
+                                        </div>
+                                    </div>
+                                    <p className="mt-3 text-sm leading-6 text-text">{tool.body}</p>
+                                    <span className="sr-only">(opens in a new tab)</span>
+                                </Card>
+                            </a>
+                        ))}
+                    </div>
+                </div>
+
+                <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h3 className="text-xl font-bold text-text">Free AI study tools</h3>
+                        <p className="mt-1 text-sm text-muted">
+                            A short, checked list of AI tools for studying, with the other free resources.
+                        </p>
+                    </div>
+                    <Button href="/resources?category=ai-tools" className="w-full shrink-0 sm:w-auto">
+                        See AI study tools
+                    </Button>
+                </Card>
+
+                <p className="text-center text-sm text-muted">These tools are suggestions only. Check each site for its own terms and pricing.</p>
+            </section>
         </div>
     );
 }

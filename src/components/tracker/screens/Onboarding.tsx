@@ -179,7 +179,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
   return (
     <div className="flex flex-col h-full p-8 justify-center max-w-lg mx-auto w-full">
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-slate-100 mb-2">Adaptive Planner</h1>
+        <h2 className="text-3xl font-bold text-slate-100 mb-2">Adaptive Planner</h2>
         <p className="text-slate-400">The schedule that forgives you when life happens.</p>
       </div>
 
@@ -197,7 +197,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
           )}
           {noTargets && (
             <p className="text-sm text-slate-400">
-              Tip: <Link href="/welcome" className="text-indigo-400 underline">pick your exams first</Link> and we will fill in the goal, syllabus and hours for you.
+              Tip: <Link href="/welcome" className="inline-flex min-h-11 items-center text-indigo-400 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400">pick your exams first</Link> and we will fill in the goal, syllabus and hours for you.
             </p>
           )}
           <div>
@@ -286,7 +286,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
                         <div>
                             <span className="text-sm font-bold text-slate-200 block">{course.name}</span>
                             {course.relevanceToGoal && (
-                                <p className="text-[10px] text-indigo-300 mt-1 line-clamp-1">✨ {course.relevanceToGoal}</p>
+                                <p className="text-[10px] text-indigo-300 mt-1 line-clamp-1">{course.relevanceToGoal}</p>
                             )}
                         </div>
                         <button onClick={() => removeCourse(course.id)} className="text-slate-500 hover:text-rose-400">
@@ -370,7 +370,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
           </Button>
           {!hasKey && (
             <p className="text-xs text-slate-400 text-center">
-              No Gemini key set, so a starter plan is built from the official syllabus. <Link href="/settings#ai" className="text-indigo-400 underline">Add a key</Link> for an AI-tuned plan.
+              No Gemini key set, so a starter plan is built from the official syllabus. <Link href="/settings#ai" className="inline-flex min-h-11 items-center text-indigo-400 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400">Add a key</Link> for an AI-tuned plan.
             </p>
           )}
           <button onClick={() => setStep(3)} className="w-full text-slate-500 text-sm mt-2 hover:text-slate-300">Back</button>

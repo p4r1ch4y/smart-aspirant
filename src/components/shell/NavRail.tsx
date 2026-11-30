@@ -14,7 +14,7 @@ export function NavRail({ onMore, moreOpen }: { onMore: () => void; moreOpen: bo
 
     return (
         <nav
-            aria-label="Primary"
+            aria-label="Main"
             className="fixed inset-y-0 left-0 z-40 hidden w-20 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-surface py-3 sm:flex xl:hidden"
         >
             {RAIL_ITEMS.map((item) => {

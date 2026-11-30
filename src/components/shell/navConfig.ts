@@ -6,37 +6,86 @@ export interface NavItem {
     href: string;
     /** Material Symbols name. */
     icon: string;
+    /** One short line shown under the label where there is room (More sheet). */
+    description?: string;
     /** Extra route prefixes that also mark this item active. */
     also?: readonly string[];
 }
 
+export interface NavSection {
+    id: string;
+    label: string;
+    items: readonly NavItem[];
+}
+
 /** Today, Planner, Focus, Syllabus, Exams. Tab bar shows the first four; the rail and sidebar show all five. */
 export const PRIMARY_ITEMS: readonly NavItem[] = [
-    { id: 'today', label: 'Today', href: '/dashboard', icon: 'today' },
-    { id: 'planner', label: 'Planner', href: '/adaptive-tracker', icon: 'event_note' },
-    { id: 'focus', label: 'Focus', href: '/tracker', icon: 'timer' },
-    { id: 'syllabus', label: 'Syllabus', href: '/syllabus', icon: 'menu_book' },
-    { id: 'exams', label: 'Exams', href: '/exams', icon: 'school' },
+    { id: 'today', label: 'Today', href: '/dashboard', icon: 'today', description: 'Your plan and next step' },
+    { id: 'planner', label: 'Planner', href: '/adaptive-tracker', icon: 'event_note', description: 'Adaptive weekly schedule' },
+    { id: 'focus', label: 'Focus', href: '/tracker', icon: 'timer', description: 'Timer and study log' },
+    { id: 'syllabus', label: 'Syllabus', href: '/syllabus', icon: 'menu_book', description: 'Topics and progress' },
+    { id: 'exams', label: 'Exams', href: '/exams', icon: 'school', description: 'Your targets and dates' },
 ];
 
-/** Sidebar "More" section and the More sheet (the sheet also lists Exams on phones). */
-export const SECONDARY_ITEMS: readonly NavItem[] = [
-    { id: 'resources', label: 'Resources', href: '/resources', icon: 'folder_open' },
-    { id: 'library', label: 'Library', href: '/library', icon: 'local_library' },
-    { id: 'methods', label: 'Methods and tips', href: '/methods', icon: 'lightbulb', also: ['/tips'] },
-    { id: 'settings', label: 'Settings', href: '/settings', icon: 'settings' },
+/**
+ * Everything that is not a primary destination, grouped by what the user is trying to do.
+ * The sidebar and the More sheet render these sections in order, so every route has one visible entry.
+ */
+export const SECONDARY_SECTIONS: readonly NavSection[] = [
+    {
+        id: 'explore',
+        label: 'Explore',
+        items: [
+            { id: 'roadmap', label: 'Roadmap', href: '/roadmap', icon: 'map', description: 'Syllabus as a visual map' },
+            { id: 'resources', label: 'Resources', href: '/resources', icon: 'folder_open', description: 'Free links by exam and subject' },
+            { id: 'videos', label: 'Videos', href: '/videos', icon: 'video_library', description: 'Your video courses and progress' },
+            { id: 'library', label: 'Library', href: '/library', icon: 'local_library', description: 'Your notes and saved links' },
+        ],
+    },
+    {
+        id: 'improve',
+        label: 'Study better',
+        items: [
+            { id: 'methods', label: 'Study methods', href: '/methods', icon: 'psychology', description: 'Pomodoro, active recall and more' },
+            { id: 'tips', label: 'Study tips', href: '/tips', icon: 'lightbulb', description: 'Habits that make study stick' },
+        ],
+    },
+    {
+        id: 'app',
+        label: 'App',
+        items: [
+            { id: 'settings', label: 'Settings', href: '/settings', icon: 'settings', description: 'Profile, theme, reminders, AI key' },
+            { id: 'disclaimer', label: 'Disclaimer', href: '/disclaimer', icon: 'info', description: 'Hobby project, not a government site' },
+        ],
+    },
 ];
+
+export const SECONDARY_ITEMS: readonly NavItem[] = SECONDARY_SECTIONS.flatMap((s) => s.items);
+
+/** Every page in one list: the primary destinations first, then the secondary sections. Used by the All pages sheet and Settings. */
+export const ALL_SECTIONS: readonly NavSection[] = [{ id: 'study', label: 'Study', items: PRIMARY_ITEMS }, ...SECONDARY_SECTIONS];
+
+/** Sections reduced to the items whose label, description or section name contains every word of the query. */
+export function filterSections(sections: readonly NavSection[], query: string): NavSection[] {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return [...sections];
+    return sections
+        .map((section) => ({
+            ...section,
+            items: section.items.filter((item) => {
+                const haystack = `${item.label} ${item.description ?? ''} ${section.label}`.toLowerCase();
+                return words.every((w) => haystack.includes(w));
+            }),
+        }))
+        .filter((section) => section.items.length > 0);
+}
 
 export const TAB_ITEMS: readonly NavItem[] = PRIMARY_ITEMS.slice(0, 4);
 export const RAIL_ITEMS: readonly NavItem[] = PRIMARY_ITEMS;
 /** Phone More sheet: Exams first, then the secondary items. */
 export const MORE_SHEET_ITEMS: readonly NavItem[] = [PRIMARY_ITEMS[4], ...SECONDARY_ITEMS];
 
-const EXTRA_TITLES: ReadonlyArray<readonly [string, string]> = [
-    ['/roadmap', 'Roadmap'],
-    ['/videos', 'Videos'],
-    ['/welcome', 'Welcome'],
-];
+const EXTRA_TITLES: ReadonlyArray<readonly [string, string]> = [['/welcome', 'Welcome']];
 
 export const APP_NAME = 'Smart Aspirant';
 
@@ -61,6 +110,19 @@ export function titleForPath(pathname: string | null): string {
     if (hit) return hit.label;
     const extra = EXTRA_TITLES.find(([p]) => matchesPrefix(pathname, p));
     return extra ? extra[1] : APP_NAME;
+}
+
+/** Name of the More section a route belongs to ("Explore", "Study better", "App"), or null for primary and unknown routes. */
+export function sectionLabelForPath(pathname: string | null): string | null {
+    if (!pathname) return null;
+    const hit = SECONDARY_SECTIONS.find((s) => s.items.some((i) => isItemActive(pathname, i)));
+    return hit ? hit.label : null;
+}
+
+/** Browser tab title, e.g. "Study tips | Smart Aspirant". */
+export function documentTitleForPath(pathname: string | null): string {
+    const title = titleForPath(pathname);
+    return title === APP_NAME ? APP_NAME : `${title} | ${APP_NAME}`;
 }
 
 /** "3 days", "1 day", "Today", or "Set date" when no upcoming date is known. */

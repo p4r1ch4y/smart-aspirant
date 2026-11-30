@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { useTracker } from '@/context/TrackerContext';
+import { Badge, Field, INPUT_CLASS } from '@/components/exams/ui';
+import { Button, Card, EmptyState, FOCUS_RING, Icon, IconButton, Sheet, cx } from '@/design-kit/ui';
 import { toLocalDateKey } from '@/utils/date';
 
 // Types
@@ -28,11 +30,30 @@ interface Book {
     color: string;
 }
 
+type TabId = 'NOTES' | 'RESOURCES';
+
+const BOOK_COLORS = ['bg-primary', 'bg-success', 'bg-warning', 'bg-danger', 'bg-muted'];
+
+const RESOURCE_STYLE: Record<Resource['type'], { icon: string; tile: string }> = {
+    PDF: { icon: 'picture_as_pdf', tile: 'bg-danger/15 text-danger' },
+    Video: { icon: 'play_circle', tile: 'bg-danger/15 text-danger' },
+    Article: { icon: 'article', tile: 'bg-success/15 text-success' },
+    Website: { icon: 'link', tile: 'bg-primary/15 text-primary' },
+};
+
+const TRUSTED_LIBRARIES = [
+    { name: 'Free UPSC', url: 'https://freeupsc.org/', icon: 'school' },
+    { name: 'NDL Education', url: 'https://ndl.education.gov.in/home', icon: 'library_books' },
+    { name: 'NDL IIT KGP', url: 'https://ndl.iitkgp.ac.in/', icon: 'menu_book' },
+];
+
+const TEXTAREA_CLASS = `${INPUT_CLASS} resize-none py-2`;
+
 export default function LibraryPage() {
     const { state } = useTracker();
 
     // --- State ---
-    const [activeTab, setActiveTab] = useState<'NOTES' | 'RESOURCES'>('NOTES');
+    const [activeTab, setActiveTab] = useState<TabId>('NOTES');
     const [showAddNote, setShowAddNote] = useState(false);
     const [showAddResource, setShowAddResource] = useState(false);
     const [showManageBooks, setShowManageBooks] = useState(false);
@@ -48,9 +69,9 @@ export default function LibraryPage() {
         { id: '6', title: 'Economic Survey 2024 Summary', type: 'PDF', url: '#', date: '2024-02-01' },
     ]);
     const [books, setBooks] = useState<Book[]>([
-        { id: '1', title: 'Polity (Laxmikanth)', color: 'bg-red-500' },
-        { id: '2', title: 'History (Spectrum)', color: 'bg-blue-500' },
-        { id: '3', title: 'Geography (NCERT)', color: 'bg-green-500' },
+        { id: '1', title: 'Polity (Laxmikanth)', color: 'bg-danger' },
+        { id: '2', title: 'History (Spectrum)', color: 'bg-primary' },
+        { id: '3', title: 'Geography (NCERT)', color: 'bg-success' },
     ]);
     const [newNote, setNewNote] = useState({ title: '', content: '' });
     const [newResource, setNewResource] = useState<{ title: string; url: string; type: Resource['type'] }>({ title: '', url: '', type: 'Website' });
@@ -71,6 +92,11 @@ export default function LibraryPage() {
     );
 
     const allNotes = [...customNotes, ...taskNotes].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    const tabs: { id: TabId; label: string; count: number }[] = [
+        { id: 'NOTES', label: 'My Notes', count: allNotes.length },
+        { id: 'RESOURCES', label: 'Resources & Links', count: resources.length },
+    ];
 
     // --- Handlers ---
     const handleSaveNote = () => {
@@ -104,8 +130,7 @@ export default function LibraryPage() {
 
     const handleAddBook = () => {
         if (!newBookTitle) return;
-        const colors = ['bg-red-500', 'bg-blue-500', 'bg-green-500', 'bg-yellow-500', 'bg-purple-500', 'bg-pink-500', 'bg-indigo-500'];
-        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+        const randomColor = BOOK_COLORS[Math.floor(Math.random() * BOOK_COLORS.length)];
         setBooks([...books, { id: Date.now().toString(), title: newBookTitle, color: randomColor }]);
         setNewBookTitle('');
     };
@@ -114,284 +139,330 @@ export default function LibraryPage() {
         setBooks(books.filter(b => b.id !== id));
     };
 
-    return (
-        <div className="space-y-8 relative">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div>
-                    <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">My Library</h2>
-                    <p className="text-gray-500 dark:text-gray-400 mt-2">Your central hub for notes, saved resources, and reading lists.</p>
-                </div>
-                <div className="flex gap-2">
-                    <button
-                        onClick={() => setShowAddNote(true)}
-                        className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors flex items-center gap-2"
-                    >
-                        <span className="material-symbols-outlined text-sm">edit_note</span> Create Note
-                    </button>
-                </div>
-            </div>
+    const onTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        const idx = tabs.findIndex(t => t.id === activeTab);
+        let next: number;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        setActiveTab(tabs[next].id);
+        e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
+    };
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    return (
+        <div className="space-y-6">
+            <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                <div>
+                    <h1 className="text-3xl font-extrabold tracking-tight text-text">Library</h1>
+                    <p className="mt-1 text-base text-muted">Your notes, saved links and reading list in one place.</p>
+                </div>
+                <Button icon="edit_note" onClick={() => setShowAddNote(true)} className="self-start md:self-auto">
+                    Create Note
+                </Button>
+            </header>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 {/* Main Content */}
-                <div className="lg:col-span-2 space-y-6">
-                    {/* Tabs */}
-                    <div className="flex border-b border-gray-200 dark:border-gray-700">
-                        <button
-                            onClick={() => setActiveTab('NOTES')}
-                            className={`pb-3 px-1 border-b-2 font-medium text-sm transition-colors mr-6 ${activeTab === 'NOTES' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}
-                        >
-                            My Notes ({allNotes.length})
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('RESOURCES')}
-                            className={`pb-3 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab === 'RESOURCES' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}
-                        >
-                            Resources & Links ({resources.length})
-                        </button>
+                <div className="space-y-4 lg:col-span-2">
+                    <div role="tablist" aria-label="Library sections" onKeyDown={onTabKeyDown} className="flex gap-2 border-b border-border">
+                        {tabs.map(tab => {
+                            const selected = tab.id === activeTab;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    role="tab"
+                                    id={`library-tab-${tab.id}`}
+                                    aria-selected={selected}
+                                    aria-controls={`library-panel-${tab.id}`}
+                                    tabIndex={selected ? 0 : -1}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={cx(
+                                        '-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm font-semibold transition-colors',
+                                        FOCUS_RING,
+                                        selected ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text',
+                                    )}
+                                >
+                                    {tab.label} ({tab.count})
+                                </button>
+                            );
+                        })}
                     </div>
 
-                    {/* Notes View */}
                     {activeTab === 'NOTES' && (
-                        <div className="space-y-4">
+                        <div
+                            role="tabpanel"
+                            id="library-panel-NOTES"
+                            aria-labelledby="library-tab-NOTES"
+                            tabIndex={0}
+                            className={cx('space-y-4 rounded-card', FOCUS_RING)}
+                        >
                             {allNotes.length > 0 ? (
                                 allNotes.map((note) => (
-                                    <div key={note.id} className="bg-surface-light dark:bg-surface-dark rounded-xl p-5 border border-gray-200 dark:border-gray-800 hover:border-primary/30 transition-colors group relative">
-                                        <div className="flex items-start justify-between mb-2">
-                                            <div className="flex items-center gap-2">
-                                                {note.type === 'custom' && <span className="material-symbols-outlined text-indigo-500 text-lg">edit_note</span>}
-                                                {note.type === 'task' && <span className="material-symbols-outlined text-green-500 text-lg">check_circle</span>}
-                                                <h4 className="font-bold text-gray-900 dark:text-white">{note.title}</h4>
+                                    <Card key={note.id} className="space-y-3">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="flex min-w-0 items-center gap-2">
+                                                {note.type === 'custom' && <Icon name="edit_note" className="text-xl text-primary" />}
+                                                {note.type === 'task' && <Icon name="check_circle" className="text-xl text-success" />}
+                                                <h3 className="min-w-0 break-words text-base font-bold text-text">{note.title}</h3>
                                             </div>
-                                            <span className="text-[10px] text-gray-400">{note.date}</span>
+                                            <span className="shrink-0 text-xs text-muted">{note.date}</span>
                                         </div>
-                                        <p className="text-gray-600 dark:text-gray-300 text-sm whitespace-pre-wrap leading-relaxed bg-gray-50 dark:bg-black/20 p-3 rounded-lg border border-gray-100 dark:border-gray-800">
+                                        <p className="whitespace-pre-wrap rounded-control border border-border bg-surface-2 p-3 text-sm leading-relaxed text-text">
                                             {note.content}
                                         </p>
-                                        <div className="flex gap-2 mt-3">
-                                            {note.tags?.map(tag => (
-                                                <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 font-medium">#{tag}</span>
-                                            ))}
-                                        </div>
-                                    </div>
+                                        {note.tags && note.tags.length > 0 && (
+                                            <div className="flex flex-wrap gap-2">
+                                                {note.tags.map(tag => (
+                                                    <Badge key={tag}>#{tag}</Badge>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </Card>
                                 ))
                             ) : (
-                                <div className="text-center py-12 bg-surface-light dark:bg-surface-dark rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
-                                    <span className="material-symbols-outlined text-4xl text-gray-300 mb-2">description</span>
-                                    <p className="text-gray-500">No notes found. Create customized notes or complete tasks with reflections.</p>
-                                </div>
+                                <Card className="border-dashed">
+                                    <EmptyState
+                                        icon="description"
+                                        message="No notes found. Create customized notes or complete tasks with reflections."
+                                        action={{ label: 'Create Note', onClick: () => setShowAddNote(true) }}
+                                    />
+                                </Card>
                             )}
                         </div>
                     )}
 
-                    {/* Resources View (also visible in sidebar, but expanded here if strictly needed, currently tab switches view) */}
                     {activeTab === 'RESOURCES' && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {resources.map((res) => (
-                                <a
-                                    key={res.id}
-                                    href={res.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="block p-4 rounded-xl bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-gray-800 hover:border-primary/50 hover:shadow-md transition-all group"
-                                >
-                                    <div className="flex items-start justify-between mb-2">
-                                        <div className="flex items-center gap-3">
-                                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${res.type === 'PDF' ? 'bg-red-100 text-red-600' :
-                                                    res.type === 'Video' ? 'bg-red-100 text-red-600' :
-                                                        res.type === 'Article' ? 'bg-green-100 text-green-600' :
-                                                            'bg-blue-100 text-blue-600'
-                                                }`}>
-                                                <span className="material-symbols-outlined text-lg">
-                                                    {res.type === 'PDF' ? 'picture_as_pdf' :
-                                                        res.type === 'Video' ? 'play_circle' :
-                                                            res.type === 'Article' ? 'article' : 'link'}
-                                                </span>
-                                            </div>
-                                            <div>
-                                                <h4 className="font-semibold text-gray-900 dark:text-white text-sm group-hover:text-primary transition-colors line-clamp-1">{res.title}</h4>
-                                                <span className="text-xs text-gray-500">{res.type} • {res.date}</span>
-                                            </div>
-                                        </div>
-                                        <span className="material-symbols-outlined text-gray-400 group-hover:text-primary text-sm">open_in_new</span>
-                                    </div>
-                                </a>
-                            ))}
+                        <div
+                            role="tabpanel"
+                            id="library-panel-RESOURCES"
+                            aria-labelledby="library-tab-RESOURCES"
+                            className="grid grid-cols-1 gap-3 md:grid-cols-2"
+                        >
+                            {resources.map((res) => {
+                                const style = RESOURCE_STYLE[res.type];
+                                return (
+                                    <a
+                                        key={res.id}
+                                        href={res.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={cx(
+                                            'flex min-h-14 items-center gap-3 rounded-card border border-border bg-surface p-4 transition-colors hover:bg-surface-2',
+                                            FOCUS_RING,
+                                        )}
+                                    >
+                                        <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-control', style.tile)}>
+                                            <Icon name={style.icon} className="text-xl" />
+                                        </span>
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block truncate text-base font-semibold text-text">{res.title}</span>
+                                            <span className="block text-sm text-muted">{res.type}, {res.date}</span>
+                                        </span>
+                                        <Icon name="open_in_new" className="text-xl text-muted" />
+                                        <span className="sr-only">(opens in a new tab)</span>
+                                    </a>
+                                );
+                            })}
                             <button
+                                type="button"
                                 onClick={() => setShowAddResource(true)}
-                                className="flex flex-col items-center justify-center p-4 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 text-gray-500 hover:bg-gray-50 dark:hover:bg-surface-dark-hover transition-colors gap-2"
+                                className={cx(
+                                    'flex min-h-14 flex-col items-center justify-center gap-1 rounded-card border border-dashed border-border p-4 text-muted transition-colors hover:bg-surface-2 hover:text-text',
+                                    FOCUS_RING,
+                                )}
                             >
-                                <span className="material-symbols-outlined text-2xl">add_link</span>
-                                <span className="text-sm font-medium">Add New Resource</span>
+                                <Icon name="add_link" className="text-2xl" />
+                                <span className="text-sm font-semibold">Add New Resource</span>
                             </button>
                         </div>
                     )}
                 </div>
 
                 {/* Sidebar */}
-                <div className="lg:col-span-1 space-y-6">
-                    {/* Bookshelf Widget */}
-                    <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl p-5 text-white relative overflow-hidden">
-                        <div className="relative z-10">
-                            <h3 className="font-bold text-lg mb-2">Digital Bookshelf</h3>
-                            <p className="text-sm opacity-90 mb-4">You have {books.length} books in your library.</p>
-                            <div className="flex -space-x-3 mb-6 min-h-[40px]">
-                                {books.slice(0, 5).map((book, i) => (
-                                    <div key={book.id} className={`w-8 h-10 ${book.color} rounded border border-white/20 shadow-lg transform hover:-translate-y-1 transition-transform`} title={book.title}></div>
-                                ))}
-                                {books.length > 5 && (
-                                    <div className="w-8 h-10 bg-gray-800 rounded border border-white/20 shadow-lg flex items-center justify-center text-xs font-bold text-white">+{books.length - 5}</div>
-                                )}
-                            </div>
-                            <button
-                                onClick={() => setShowManageBooks(true)}
-                                className="w-full bg-white/20 hover:bg-white/30 backdrop-blur-sm py-2 rounded-lg text-sm font-semibold transition-colors"
-                            >
-                                Manage Books
-                            </button>
+                <div className="space-y-6 lg:col-span-1">
+                    <Card className="space-y-4">
+                        <div>
+                            <h2 className="text-xl font-bold leading-7 text-text">Digital Bookshelf</h2>
+                            <p className="mt-1 text-sm text-muted">You have {books.length} books in your library.</p>
                         </div>
-                    </div>
+                        <div className="flex min-h-10 -space-x-3">
+                            {books.slice(0, 5).map((book) => (
+                                <div
+                                    key={book.id}
+                                    className={cx('h-10 w-8 rounded border border-surface shadow-sm', book.color)}
+                                    title={book.title}
+                                    aria-hidden="true"
+                                ></div>
+                            ))}
+                            {books.length > 5 && (
+                                <div className="flex h-10 w-8 items-center justify-center rounded border border-border bg-surface-2 text-xs font-bold text-text">
+                                    +{books.length - 5}
+                                </div>
+                            )}
+                        </div>
+                        <Button variant="secondary" className="w-full" onClick={() => setShowManageBooks(true)}>
+                            Manage Books
+                        </Button>
+                    </Card>
 
-                    {/* Quick Links / Trusted Libraries */}
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl border border-gray-200 dark:border-gray-800 p-5">
-                        <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4">Trusted Libraries</h3>
-                        <div className="space-y-2">
-                            <a href="https://freeupsc.org/" target="_blank" className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 group transition-colors">
-                                <span className="material-symbols-outlined text-orange-500">school</span>
-                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary">Free UPSC</span>
-                            </a>
-                            <a href="https://ndl.education.gov.in/home" target="_blank" className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 group transition-colors">
-                                <span className="material-symbols-outlined text-blue-500">library_books</span>
-                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary">NDL Education</span>
-                            </a>
-                            <a href="https://ndl.iitkgp.ac.in/" target="_blank" className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 group transition-colors">
-                                <span className="material-symbols-outlined text-indigo-500">menu_book</span>
-                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary">NDL IIT KGP</span>
-                            </a>
-                        </div>
-                    </div>
+                    <Card>
+                        <h2 className="mb-2 text-xl font-bold leading-7 text-text">Trusted Libraries</h2>
+                        <ul className="space-y-1">
+                            {TRUSTED_LIBRARIES.map(lib => (
+                                <li key={lib.url}>
+                                    <a
+                                        href={lib.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={cx(
+                                            'flex min-h-12 items-center gap-3 rounded-control px-2 py-1 transition-colors hover:bg-surface-2',
+                                            FOCUS_RING,
+                                        )}
+                                    >
+                                        <Icon name={lib.icon} className="text-xl text-primary" />
+                                        <span className="flex-1 text-base font-medium text-text">{lib.name}</span>
+                                        <Icon name="open_in_new" className="text-xl text-muted" />
+                                        <span className="sr-only">(opens in a new tab)</span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </Card>
                 </div>
             </div>
 
-            {/* --- Modals --- */}
-
-            {/* Add Note Modal */}
-            {showAddNote && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl animate-in fade-in zoom-in duration-200">
-                        <div className="flex justify-between items-center">
-                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Create New Note</h3>
-                            <button onClick={() => setShowAddNote(false)} className="text-gray-400 hover:text-gray-600"><span className="material-symbols-outlined">close</span></button>
-                        </div>
+            {/* Add Note */}
+            <Sheet open={showAddNote} onClose={() => setShowAddNote(false)} title="Create New Note">
+                <form
+                    className="space-y-4"
+                    onSubmit={e => {
+                        e.preventDefault();
+                        handleSaveNote();
+                    }}
+                >
+                    <Field label="Note title" htmlFor="note-title">
                         <input
+                            id="note-title"
                             type="text"
                             placeholder="Note Title"
-                            className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                            autoComplete="off"
+                            className={INPUT_CLASS}
                             value={newNote.title}
                             onChange={(e) => setNewNote({ ...newNote, title: e.target.value })}
                         />
+                    </Field>
+                    <Field label="Note" htmlFor="note-content">
                         <textarea
+                            id="note-content"
                             placeholder="Write your note here..."
                             rows={6}
-                            className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"
+                            className={TEXTAREA_CLASS}
                             value={newNote.content}
                             onChange={(e) => setNewNote({ ...newNote, content: e.target.value })}
                         ></textarea>
-                        <div className="flex justify-end gap-2 pt-2">
-                            <button onClick={() => setShowAddNote(false)} className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5">Cancel</button>
-                            <button onClick={handleSaveNote} className="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary-dark">Save Note</button>
-                        </div>
+                    </Field>
+                    <div className="flex flex-wrap justify-end gap-2">
+                        <Button variant="ghost" onClick={() => setShowAddNote(false)}>Cancel</Button>
+                        <Button type="submit" disabled={!newNote.title || !newNote.content}>Save Note</Button>
                     </div>
-                </div>
-            )}
+                </form>
+            </Sheet>
 
-            {/* Add Resource Modal */}
-            {showAddResource && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl animate-in fade-in zoom-in duration-200">
-                        <div className="flex justify-between items-center">
-                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Add New Resource</h3>
-                            <button onClick={() => setShowAddResource(false)} className="text-gray-400 hover:text-gray-600"><span className="material-symbols-outlined">close</span></button>
-                        </div>
-                        <div className="space-y-3">
-                            <input
-                                type="text"
-                                placeholder="Resource Title"
-                                className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                                value={newResource.title}
-                                onChange={(e) => setNewResource({ ...newResource, title: e.target.value })}
-                            />
-                            <input
-                                type="text"
-                                placeholder="URL (e.g. google.com)"
-                                className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                                value={newResource.url}
-                                onChange={(e) => setNewResource({ ...newResource, url: e.target.value })}
-                            />
-                            <select
-                                className="w-full bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                                value={newResource.type}
-                                onChange={(e) => setNewResource({ ...newResource, type: e.target.value as Resource['type'] })}
-                            >
-                                <option value="Website">Website</option>
-                                <option value="PDF">PDF</option>
-                                <option value="Article">Article</option>
-                                <option value="Video">Video</option>
-                            </select>
-                        </div>
-                        <div className="flex justify-end gap-2 pt-2">
-                            <button onClick={() => setShowAddResource(false)} className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5">Cancel</button>
-                            <button onClick={handleSaveResource} className="px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary-dark">Add Resource</button>
-                        </div>
+            {/* Add Resource */}
+            <Sheet open={showAddResource} onClose={() => setShowAddResource(false)} title="Add New Resource">
+                <form
+                    className="space-y-4"
+                    onSubmit={e => {
+                        e.preventDefault();
+                        handleSaveResource();
+                    }}
+                >
+                    <Field label="Resource title" htmlFor="resource-title">
+                        <input
+                            id="resource-title"
+                            type="text"
+                            placeholder="Resource Title"
+                            autoComplete="off"
+                            className={INPUT_CLASS}
+                            value={newResource.title}
+                            onChange={(e) => setNewResource({ ...newResource, title: e.target.value })}
+                        />
+                    </Field>
+                    <Field label="Link" htmlFor="resource-url">
+                        <input
+                            id="resource-url"
+                            type="text"
+                            inputMode="url"
+                            autoCapitalize="none"
+                            autoComplete="off"
+                            placeholder="URL (e.g. google.com)"
+                            className={INPUT_CLASS}
+                            value={newResource.url}
+                            onChange={(e) => setNewResource({ ...newResource, url: e.target.value })}
+                        />
+                    </Field>
+                    <Field label="Type" htmlFor="resource-type">
+                        <select
+                            id="resource-type"
+                            className={INPUT_CLASS}
+                            value={newResource.type}
+                            onChange={(e) => setNewResource({ ...newResource, type: e.target.value as Resource['type'] })}
+                        >
+                            <option value="Website">Website</option>
+                            <option value="PDF">PDF</option>
+                            <option value="Article">Article</option>
+                            <option value="Video">Video</option>
+                        </select>
+                    </Field>
+                    <div className="flex flex-wrap justify-end gap-2">
+                        <Button variant="ghost" onClick={() => setShowAddResource(false)}>Cancel</Button>
+                        <Button type="submit" disabled={!newResource.title || !newResource.url}>Add Resource</Button>
                     </div>
-                </div>
-            )}
+                </form>
+            </Sheet>
 
-            {/* Manage Books Modal */}
-            {showManageBooks && (
-                <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl animate-in fade-in zoom-in duration-200 max-h-[80vh] flex flex-col">
-                        <div className="flex justify-between items-center border-b border-gray-200 dark:border-gray-800 pb-3">
-                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Manage Bookshelf</h3>
-                            <button onClick={() => setShowManageBooks(false)} className="text-gray-400 hover:text-gray-600"><span className="material-symbols-outlined">close</span></button>
+            {/* Manage Books */}
+            <Sheet open={showManageBooks} onClose={() => setShowManageBooks(false)} title="Manage Bookshelf">
+                <div className="space-y-4">
+                    <div className="flex items-end gap-2">
+                        <div className="flex-1">
+                            <Field label="Book title" htmlFor="book-title">
+                                <input
+                                    id="book-title"
+                                    type="text"
+                                    placeholder="Book Title..."
+                                    autoComplete="off"
+                                    className={INPUT_CLASS}
+                                    value={newBookTitle}
+                                    onChange={(e) => setNewBookTitle(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleAddBook()}
+                                />
+                            </Field>
                         </div>
+                        <IconButton icon="add" variant="secondary" aria-label="Add book" onClick={handleAddBook} />
+                    </div>
 
-                        <div className="flex gap-2">
-                            <input
-                                type="text"
-                                placeholder="Book Title..."
-                                className="flex-1 bg-gray-50 dark:bg-black/20 border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-                                value={newBookTitle}
-                                onChange={(e) => setNewBookTitle(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleAddBook()}
-                            />
-                            <button onClick={handleAddBook} className="bg-primary text-white p-2 rounded-lg hover:bg-primary-dark transition-colors">
-                                <span className="material-symbols-outlined">add</span>
-                            </button>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-                            {books.length > 0 ? books.map(book => (
-                                <div key={book.id} className="flex items-center justify-between p-3 rounded-lg bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 group">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`w-3 h-10 ${book.color} rounded-sm`}></div>
-                                        <span className="text-sm font-medium text-gray-900 dark:text-white">{book.title}</span>
-                                    </div>
-                                    <button onClick={() => handleRemoveBook(book.id)} className="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all">
-                                        <span className="material-symbols-outlined text-lg">delete</span>
-                                    </button>
+                    <ul className="space-y-2">
+                        {books.length > 0 ? books.map(book => (
+                            <li key={book.id} className="flex min-h-14 items-center justify-between gap-2 rounded-control bg-surface-2 py-1 pl-3 pr-1">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <div className={cx('h-10 w-3 shrink-0 rounded-sm', book.color)}></div>
+                                    <span className="min-w-0 break-words text-base font-medium text-text">{book.title}</span>
                                 </div>
-                            )) : (
-                                <p className="text-center text-gray-500 text-sm py-4">No books on your shelf.</p>
-                            )}
-                        </div>
+                                <IconButton icon="delete" aria-label={`Remove ${book.title}`} onClick={() => handleRemoveBook(book.id)} />
+                            </li>
+                        )) : (
+                            <li className="py-4 text-center text-base text-muted">No books on your shelf.</li>
+                        )}
+                    </ul>
 
-                        <div className="pt-2">
-                            <button onClick={() => setShowManageBooks(false)} className="w-full px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-white/10">Done</button>
-                        </div>
-                    </div>
+                    <Button variant="secondary" className="w-full" onClick={() => setShowManageBooks(false)}>Done</Button>
                 </div>
-            )}
+            </Sheet>
         </div>
     );
 }

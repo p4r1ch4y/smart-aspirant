@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { StudyTopicSheet } from '@/components/handoff';
-import { Card, Chip, EmptyState, ProgressRing, Segmented, cx, FOCUS_RING, Icon } from '@/design-kit/ui';
-import { useActiveTarget, useTargets, useTopicProgress } from '@/db';
+import { Button, Card, Chip, EmptyState, ProgressRing, Segmented, cx, FOCUS_RING, Icon } from '@/design-kit/ui';
+import { useActiveTarget, useExamPack, useTargets, useTopicProgress } from '@/db';
 import type { TopicProgress } from '@/db/types';
 import type { ExamPack, Topic } from '@/domain/exam/schema';
 import { flattenTopics, sharedTopicTags, syllabusProgress, type FlatTopic } from '@/domain/exam/selectors';
@@ -29,6 +29,8 @@ export function SyllabusScreen() {
     const examIds = useMemo(() => (targets ?? []).map(t => t.examId), [targets]);
     const examId = picked && examIds.includes(picked) ? picked : (activeTarget?.examId ?? examIds[0] ?? null);
     const pack = examId ? (packs.get(examId) ?? null) : null;
+    // null once loaded and no pack file exists for this exam; undefined while loading.
+    const packLookup = useExamPack(examId);
     const progressMap = useTopicProgress(examId) ?? EMPTY_PROGRESS;
 
     const shared = useMemo(() => sharedTopicTags([...packs.values()]), [packs]);
@@ -65,7 +67,13 @@ export function SyllabusScreen() {
             ) : null}
 
             {!pack ? (
-                <p className="py-10 text-center text-muted">Loading syllabus...</p>
+                packLookup === null ? (
+                    <Card>
+                        <EmptyState icon="menu_book" message="We do not have a syllabus for this exam yet." />
+                    </Card>
+                ) : (
+                    <p className="py-10 text-center text-muted">Loading syllabus...</p>
+                )
             ) : (
                 <SyllabusBody
                     pack={pack}
@@ -168,6 +176,9 @@ function SyllabusBody(p: BodyProps) {
                             Shared with my other exams
                         </Chip>
                     ) : null}
+                    <Button href={`/roadmap?exam=${encodeURIComponent(examId)}`} variant="secondary" icon="map">
+                        Roadmap view
+                    </Button>
                 </div>
             </Card>
 

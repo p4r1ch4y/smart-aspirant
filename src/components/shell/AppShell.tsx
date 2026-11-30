@@ -9,6 +9,10 @@ import { MoreSheet } from './MoreSheet';
 import { NavRail } from './NavRail';
 import { SideNav } from './SideNav';
 import { TopBar } from './TopBar';
+import { ExamSwitcher } from './ExamSwitcher';
+import { DisclaimerBanner } from './DisclaimerBanner';
+import { AppFooter } from './AppFooter';
+import { MAIN_ID, RouteAnnouncer } from './RouteAnnouncer';
 import { WellnessHost } from '@/components/wellness/WellnessHost';
 
 /**
@@ -26,12 +30,29 @@ export function AppShell({ children }: { children: ReactNode }) {
 
     return (
         <div className="min-h-dvh bg-bg text-text [--bottom-nav-h:3.5rem] sm:[--bottom-nav-h:0px]">
+            <a
+                href={`#${MAIN_ID}`}
+                className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-control bg-primary px-4 py-3 text-base font-semibold text-on-primary focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
+            >
+                Skip to main content
+            </a>
+            <RouteAnnouncer />
             <NavRail onMore={() => setMoreOpen(true)} moreOpen={moreOpen} />
             <SideNav onLogout={() => setLogoutOpen(true)} />
             <div className="flex min-h-dvh min-w-0 flex-col sm:pl-20 xl:pl-64">
                 <TopBar />
-                <main className="mx-auto w-full max-w-[1280px] flex-1 p-4 pb-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom)+1rem)] sm:p-6 xl:p-8">
+                <main
+                    id={MAIN_ID}
+                    tabIndex={-1}
+                    className="mx-auto w-full max-w-[1280px] flex-1 p-4 pb-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom)+1rem)] outline-none sm:p-6 xl:p-8"
+                >
+                    {/* Phones: the exam chip lives here so the sticky bar keeps room for the page title. */}
+                    <div className="mb-3 sm:hidden">
+                        <ExamSwitcher />
+                    </div>
+                    <DisclaimerBanner />
                     {children}
+                    <AppFooter />
                 </main>
             </div>
             <WellnessHost />

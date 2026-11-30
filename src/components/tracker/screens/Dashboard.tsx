@@ -1067,10 +1067,10 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
       )}
 
       {/* Header */}
-      <header className="bg-slate-900 p-6 border-b border-slate-800 sticky top-0 z-10 shadow-lg shadow-black/20">
+      <header className="bg-slate-900 p-6 border-b border-slate-800 relative z-10 shadow-lg shadow-black/20">
         <div className="flex justify-between items-start mb-4">
           <div className="flex-1 mr-4">
-            <h1 className="text-xl font-bold text-slate-100">Today&apos;s Focus</h1>
+            <h2 className="text-xl font-bold text-slate-100">Today&apos;s Focus</h2>
             <div className="flex items-center gap-3 text-sm text-slate-400 mt-1">
                <span>{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric'})}</span>
                <button onClick={playBriefing} className="flex items-center gap-1 text-indigo-400 font-medium hover:text-indigo-300 bg-indigo-900/30 border border-indigo-500/30 px-2 py-0.5 rounded-md transition-colors">
@@ -1079,7 +1079,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
             </div>
             {/* Daily Quote */}
             <p className="text-xs text-slate-500 italic mt-2 leading-relaxed border-l-2 border-indigo-500/30 pl-2">
-               &quot;{dailyQuote.text}&quot; <span className="text-slate-600 not-italic">— {dailyQuote.author}</span>
+               &quot;{dailyQuote.text}&quot; <span className="text-slate-600 not-italic">- {dailyQuote.author}</span>
             </p>
           </div>
           <div className="flex gap-3 items-center shrink-0">
@@ -1607,7 +1607,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
 
       {/* Floating Action Button for Recalibration - Only in Plan View */}
       {activeTab === 'PLAN' && (
-        <div className="p-4 border-t border-slate-800 bg-slate-900 sticky bottom-0 z-20">
+        <div className="p-4 border-t border-slate-800 bg-slate-900 sticky bottom-[calc(var(--bottom-nav-h,0px)+env(safe-area-inset-bottom))] z-30">
            {showRecalibrateMenu ? (
              <div className="space-y-4 animate-slide-up">
                 <div className="flex justify-between items-center">
