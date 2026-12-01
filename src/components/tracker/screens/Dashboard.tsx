@@ -1086,7 +1086,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
             </p>
           </div>
           <div className="flex gap-3 items-center shrink-0">
-            <button 
+            <button
                 onClick={() => setShowAiTestModal(true)}
                 className="flex items-center gap-1 px-3 py-1.5 bg-indigo-900/30 hover:bg-indigo-900/50 border border-indigo-500/40 rounded-lg text-xs font-bold text-indigo-300 transition-colors"
                 title="Test Gemini API key"

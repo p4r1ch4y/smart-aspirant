@@ -7,7 +7,7 @@ import { AiKeyTestModal } from '@/components/settings/AiKeyTestModal';
 import { Chip, useToast } from '@/design-kit/ui';
 import { generateInitialRoadmap, analyzeCourseContent } from '@/services/geminiService';
 import { useGeminiKey } from '@/services/ai/useGeminiKey';
-import { getSetting, setSetting, hasIndexedDb, useActiveTarget, useExamPack, useSetting, useTargets } from '@/db';
+import { createCustomExam, getSetting, hasIndexedDb, setActiveTargetId, setSetting, syncRoadmapToCustomPack, useActiveTarget, useExamPack, useSetting, useTargets } from '@/db';
 import type { Target } from '@/db/types';
 import { plannerDefaults } from '@/domain/planner/profileBridge';
 import { buildStarterRoadmap, firstDayTasks, planWeeks } from '@/domain/planner/starterPlan';
@@ -138,6 +138,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
       const examDateKey = defaults?.examDateKey ?? null;
       const hours = form.availabilityHours;
       let roadmap: RoadmapItem[] | null = null;
+      let fromAi = false;
 
       if (hasKey) {
         try {
@@ -147,6 +148,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
             id: `week-${idx}`,
             status: idx === 0 ? 'ACTIVE' : 'LOCKED'
           }));
+          fromAi = true;
         } catch (e) {
           const msg = e instanceof Error ? e.message : 'Unknown AI error';
           console.error('AI roadmap failed, using the starter plan', e);
@@ -165,6 +167,25 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
           if (!(await getSetting<string>('profile.name', '')).trim()) await setSetting('profile.name', typedName);
         } catch (e) {
           console.error('Could not save profile name', e);
+        }
+      }
+
+      // Keep Syllabus, Roadmap, Today, and Focus populated for custom or planner-only goals.
+      // The starter plan is only a placeholder for an empty pack, so never import it as a syllabus.
+      if (fromAi && hasIndexedDb() && roadmap.length > 0) {
+        try {
+          if (selected && selected.examId.startsWith('custom-')) {
+            await syncRoadmapToCustomPack(selected.examId, roadmap);
+          } else if (noTargets && form.mainGoal.trim()) {
+            const { pack: createdPack, target: createdTarget } = await createCustomExam({
+              name: form.mainGoal.trim(),
+              date: examDateKey,
+            });
+            await syncRoadmapToCustomPack(createdPack.id, roadmap);
+            await setActiveTargetId(createdTarget.id);
+          }
+        } catch (e) {
+          console.error('Could not sync planner roadmap to exam syllabus', e);
         }
       }
 

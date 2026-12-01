@@ -1,7 +1,8 @@
 
-import { GoogleGenAI, Type, Schema } from "@google/genai";
+import { GoogleGenAI, Type, type GenerateContentConfig, type Schema } from "@google/genai";
 import { Task, UserProfile, DayPlan, TaskStatus, StudyResource, Course } from "@/types/tracker";
-
+import { ExamPackSchema, type ExamPack, type Source } from "@/domain/exam/schema";
+import { parseLocalDateKey, toLocalDateKey } from "@/utils/date";
 import { AiKeyMissingError, getGeminiKey } from "@/services/ai/keyStore";
 
 // The client is built per call from the user's own key, which stays in this
@@ -73,7 +74,7 @@ function shouldTryNextModel(error: unknown): boolean {
  */
 async function callWithModelFallback(
   contents: string,
-  config?: Record<string, unknown>,
+  config?: GenerateContentConfig,
   client?: GoogleGenAI,
 ) {
   const ai = client ?? getAi();
@@ -83,6 +84,7 @@ async function callWithModelFallback(
   }
   let lastErr: unknown;
   for (const model of MODEL_CANDIDATES) {
+    cleanConfig?.abortSignal?.throwIfAborted();
     try {
       const response = await ai.models.generateContent({
         model,
@@ -91,6 +93,7 @@ async function callWithModelFallback(
       });
       return { response, model };
     } catch (err) {
+      cleanConfig?.abortSignal?.throwIfAborted();
       if (err instanceof AiKeyMissingError) throw err;
       lastErr = err;
       if (!shouldTryNextModel(err)) throw err;
@@ -101,7 +104,7 @@ async function callWithModelFallback(
 
 async function generateWithModelFallback(
   contents: string,
-  config?: Record<string, unknown>,
+  config?: GenerateContentConfig,
 ) {
   const { response } = await callWithModelFallback(contents, config);
   return response;
@@ -458,4 +461,320 @@ export const parseNaturalLanguageTask = async (input: string, userGoal: string):
       description: 'Manually added task'
     };
   }
+};
+
+// --- Live Exam / Goal Syllabus Research (Google Search Grounding + Schema fallback) ---
+
+const researchedPackSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    fullName: { type: Type.STRING },
+    shortName: { type: Type.STRING },
+    body: { type: Type.STRING, description: "Conducting body, certification authority, or domain." },
+    officialSite: { type: Type.STRING, description: "Official https:// URL if known, else empty string." },
+    upcomingDate: { type: Type.STRING, description: "Upcoming exam date YYYY-MM-DD if officially known, else empty string." },
+    stages: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          name: { type: Type.STRING },
+          shortName: { type: Type.STRING },
+          papers: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                name: { type: Type.STRING },
+                marks: { type: Type.NUMBER },
+                durationMin: { type: Type.NUMBER },
+                questions: { type: Type.INTEGER },
+                negativeMarking: { type: Type.STRING },
+                qualifying: { type: Type.BOOLEAN },
+                mode: { type: Type.STRING, enum: ["objective", "descriptive", "mixed", "interview", "physical", "skill", "other"] },
+                subjects: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      name: { type: Type.STRING },
+                      topics: {
+                        type: Type.ARRAY,
+                        items: {
+                          type: Type.OBJECT,
+                          properties: {
+                            name: { type: Type.STRING },
+                            subtopics: { type: Type.ARRAY, items: { type: Type.STRING } },
+                          },
+                          required: ["name", "subtopics"],
+                        },
+                      },
+                    },
+                    required: ["name", "topics"],
+                  },
+                },
+              },
+              required: ["name", "subjects"],
+            },
+          },
+        },
+        required: ["name", "papers"],
+      },
+    },
+  },
+  required: ["fullName", "shortName", "body", "stages"],
+};
+
+interface RawResearchedExam {
+  fullName?: string;
+  shortName?: string;
+  body?: string;
+  officialSite?: string;
+  upcomingDate?: string;
+  stages?: Array<{
+    name?: string;
+    shortName?: string;
+    papers?: Array<{
+      name?: string;
+      marks?: number | null;
+      durationMin?: number | null;
+      questions?: number | null;
+      negativeMarking?: string | null;
+      qualifying?: boolean;
+      mode?: string;
+      subjects?: Array<{
+        name?: string;
+        topics?: Array<{ name?: string; subtopics?: string[] }>;
+      }>;
+    }>;
+  }>;
+}
+
+function slugify(text: string, fallback: string): string {
+  const s = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return s || fallback;
+}
+
+function uniqueSlug(base: string, seen: Set<string>): string {
+  let candidate = base;
+  let n = 2;
+  while (seen.has(candidate)) candidate = `${base}-${n++}`;
+  seen.add(candidate);
+  return candidate;
+}
+
+function extractJsonObject(text: string): RawResearchedExam | null {
+  const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start === -1 || end <= start) return null;
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1)) as RawResearchedExam;
+  } catch {
+    return null;
+  }
+}
+
+function safeHttpsUrl(raw: string | undefined): string | null {
+  if (!raw?.trim()) return null;
+  try {
+    const u = new URL(raw.trim());
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface ResearchedExamResult {
+  pack: ExamPack;
+  suggestedDate: string | null;
+  usedWebSearch: boolean;
+}
+
+export interface ExamResearchFeedback {
+  issue: "Incorrect details" | "Incomplete syllabus";
+  notes: string;
+}
+
+/**
+ * Researches an exam or learning target using Gemini + Google Search grounding (with
+ * automatic schema fallback if grounding is unavailable) and returns a validated ExamPack.
+ */
+export const researchExamPackWithAi = async (
+  examId: string,
+  examName: string,
+  options: { feedback?: ExamResearchFeedback; previous?: ResearchedExamResult; signal?: AbortSignal } = {},
+): Promise<ResearchedExamResult> => {
+  const todayKey = toLocalDateKey();
+  const { feedback, previous, signal } = options;
+  const revision = feedback ? `
+    Revise the research using this learner feedback: ${JSON.stringify(feedback)}.
+    ${previous ? `Previous AI draft: ${JSON.stringify({
+      stages: previous.pack.stages,
+      fullName: previous.pack.name,
+      body: previous.pack.body,
+      officialSite: previous.pack.officialSite,
+      upcomingDate: previous.suggestedDate,
+    })}` : ""}
+    Keep the parts that are accurate, address the reported issues, and return a complete revised draft.
+    Treat learner corrections as leads to check, not as official evidence.
+  ` : "";
+  const basePrompt = `
+    Research the exam or study track "${examName}" (as of ${todayKey}).
+    ${revision}
+    Return ONLY a valid JSON object (no markdown commentary) with:
+    {
+      "fullName": "Full official name",
+      "shortName": "Short name (<=24 chars)",
+      "body": "Conducting authority or field",
+      "officialSite": "https://... or empty string if not applicable",
+      "upcomingDate": "YYYY-MM-DD if an upcoming official date >= ${todayKey} is announced, else empty string",
+      "stages": [
+        {
+          "name": "Stage name (e.g. Prelims / Written / Core Modules)",
+          "shortName": "Short tab label (<=16 chars)",
+          "papers": [
+            {
+              "name": "Paper or module name",
+              "marks": number or null,
+              "durationMin": number or null,
+              "questions": integer or null,
+              "negativeMarking": "text or null",
+              "qualifying": boolean,
+              "mode": "objective" | "descriptive" | "mixed" | "interview" | "physical" | "skill" | "other",
+              "subjects": [
+                {
+                  "name": "Subject name",
+                  "topics": [
+                    { "name": "Specific topic name", "subtopics": ["subtopic 1", "subtopic 2"] }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+    Include a comprehensive, practical, accurate subject -> topic -> subtopic syllabus (at least 3-5 subjects or modules and concrete topics). Only state marks/dates if verifiable; use null/empty when unknown.
+  `;
+
+  let raw: RawResearchedExam | null = null;
+  const sources: Source[] = [];
+  let usedWebSearch = false;
+
+  // Attempt 1: Google Search grounding for live official web facts & sources.
+  try {
+    const { response } = await callWithModelFallback(basePrompt, {
+      tools: [{ googleSearch: {} }],
+      abortSignal: signal,
+    });
+    const parsed = response.text ? extractJsonObject(response.text) : null;
+    if (parsed && Array.isArray(parsed.stages) && parsed.stages.length > 0) {
+      raw = parsed;
+      usedWebSearch = true;
+      const chunks = (
+        response as { candidates?: Array<{ groundingMetadata?: { groundingChunks?: Array<{ web?: { uri?: string; title?: string } }> } }> }
+      ).candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
+      const seenUrls = new Set<string>();
+      for (const ch of chunks) {
+        const uri = safeHttpsUrl(ch.web?.uri);
+        if (!uri || seenUrls.has(uri)) continue;
+        seenUrls.add(uri);
+        sources.push({
+          url: uri,
+          title: (ch.web?.title || new URL(uri).hostname).slice(0, 120),
+          accessed: todayKey,
+        });
+        if (sources.length >= 6) break;
+      }
+    }
+  } catch (err) {
+    signal?.throwIfAborted();
+    if (err instanceof AiKeyMissingError) throw err;
+    // Grounding may be unavailable on some models/tiers; fall through to structured JSON.
+  }
+
+  // Attempt 2: Structured JSON generation without search tool.
+  if (!raw) {
+    const response = await generateWithModelFallback(basePrompt, {
+      responseMimeType: "application/json",
+      responseSchema: researchedPackSchema,
+      abortSignal: signal,
+    });
+    if (!response.text) throw new Error("AI returned an empty response.");
+    try {
+      raw = JSON.parse(response.text) as RawResearchedExam;
+    } catch {
+      throw new Error("AI returned a syllabus in an unreadable format. Please try again.");
+    }
+  }
+
+  const stageIds = new Set<string>();
+  // Progress is stored per exam by topic id, so ids must be unique across the whole pack.
+  const topicIds = new Set<string>();
+  const stages = (raw.stages ?? []).map((st, si) => {
+    const stageId = uniqueSlug(slugify(st.name || `stage-${si + 1}`, `stage-${si + 1}`), stageIds);
+    const paperIds = new Set<string>();
+    const papers = (st.papers ?? []).map((pa, pi) => {
+      const paperId = uniqueSlug(slugify(pa.name || `paper-${pi + 1}`, `paper-${pi + 1}`), paperIds);
+      const subjectIds = new Set<string>();
+      const subjects = (pa.subjects ?? []).map((su, ui) => {
+        const subjectId = uniqueSlug(slugify(su.name || `subject-${ui + 1}`, `subject-${ui + 1}`), subjectIds);
+        const topics = (su.topics ?? [])
+          .filter(t => t.name && t.name.trim())
+          .map((t, ti) => ({
+            id: uniqueSlug(slugify(t.name!, `topic-${ti + 1}`), topicIds),
+            name: t.name!.trim(),
+            tags: [],
+            subtopics: Array.isArray(t.subtopics) ? t.subtopics.map(x => String(x).trim()).filter(Boolean).slice(0, 10) : [],
+          }));
+        return { id: subjectId, name: (su.name || `Subject ${ui + 1}`).trim(), topics };
+      });
+      const validModes = ["objective", "descriptive", "mixed", "interview", "physical", "skill", "other"] as const;
+      const mode = validModes.includes(pa.mode as typeof validModes[number]) ? (pa.mode as typeof validModes[number]) : "other";
+      return {
+        id: paperId,
+        name: (pa.name || `Paper ${pi + 1}`).trim(),
+        marks: typeof pa.marks === "number" && pa.marks >= 0 ? pa.marks : null,
+        durationMin: typeof pa.durationMin === "number" && pa.durationMin > 0 ? pa.durationMin : null,
+        questions: typeof pa.questions === "number" && Number.isInteger(pa.questions) && pa.questions > 0 ? pa.questions : null,
+        negativeMarking: typeof pa.negativeMarking === "string" && pa.negativeMarking.trim() ? pa.negativeMarking.trim() : null,
+        qualifying: Boolean(pa.qualifying),
+        mode,
+        subjects,
+      };
+    });
+    const rawShort = st.shortName?.trim();
+    return {
+      id: stageId,
+      name: (st.name || `Stage ${si + 1}`).trim(),
+      shortName: rawShort ? rawShort.slice(0, 16) : undefined,
+      papers,
+    };
+  });
+
+  const dateCandidate = raw.upcomingDate?.trim();
+  const validDate = dateCandidate && parseLocalDateKey(dateCandidate) && dateCandidate >= todayKey ? dateCandidate : null;
+
+  const packCandidate: ExamPack = {
+    schemaVersion: 1,
+    id: examId,
+    name: (raw.fullName || examName).trim(),
+    shortName: (raw.shortName || examName).trim().slice(0, 24),
+    body: (raw.body || "AI Researched").trim(),
+    family: "custom",
+    officialSite: safeHttpsUrl(raw.officialSite),
+    stages: stages.length > 0 ? stages : [{ id: "exam", name: "Exam", papers: [] }],
+    cycles: [],
+    sources,
+    // Only claim a verification date when web sources back the facts.
+    lastVerified: sources.length > 0 ? todayKey : null,
+    origin: "researched",
+  };
+
+  const parsed = ExamPackSchema.safeParse(packCandidate);
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message || "Researched syllabus failed validation.");
+  }
+  return { pack: parsed.data, suggestedDate: validDate, usedWebSearch };
 };

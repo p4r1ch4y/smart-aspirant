@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import { reorderTargets, setActiveTargetId, useExamPack } from '@/db';
 import type { Target } from '@/db/types';
+import { flattenTopics } from '@/domain/exam/selectors';
 import { Button, Card, IconButton, useToast } from '@/design-kit/ui';
 import { CATALOG } from '@/data/exams/catalog';
 import { toLocalDateKey } from '@/utils/date';
 import { DATE_LABEL, describeDate, errorMessage, formatDateKey, moveId } from './helpers';
+import { ExamEditorButton } from './ExamEditorSheet';
 import { ChangeDateSheet, HoursSheet, RemoveSheet } from './TargetSheets';
 import { Badge, Skeleton } from './ui';
 
@@ -45,6 +47,7 @@ export function TargetCard({ target, orderedIds, active }: {
         }
     };
     const move = (dir: -1 | 1) => run(() => reorderTargets(moveId(orderedIds, target.id, dir)));
+    const topicCount = pack ? flattenTopics(pack).length : 0;
 
     return (
         <Card className="space-y-3">
@@ -54,6 +57,7 @@ export function TargetCard({ target, orderedIds, active }: {
                         <h3 className="text-xl font-bold leading-7 text-text">{shortName}</h3>
                         {active ? <Badge tone="primary">Active</Badge> : null}
                         {pack?.origin === 'custom' ? <Badge>Custom</Badge> : null}
+                        {pack?.origin === 'researched' ? <Badge>AI-assisted</Badge> : null}
                     </div>
                     <p className="text-base text-text">{fullName}</p>
                     {body ? <p className="text-sm text-muted">{body}</p> : null}
@@ -83,6 +87,14 @@ export function TargetCard({ target, orderedIds, active }: {
                 )}
                 <Button variant="secondary" icon="event" onClick={() => setSheet('date')}>Change date</Button>
                 <Button variant="secondary" icon="schedule" onClick={() => setSheet('hours')}>Weekly hours</Button>
+                {pack && pack.origin !== 'curated' ? (
+                    <>
+                        <ExamEditorButton pack={pack} target={target} mode="manual">Edit syllabus</ExamEditorButton>
+                        <ExamEditorButton pack={pack} target={target} mode="research">
+                            {topicCount > 0 ? 'Refresh with AI' : 'Fetch syllabus with AI'}
+                        </ExamEditorButton>
+                    </>
+                ) : null}
                 <IconButton variant="secondary" icon="arrow_upward" aria-label={`Move ${shortName} up`} disabled={index <= 0} onClick={() => move(-1)} />
                 <IconButton variant="secondary" icon="arrow_downward" aria-label={`Move ${shortName} down`} disabled={index < 0 || index >= orderedIds.length - 1} onClick={() => move(1)} />
                 <Button variant="ghost" icon="delete" className="text-danger" onClick={() => setSheet('remove')}>Remove</Button>

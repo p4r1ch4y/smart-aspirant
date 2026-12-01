@@ -9,6 +9,7 @@ import { CATALOG, FAMILY_LABELS } from '@/data/exams/catalog';
 import { nextExamDate } from '@/domain/exam/selectors';
 import { Button, Card, Chip, Icon, cx } from '@/design-kit/ui';
 import { CustomExamSheet } from '@/components/exams/CustomExamSheet';
+import { ExamEditorSheet, type ExamEditorTarget } from '@/components/exams/ExamEditorSheet';
 import { checkOptionalDate, errorMessage, formatDateKey, groupByFamily } from '@/components/exams/helpers';
 import { Field, INPUT_CLASS, Skeleton } from '@/components/exams/ui';
 import { useCatalogPacks } from '@/components/exams/useCatalogPacks';
@@ -21,6 +22,7 @@ interface CustomPick {
     key: string;
     name: string;
     date: string | null;
+    researchWithAi?: boolean;
 }
 
 function Dots({ step }: { step: number }) {
@@ -47,6 +49,7 @@ export function Wizard() {
     const [customs, setCustoms] = useState<CustomPick[]>([]);
     const [dates, setDates] = useState<Record<string, string>>({});
     const [customOpen, setCustomOpen] = useState(false);
+    const [reviews, setReviews] = useState<ExamEditorTarget[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const today = toLocalDateKey();
@@ -86,18 +89,23 @@ export function Wizard() {
         setBusy(true);
         try {
             const created: Target[] = [];
+            const queue: ExamEditorTarget[] = [];
             for (const id of picked) {
                 const res = ownDate(id);
                 created.push(await addTarget({ examId: id, dateOverride: res.ok ? res.value : null }));
             }
             for (const c of customs) {
                 const res = ownDate(c.key);
-                const { target } = await createCustomExam({ name: c.name, date: res.ok ? res.value : null });
-                created.push(target);
+                const chosenDate = res.ok ? res.value : null;
+                const exam = await createCustomExam({ name: c.name, date: chosenDate });
+                if (c.researchWithAi) queue.push(exam);
+                created.push(exam.target);
             }
             if (name.trim()) await setSetting('profile.name', name.trim());
             if (created[0]) await setActiveTargetId(created[0].id);
-            await markDoneAndLeave();
+            await setSetting('onboarding.done', true);
+            if (queue.length) setReviews(queue);
+            else router.push('/dashboard');
         } catch (e) {
             setError(errorMessage(e));
             setBusy(false);
@@ -297,12 +305,26 @@ export function Wizard() {
                 open={customOpen}
                 onClose={() => setCustomOpen(false)}
                 submitLabel="Add exam"
-                onSubmit={(n, d) => {
+                onSubmit={(n, d, opts) => {
                     const key = `custom-${customs.length}-${n}`;
-                    setCustoms(cur => [...cur, { key, name: n, date: d }]);
+                    setCustoms(cur => [...cur, { key, name: n, date: d, researchWithAi: opts?.researchWithAi }]);
                     if (d) setDates(cur => ({ ...cur, [key]: d }));
                 }}
             />
+            {reviews[0] ? (
+                <ExamEditorSheet
+                    key={reviews[0].pack.id}
+                    {...reviews[0]}
+                    mode="research"
+                    onClose={() => {
+                        if (reviews.length > 1) setReviews(reviews.slice(1));
+                        else {
+                            setReviews([]);
+                            router.push('/dashboard');
+                        }
+                    }}
+                />
+            ) : null}
         </div>
     );
 }

@@ -332,8 +332,7 @@ export async function addCustomTopicToExam(input: {
     if (!examId) throw new Error('Pick an exam first.');
     if (!subjectName) throw new Error('Enter a subject name.');
     if (!topicName) throw new Error('Enter a topic name.');
-    const existing = await listCustomTopics(examId);
-    const id = `custom-${slugifyId(topicName)}-${Date.now().toString(36)}`;
+    const id = `custom-${newId()}`;
     const entry: CustomTopicEntry = {
         id,
         stageId: input.stageId?.trim() || 'exam',
@@ -347,17 +346,51 @@ export async function addCustomTopicToExam(input: {
             subtopics: (input.subtopics ?? []).map(s => s.trim()).filter(Boolean),
         },
     };
-    await setSetting(`${CUSTOM_TOPICS_PREFIX}${examId}`, [...existing, entry]);
+    const db = requireDb();
+    await db.transaction('rw', db.settings, async () => {
+        const existing = await listCustomTopics(examId);
+        await setSetting(`${CUSTOM_TOPICS_PREFIX}${examId}`, [...existing, entry]);
+    });
     return entry;
 }
 
 export async function removeCustomTopicFromExam(examId: string, topicId: string): Promise<void> {
-    const existing = await listCustomTopics(examId);
-    const next = existing.filter(e => e.id !== topicId);
-    await setSetting(`${CUSTOM_TOPICS_PREFIX}${examId}`, next);
+    const db = requireDb();
+    await db.transaction('rw', db.settings, db.examPacks, async () => {
+        const existing = await listCustomTopics(examId);
+        const next = existing.filter(e => e.id !== topicId);
+        if (next.length < existing.length) {
+            await setSetting(`${CUSTOM_TOPICS_PREFIX}${examId}`, next);
+            return;
+        }
+        const stored = await db.examPacks.get(examId);
+        if (!topicId.startsWith('custom-') || !stored || stored.deletedAt !== null || stored.origin === 'curated') {
+            throw new Error('This custom topic is no longer available.');
+        }
+        let removed = false;
+        const stages = stored.stages.map(stage => ({
+            ...stage,
+            papers: stage.papers.map(paper => ({
+                ...paper,
+                subjects: paper.subjects.map(subject => {
+                    const topics = subject.topics.filter(topic => topic.id !== topicId);
+                    removed ||= topics.length !== subject.topics.length;
+                    return { ...subject, topics };
+                }),
+            })),
+        }));
+        if (!removed) throw new Error('This custom topic is no longer available.');
+        await saveCustomPack({ ...stored, stages, lastVerified: null });
+    });
 }
 
 const builtInCache = new Map<string, ExamPack>();
+
+function unpack({ updatedAt, deletedAt, ...pack }: StoredPack): ExamPack {
+    void updatedAt;
+    void deletedAt;
+    return pack;
+}
 
 export async function getPack(examId: string): Promise<ExamPack | null> {
     let base: ExamPack | null = builtInCache.get(examId) ?? null;
@@ -369,10 +402,7 @@ export async function getPack(examId: string): Promise<ExamPack | null> {
         } else {
             const stored = await requireDb().examPacks.get(examId);
             if (!stored || stored.deletedAt !== null) return null;
-            const { updatedAt: _u, deletedAt: _d, ...pack } = stored;
-            void _u;
-            void _d;
-            base = pack;
+            base = unpack(stored);
         }
     }
     const extras = await listCustomTopics(examId).catch(() => []);
@@ -472,4 +502,154 @@ export async function createCustomExam(input: { name: string; date?: string | nu
     });
     const target = await addTarget({ examId: pack.id, dateOverride: input.date ?? null });
     return { pack, target };
+}
+
+function requiredName(value: string, kind: string): string {
+    const name = value.trim();
+    if (!name) throw new Error(`Enter a name for every ${kind}.`);
+    return name;
+}
+
+/** Saves the reviewed syllabus and optional date together. Stable topic ids keep progress attached. */
+export async function saveExamEdits(
+    original: ExamPack,
+    draft: ExamPack,
+    target: Pick<Target, 'id' | 'dateOverride'>,
+    date: string | null,
+): Promise<ExamPack> {
+    checkDate(date);
+    const officialSite = draft.officialSite?.trim() || null;
+    if (officialSite && !/^https?:\/\//i.test(officialSite)) {
+        throw new Error('Official website must start with https:// or http://.');
+    }
+    const edited = {
+        ...draft,
+        name: requiredName(draft.name, 'exam'),
+        shortName: requiredName(draft.shortName, 'short exam label'),
+        body: requiredName(draft.body, 'conducting body or field'),
+        officialSite,
+        stages: draft.stages.map(stage => ({
+            ...stage,
+            name: requiredName(stage.name, 'stage'),
+            shortName: stage.shortName?.trim() || undefined,
+            papers: stage.papers.map(paper => ({
+                ...paper,
+                name: requiredName(paper.name, 'paper'),
+                negativeMarking: paper.negativeMarking?.trim() || null,
+                subjects: paper.subjects.map(subject => ({
+                    ...subject,
+                    name: requiredName(subject.name, 'subject'),
+                    topics: subject.topics.map(topic => ({
+                        ...topic,
+                        name: requiredName(topic.name, 'topic'),
+                        subtopics: topic.subtopics.map(value => value.trim()).filter(Boolean),
+                    })),
+                })),
+            })),
+        })),
+    };
+    const db = requireDb();
+    return db.transaction('rw', db.examPacks, db.settings, db.targets, async () => {
+        const [stored, currentTarget, extras] = await Promise.all([
+            db.examPacks.get(original.id),
+            db.targets.get(target.id),
+            listCustomTopics(original.id),
+        ]);
+        if (!stored || stored.deletedAt !== null || !currentTarget || currentTarget.deletedAt !== null ||
+            currentTarget.examId !== original.id || original.origin === 'curated' || stored.origin === 'curated') {
+            throw new Error('This custom exam is no longer available.');
+        }
+        const current = mergeCustomTopics(unpack(stored), extras);
+        const dateChanged = date !== target.dateOverride;
+        if (JSON.stringify(current) !== JSON.stringify(original) ||
+            (dateChanged && currentTarget.dateOverride !== target.dateOverride)) {
+            throw new Error('This exam changed while you were editing. Close and reopen the editor to see the latest version.');
+        }
+        const saved = await saveCustomPack({ ...edited, id: stored.id, family: stored.family, lastVerified: null });
+        // The editor includes these topics in the draft; keep one copy, with their original ids.
+        if (extras.length > 0) await db.settings.delete(`${CUSTOM_TOPICS_PREFIX}${stored.id}`);
+        if (dateChanged) await updateTarget(target.id, { dateOverride: date });
+        return saved;
+    });
+}
+
+/**
+ * Populates a custom exam's syllabus from Adaptive Planner roadmap items when the exam
+ * currently has no topics, keeping Syllabus, Roadmap, Today, and Focus in sync.
+ */
+export async function syncRoadmapToCustomPack(
+    examId: string,
+    items: ReadonlyArray<{ week: number; subject: string; topic: string; description?: string }>,
+): Promise<boolean> {
+    if (!examId.startsWith('custom-') || items.length === 0) return false;
+    const db = requireDb();
+    const bySubject = new Map<string, Array<{ name: string; desc: string }>>();
+    for (const item of items) {
+        const subject = item.subject?.trim() || 'Core Modules';
+        const parts = (item.topic || '')
+            .split('|')
+            .map(s => s.trim())
+            .filter(Boolean);
+        const list = bySubject.get(subject) ?? [];
+        for (const p of parts) {
+            if (!list.some(x => x.name.toLowerCase() === p.toLowerCase())) {
+                list.push({ name: p, desc: (item.description || '').trim() });
+            }
+        }
+        if (list.length > 0) bySubject.set(subject, list);
+    }
+    if (bySubject.size === 0) return false;
+
+    const subIds = new Set<string>();
+    // Progress is stored per exam by topic id, so ids must be unique across the whole pack.
+    const topIds = new Set<string>();
+    const subjects = [...bySubject.entries()].map(([name, topics], idx) => {
+        let subId = slugifyId(name) || `sub-${idx + 1}`;
+        while (subIds.has(subId)) subId = `${subId}-${idx + 1}`;
+        subIds.add(subId);
+        return {
+            id: subId,
+            name,
+            topics: topics.map((t, ti) => {
+                let tid = slugifyId(t.name) || `topic-${ti + 1}`;
+                while (topIds.has(tid)) tid = `${tid}-${ti + 1}`;
+                topIds.add(tid);
+                return {
+                    id: tid,
+                    name: t.name,
+                    tags: [],
+                    subtopics: t.desc ? [t.desc] : [],
+                };
+            }),
+        };
+    });
+
+    return db.transaction('rw', db.examPacks, db.settings, async () => {
+        const [stored, extras] = await Promise.all([db.examPacks.get(examId), listCustomTopics(examId)]);
+        if (!stored || stored.deletedAt !== null || extras.length > 0 ||
+            stored.stages.some(s => s.papers.some(p => p.subjects.some(su => su.topics.length > 0)))) {
+            return false;
+        }
+        await saveCustomPack({
+            ...stored,
+            stages: [{
+                id: stored.stages[0]?.id || 'exam',
+                name: stored.stages[0]?.name || 'Study Plan',
+                papers: [
+                    {
+                        id: 'syllabus',
+                        name: `${stored.shortName} Syllabus`,
+                        marks: null,
+                        durationMin: null,
+                        questions: null,
+                        negativeMarking: null,
+                        qualifying: false,
+                        mode: 'other',
+                        subjects,
+                    },
+                ],
+            }],
+        });
+        return true;
+    });
 }

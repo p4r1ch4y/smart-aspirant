@@ -2,14 +2,17 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from '@/db/db';
 import {
-    addCustomTopicToExam, addTarget, createCustomExam, deleteSession, exportLocalDbBackup,
-    getActiveTargetId, getPack, getSetting, importLocalDbBackup, listSessions, listTargets,
-    listTopicProgress, logSession, markTopicReviewed, removeCustomTopicFromExam, removeTarget,
-    reorderTargets, saveCustomPack, setActiveTargetId, setSetting, setTopicConfidence, setTopicStatus,
-    updateTarget,
+    addCustomTopicToExam, addTarget, createCustomExam, deleteSession,
+    exportLocalDbBackup, getActiveTargetId, getPack, getSetting, importLocalDbBackup, listSessions,
+    listTargets, listTopicProgress, logSession, markTopicReviewed, removeCustomTopicFromExam, removeTarget,
+    reorderTargets, saveCustomPack, saveExamEdits, setActiveTargetId, setSetting, setTopicConfidence, setTopicStatus,
+    syncRoadmapToCustomPack, updateTarget,
 } from '@/db/repo';
 import { computeStreak } from '@/db/hooks';
 import { runLegacyMigration } from '@/db/migrateLegacy';
+import type { ExamPack } from '@/domain/exam/schema';
+import { flattenTopics } from '@/domain/exam/selectors';
+import { mergeResearchDraft } from '@/domain/exam/syllabusDraft';
 
 async function resetDb() {
     const db = getDb()!;
@@ -239,5 +242,135 @@ describe('spaced repetition, custom topics, and backup', () => {
         expect(await listTargets()).toHaveLength(0);
         await importLocalDbBackup(backup);
         expect(await listTargets()).toHaveLength(1);
+    });
+
+    it('syncs adaptive planner roadmap items into an empty custom exam', async () => {
+        const { pack } = await createCustomExam({ name: 'Data Analyst' });
+        const synced = await syncRoadmapToCustomPack(pack.id, [
+            { week: 1, subject: 'SQL', topic: 'Joins | Window Functions', description: 'Master relational queries' },
+            { week: 2, subject: 'Python', topic: 'Pandas DataFrames', description: 'Clean and reshape tables' },
+        ]);
+        expect(synced).toBe(true);
+        const updated = await getPack(pack.id);
+        expect(updated?.stages[0].papers[0].subjects.map(s => s.name)).toEqual(['SQL', 'Python']);
+        expect(updated?.stages[0].papers[0].subjects[0].topics.map(t => t.name)).toEqual(['Joins', 'Window Functions']);
+    });
+
+    it('only imports planner topics into an empty custom exam', async () => {
+        const items = [{ week: 1, subject: 'SQL', topic: 'Joins', description: '' }];
+        expect(await syncRoadmapToCustomPack('upsc-cse', items)).toBe(false);
+        expect(await syncRoadmapToCustomPack('custom-missing', items)).toBe(false);
+
+        const { pack } = await createCustomExam({ name: 'Data Analyst' });
+        expect(await syncRoadmapToCustomPack(pack.id, [])).toBe(false);
+        expect(await syncRoadmapToCustomPack(pack.id, [{ week: 1, subject: 'SQL', topic: ' | ', description: '' }])).toBe(false);
+
+        expect(await syncRoadmapToCustomPack(pack.id, items)).toBe(true);
+        // A second import must not overwrite a syllabus that already has topics.
+        expect(await syncRoadmapToCustomPack(pack.id, [{ week: 1, subject: 'Other', topic: 'Else', description: '' }])).toBe(false);
+        expect((await getPack(pack.id))?.stages[0].papers[0].subjects.map(s => s.name)).toEqual(['SQL']);
+    });
+
+    it('merges planner weeks by subject, drops repeated topics, and produces valid ids for any script', async () => {
+        const { pack } = await createCustomExam({ name: 'Hindi Optional' });
+        await syncRoadmapToCustomPack(pack.id, [
+            { week: 1, subject: 'भारतीय राजव्यवस्था', topic: 'संविधान | Preamble', description: 'a' },
+            { week: 2, subject: 'भारतीय राजव्यवस्था', topic: 'preamble', description: 'b' },
+            { week: 3, subject: '  ', topic: 'Revision', description: '' },
+            { week: 4, subject: 'इतिहास', topic: 'मौर्य', description: '' },
+        ]);
+        const subjects = (await getPack(pack.id))!.stages[0].papers[0].subjects;
+        expect(subjects.map(s => s.name)).toEqual(['भारतीय राजव्यवस्था', 'Core Modules', 'इतिहास']);
+        expect(subjects[0].topics.map(t => t.name)).toEqual(['संविधान', 'Preamble']);
+        expect(new Set(subjects.map(s => s.id)).size).toBe(3);
+        // Topic ids must be unique across subjects too: progress is keyed by exam + topic id.
+        const topicIds = subjects.flatMap(s => s.topics.map(t => t.id));
+        expect(topicIds).toHaveLength(4);
+        expect(new Set(topicIds).size).toBe(4);
+    });
+
+    it('only adds reviewed research, keeping omitted topics, manually entered details and existing review dates', async () => {
+        const { pack, target } = await createCustomExam({ name: 'My RAS Prep', date: '2027-06-15' });
+        const suggestion: ExamPack = {
+            ...pack,
+            name: 'RAS Prelims',
+            body: 'RPSC',
+            stages: [{
+                id: 'prelims', name: 'Prelims', papers: [{
+                    id: 'gs', name: 'GS', marks: 200, durationMin: 120, questions: 100, negativeMarking: null,
+                    qualifying: false, mode: 'objective' as const,
+                    subjects: [{ id: 'history', name: 'History', topics: [{ id: 'mewar', name: 'Mewar', tags: [], subtopics: [] }] }],
+                }],
+            }],
+        };
+        const first = await saveExamEdits(pack, mergeResearchDraft(pack, suggestion), target, target.dateOverride);
+        const mewar = flattenTopics(first)[0];
+        const mine = await addCustomTopicToExam({
+            examId: pack.id, stageId: mewar.stageId, paperId: mewar.paperId,
+            subjectName: 'Rajasthan GK', topicName: 'Folk Deities',
+        });
+        await setTopicStatus(pack.id, mewar.topic.id, 'done');
+        await markTopicReviewed(pack.id, mewar.topic.id, '2026-12-01', 5);
+
+        const original = (await getPack(pack.id))!;
+        const updatedSuggestion = structuredClone(suggestion);
+        updatedSuggestion.stages[0].papers[0].marks = 300;
+        updatedSuggestion.stages[0].papers[0].subjects[0].topics[0].name = 'Mewar Dynasty';
+        updatedSuggestion.stages[0].papers[0].subjects.push({
+            id: 'regional', name: 'rajasthan  gk',
+            topics: [{ id: 'deities', name: 'folk deities', tags: [], subtopics: [] }],
+        });
+        const draft = mergeResearchDraft(original, updatedSuggestion);
+        expect(flattenTopics((await getPack(pack.id))!).map(({ topic }) => topic.name)).toEqual(['Mewar', 'Folk Deities']);
+
+        const reviewed = await saveExamEdits(original, draft, target, target.dateOverride);
+        expect(reviewed.name).toBe('My RAS Prep');
+        expect(reviewed.stages[0].papers[0].marks).toBe(200);
+        expect(flattenTopics(reviewed).map(({ topic }) => topic)).toEqual([
+            mewar.topic,
+            expect.objectContaining({ name: 'Mewar Dynasty', id: expect.not.stringMatching(`^${mewar.topic.id}$`) }),
+            mine.topic,
+        ]);
+        expect((await listTopicProgress(pack.id))[0]).toMatchObject({ topicId: mewar.topic.id, status: 'done', reviewOn: '2026-12-15' });
+        expect((await listTargets())[0].dateOverride).toBe('2027-06-15');
+    });
+
+    it('saves manual edits to a custom topic and the exam date without losing progress or duplicating the topic', async () => {
+        const { pack, target } = await createCustomExam({ name: 'RAS' });
+        const added = await addCustomTopicToExam({ examId: pack.id, subjectName: 'History', topicName: 'Mewar' });
+        await setTopicStatus(pack.id, added.id, 'in-progress');
+        const original = (await getPack(pack.id))!;
+        const draft = structuredClone(original);
+        draft.name = ' RAS 2027 ';
+        draft.stages[0].name = 'Prelims';
+        draft.stages[0].papers[0].durationMin = 180;
+        const topic = draft.stages[0].papers[0].subjects[0].topics[0];
+        topic.name = ' Mewar dynasty ';
+        topic.subtopics = [' Rana Kumbha ', ''];
+        await saveExamEdits(original, draft, target, '2027-08-03');
+
+        const saved = (await getPack(pack.id))!;
+        expect(saved.name).toBe('RAS 2027');
+        expect(saved.stages[0].papers[0].durationMin).toBe(180);
+        expect(flattenTopics(saved).map(item => item.topic)).toEqual([
+            { ...added.topic, name: 'Mewar dynasty', subtopics: ['Rana Kumbha'] },
+        ]);
+        expect((await listTopicProgress(pack.id))[0]).toMatchObject({ topicId: added.id, status: 'in-progress' });
+        expect((await listTargets())[0].dateOverride).toBe('2027-08-03');
+        await removeCustomTopicFromExam(pack.id, added.id);
+        expect(flattenTopics((await getPack(pack.id))!)).toEqual([]);
+    });
+
+    it('rejects stale drafts before overwriting a concurrently edited date or syllabus', async () => {
+        const { pack, target } = await createCustomExam({ name: 'RAS' });
+        const draft = { ...pack, name: 'New name' };
+        await updateTarget(target.id, { dateOverride: '2027-05-01' });
+        await expect(saveExamEdits(pack, draft, target, '2027-06-01')).rejects.toThrow(/changed while you were editing/);
+        expect((await getPack(pack.id))?.name).toBe('RAS');
+        const currentTarget = (await listTargets())[0];
+        await addCustomTopicToExam({ examId: pack.id, subjectName: 'History', topicName: 'Mewar' });
+        await expect(saveExamEdits(pack, draft, currentTarget, null)).rejects.toThrow(/changed while you were editing/);
+        expect((await listTargets())[0].dateOverride).toBe('2027-05-01');
+        expect(flattenTopics((await getPack(pack.id))!)).toHaveLength(1);
     });
 });

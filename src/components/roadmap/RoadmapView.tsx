@@ -4,9 +4,12 @@ import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ReactFlowProvider } from '@xyflow/react';
 import { useTargetPacks } from '@/components/syllabus/useTargetPacks';
-import { Card, Chip, EmptyState, Segmented } from '@/design-kit/ui';
-import { useActiveTarget, useExamPack, useTargets, useTopicProgress } from '@/db';
+import { ExamEditorButton } from '@/components/exams/ExamEditorSheet';
+import { useTracker } from '@/context/TrackerContext';
+import { Button, Card, Chip, EmptyState, Segmented, useToast } from '@/design-kit/ui';
+import { syncRoadmapToCustomPack, useActiveTarget, useExamPack, useTargets, useTopicProgress } from '@/db';
 import type { TopicProgress } from '@/db/types';
+import { flattenTopics } from '@/domain/exam/selectors';
 import { buildTimeline } from '@/domain/exam/timeline';
 import { toLocalDateKey } from '@/utils/date';
 import { RoadmapCanvas } from './RoadmapCanvas';
@@ -43,6 +46,8 @@ function isViewMode(v: string | null): v is RoadmapViewMode {
  */
 export default function RoadmapView() {
     const params = useSearchParams();
+    const toast = useToast();
+    const { state } = useTracker();
     const { target: activeTarget, loading } = useActiveTarget();
     const targets = useTargets();
     const packs = useTargetPacks(targets);
@@ -87,6 +92,14 @@ export default function RoadmapView() {
     }
 
     const multi = targets.length > 1;
+    const isEmptyCustom = pack && pack.origin !== 'curated' && flattenTopics(pack).length === 0;
+
+    const doImportPlanner = async () => {
+        if (!pack) return;
+        const ok = await syncRoadmapToCustomPack(pack.id, state.roadmap);
+        if (ok) toast.show(`Imported ${state.roadmap.length} weeks from Adaptive Planner.`, 'success');
+        else toast.show('No new topics to import from Adaptive Planner.', 'info');
+    };
 
     return (
         <div className="space-y-3">
@@ -118,6 +131,23 @@ export default function RoadmapView() {
                     />
                 </div>
             </div>
+
+            {isEmptyCustom && target ? (
+                <Card className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-muted">
+                        This custom exam has no syllabus topics yet. Add your own or review an AI draft:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                        <ExamEditorButton key={`${pack.id}-edit`} pack={pack} target={target} mode="manual">Edit syllabus</ExamEditorButton>
+                        <ExamEditorButton key={`${pack.id}-research`} pack={pack} target={target} mode="research" primary>Fetch syllabus with AI</ExamEditorButton>
+                        {state.roadmap.length > 0 ? (
+                            <Button variant="secondary" icon="sync" onClick={() => void doImportPlanner()}>
+                                Import from Adaptive Planner
+                            </Button>
+                        ) : null}
+                    </div>
+                </Card>
+            ) : null}
 
             {pack === undefined ? (
                 <p className="py-10 text-center text-muted">Loading the syllabus...</p>

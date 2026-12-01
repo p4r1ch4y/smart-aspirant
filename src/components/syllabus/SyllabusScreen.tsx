@@ -2,10 +2,12 @@
 
 import { useMemo, useState, type FormEvent } from 'react';
 import { StudyTopicSheet } from '@/components/handoff';
+import { ExamEditorButton } from '@/components/exams/ExamEditorSheet';
 import { Field, INPUT_CLASS } from '@/components/exams/ui';
+import { useTracker } from '@/context/TrackerContext';
 import { Button, Card, Chip, EmptyState, ProgressRing, Segmented, Sheet, cx, FOCUS_RING, Icon, useToast } from '@/design-kit/ui';
-import { addCustomTopicToExam, useActiveTarget, useExamPack, useTargets, useTopicProgress } from '@/db';
-import type { TopicProgress } from '@/db/types';
+import { addCustomTopicToExam, syncRoadmapToCustomPack, useActiveTarget, useExamPack, useTargets, useTopicProgress } from '@/db';
+import type { Target, TopicProgress } from '@/db/types';
 import { dueReviewTopics } from '@/domain/exam/revision';
 import type { ExamPack, Topic } from '@/domain/exam/schema';
 import { flattenTopics, sharedTopicTags, syllabusProgress, type FlatTopic } from '@/domain/exam/selectors';
@@ -83,6 +85,7 @@ export function SyllabusScreen() {
                 <SyllabusBody
                     pack={pack}
                     examId={examId}
+                    target={targets.find(t => t.examId === examId)}
                     multi={multi}
                     query={query}
                     setQuery={setQuery}
@@ -121,6 +124,7 @@ export function SyllabusScreen() {
 interface BodyProps {
     pack: ExamPack;
     examId: string;
+    target: Target | undefined;
     multi: boolean;
     query: string;
     setQuery: (v: string) => void;
@@ -141,9 +145,18 @@ interface BodyProps {
 }
 
 function SyllabusBody(p: BodyProps) {
-    const { pack, examId, progressMap, shared } = p;
+    const { pack, examId, progressMap, shared, target } = p;
+    const toast = useToast();
+    const { state } = useTracker();
     const todayKey = toLocalDateKey();
     const summary = syllabusProgress(pack, progressMap);
+    const canImportPlanner = pack.origin !== 'curated' && summary.total === 0 && state.roadmap.length > 0;
+
+    const doImportPlanner = async () => {
+        const ok = await syncRoadmapToCustomPack(pack.id, state.roadmap);
+        if (ok) toast.show(`Imported ${state.roadmap.length} weeks from Adaptive Planner.`, 'success');
+        else toast.show('No new topics to import from Adaptive Planner.', 'info');
+    };
     const dueCount = useMemo(() => dueReviewTopics(p.flat, progressMap, todayKey).length, [p.flat, progressMap, todayKey]);
     const filtering = p.query.trim() !== '' || p.sharedOnly || p.reviewOnly;
     const stage = pack.stages.find(s => s.id === p.stagePick) ?? pack.stages[0];
@@ -215,6 +228,19 @@ function SyllabusBody(p: BodyProps) {
                     <Button variant="secondary" icon="add" onClick={p.onAddTopic}>
                         Add topic
                     </Button>
+                    {target && pack.origin !== 'curated' ? (
+                        <>
+                            <ExamEditorButton key={`${examId}-edit`} pack={pack} target={target} mode="manual">Edit syllabus</ExamEditorButton>
+                            <ExamEditorButton key={`${examId}-research`} pack={pack} target={target} mode="research" primary={summary.total === 0}>
+                                {summary.total === 0 ? 'Fetch syllabus with AI' : 'Refresh with AI'}
+                            </ExamEditorButton>
+                        </>
+                    ) : null}
+                    {canImportPlanner ? (
+                        <Button variant="secondary" icon="sync" onClick={() => void doImportPlanner()}>
+                            Import from Adaptive Planner
+                        </Button>
+                    ) : null}
                     <Button href={`/roadmap?exam=${encodeURIComponent(examId)}`} variant="secondary" icon="map">
                         Roadmap view
                     </Button>
