@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Public_Sans } from "next/font/google";
 import "./globals.css";
 import InstallPrompt from "@/components/InstallPrompt";
-import { Analytics } from "@vercel/analytics/next";
 import { THEME_BOOT_SCRIPT } from "@/design-kit/theme/themeCore";
 import { ToastProvider } from "@/design-kit/ui/Toast";
 
@@ -14,9 +13,9 @@ const publicSans = Public_Sans({
 
 export const metadata: Metadata = {
   title: "Smart Aspirant",
-  description: "A study planner and tracker for government exam aspirants. Your data stays on your device.",
   manifest: "/manifest.json",
   icons: { apple: "/icons/apple-touch-icon.png" },
+  description: "A study planner and tracker for government exam aspirants. Your data stays on your device.",
 };
 
 export const viewport: Viewport = {
@@ -38,14 +37,14 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+        {/* Icon font is self-hosted (see globals.css); preload so icons are ready with the first paint. */}
+        <link rel="preload" href="/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body
         className={`${publicSans.variable} font-display antialiased bg-bg text-text min-h-dvh`}
       >
         <ToastProvider>{children}</ToastProvider>
         <InstallPrompt />
-        <Analytics />
       </body>
     </html>
   );
