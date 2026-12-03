@@ -3,19 +3,8 @@
 import React, { useState } from 'react';
 import { useTracker } from '@/context/TrackerContext';
 import { VideoCourse, VideoItem } from '@/types/tracker';
-
-
-
-const parseYouTubeUrl = (url: string) => {
-    try {
-        const urlObj = new URL(url);
-        const v = urlObj.searchParams.get('v');
-        const list = urlObj.searchParams.get('list');
-        return { v, list, host: urlObj.hostname };
-    } catch {
-        return { v: null, list: null, host: null };
-    }
-};
+import { buildEmbedUrl, parseYouTubeUrl } from '@/utils/youtube';
+import { YouTubeFrame } from '@/components/videos/YouTubeFrame';
 
 export default function VideoLearningView() {
     // --- State ---
@@ -55,6 +44,7 @@ export default function VideoLearningView() {
     // --- Derived Data ---
     const activeCourse = activeCourseId ? courses.find(c => c.id === activeCourseId) : null;
     const activeVideo = activeCourse && activeVideoId ? activeCourse.videos.find((v) => v.id === activeVideoId) : activeCourse?.videos[0];
+    const embedUrl = activeVideo ? buildEmbedUrl(activeVideo) : null;
     const activeNote = notes.find(n => n.videoId === activeVideo?.id)?.content || '';
 
     // --- Handlers ---
@@ -63,7 +53,7 @@ export default function VideoLearningView() {
         const course = courses.find(c => c.id === courseId);
         if (course) {
             const firstIncomplete = course.videos.find((v) => !v.completed);
-            setActiveVideoId(firstIncomplete ? firstIncomplete.id : course.videos[0].id);
+            setActiveVideoId(firstIncomplete?.id ?? course.videos[0]?.id ?? null);
         }
         setView('player');
     };
@@ -119,18 +109,17 @@ export default function VideoLearningView() {
             resetForm();
         } else if (v) {
             setNewVideoInput({ ...newVideoInput, videoId: v });
-        } else if (importUrl.length === 11) {
-            setNewVideoInput({ ...newVideoInput, videoId: importUrl });
         }
         setImportUrl('');
     };
 
     const handleAddVideoToNewCourse = () => {
-        if (!newVideoInput.title || !newVideoInput.videoId) return;
+        const parsedId = parseYouTubeUrl(newVideoInput.videoId).v;
+        if (!newVideoInput.title || !parsedId) return;
         setNewVideos([...newVideos, {
             id: Date.now().toString(),
             title: newVideoInput.title,
-            videoId: newVideoInput.videoId,
+            videoId: parsedId,
             duration: newVideoInput.duration || '00:00',
             completed: false
         }]);
@@ -167,13 +156,6 @@ export default function VideoLearningView() {
                 setActiveCourseId(null);
             }
         }
-    };
-
-    const getEmbedUrl = (video: VideoItem) => {
-        if (video.playlistId) {
-            return `https://www.youtube.com/embed?listType=playlist&list=${video.playlistId}`;
-        }
-        return `https://www.youtube.com/embed/${video.videoId}?rel=0`;
     };
 
     // --- Views ---
@@ -456,13 +438,13 @@ export default function VideoLearningView() {
                 {/* Main Video Area */}
                 <div className={`flex-1 flex flex-col transition-all duration-300 ${sidebarOpen ? 'w-2/3' : 'w-full'}`}>
                     <div className="flex-1 bg-black rounded-xl overflow-hidden shadow-2xl relative group">
-                        <iframe
-                            className="w-full h-full"
-                            src={getEmbedUrl(activeVideo!)}
-                            title={activeVideo?.title || 'Video'}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                        ></iframe>
+                        {embedUrl ? (
+                            <YouTubeFrame src={embedUrl} title={activeVideo?.title || 'Video'} />
+                        ) : (
+                            <div className="flex h-full items-center justify-center p-6 text-center text-sm text-gray-300">
+                                {activeVideo ? 'This video link is not valid. Remove it and add it again.' : 'This course has no videos yet.'}
+                            </div>
+                        )}
                     </div>
                     {activeVideo && (
                         <div className="mt-4 flex items-center justify-between">

@@ -23,7 +23,8 @@ export const PRIMARY_ITEMS: readonly NavItem[] = [
 export const SECONDARY_ITEMS: readonly NavItem[] = [
     { id: 'resources', label: 'Resources', href: '/resources', icon: 'folder_open' },
     { id: 'library', label: 'Library', href: '/library', icon: 'local_library' },
-    { id: 'methods', label: 'Methods and tips', href: '/methods', icon: 'lightbulb', also: ['/tips'] },
+    { id: 'study-techniques', label: 'Study Techniques', href: '/study-techniques', icon: 'lightbulb', also: ['/tips', '/methods'] },
+    { id: 'videos', label: 'Videos', href: '/videos', icon: 'smart_display' },
     { id: 'settings', label: 'Settings', href: '/settings', icon: 'settings' },
 ];
 
@@ -34,7 +35,6 @@ export const MORE_SHEET_ITEMS: readonly NavItem[] = [PRIMARY_ITEMS[4], ...SECOND
 
 const EXTRA_TITLES: ReadonlyArray<readonly [string, string]> = [
     ['/roadmap', 'Roadmap'],
-    ['/videos', 'Videos'],
     ['/welcome', 'Welcome'],
 ];
 

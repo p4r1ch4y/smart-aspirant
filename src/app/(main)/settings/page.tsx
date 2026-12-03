@@ -19,7 +19,7 @@ const ROUTES = [
     { name: 'Resource Library', path: '/resources', icon: 'menu_book', desc: 'External materials' },
     { name: 'My Library', path: '/library', icon: 'local_library', desc: 'Personal notes' },
     { name: 'Exam Roadmap', path: '/roadmap', icon: 'map', desc: 'Syllabus tracking' },
-    { name: 'Video Lectures', path: '/videos', icon: 'video_library', desc: 'Curated content' },
+    { name: 'Videos', path: '/videos', icon: 'smart_display', desc: 'Recommended talks and your courses' },
 ];
 
 export default function SettingsPage() {

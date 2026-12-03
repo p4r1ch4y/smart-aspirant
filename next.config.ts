@@ -11,7 +11,11 @@ const withPWA = withPWAInit({
 });
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Recommended talk thumbnails. The optimizer fetches them server side, so visitors'
+  // browsers do not contact YouTube until they press play.
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" }],
+  },
 };
 
 export default withPWA(nextConfig);

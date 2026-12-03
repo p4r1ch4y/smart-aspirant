@@ -12,10 +12,11 @@ describe('titleForPath', () => {
         expect(titleForPath('/adaptive-tracker')).toBe('Planner');
         expect(titleForPath('/tracker')).toBe('Focus');
         expect(titleForPath('/settings')).toBe('Settings');
+        expect(titleForPath('/videos')).toBe('Videos');
     });
     it('maps both /methods and /tips to one label', () => {
-        expect(titleForPath('/methods')).toBe('Methods and tips');
-        expect(titleForPath('/tips')).toBe('Methods and tips');
+        expect(titleForPath('/methods')).toBe('Study Techniques');
+        expect(titleForPath('/tips')).toBe('Study Techniques');
     });
     it('handles nested, extra and unknown routes', () => {
         expect(titleForPath('/syllabus/upsc-cse')).toBe('Syllabus');
@@ -34,7 +35,8 @@ describe('isItemActive', () => {
         expect(isItemActive(null, byId('focus'))).toBe(false);
     });
     it('uses the also list', () => {
-        expect(isItemActive('/tips', byId('methods'))).toBe(true);
+        expect(isItemActive('/tips', byId('study-techniques'))).toBe(true);
+        expect(isItemActive('/videos', byId('videos'))).toBe(true);
     });
 });
 
