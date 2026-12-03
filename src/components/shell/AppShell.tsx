@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { runLegacyMigration } from '@/db';
+import { runLegacyMigration, useStorageError } from '@/db';
 import { useTracker } from '@/context/TrackerContext';
 import { BottomTabBar } from './BottomTabBar';
 import { LogoutSheet } from './LogoutSheet';
@@ -19,6 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     const { isSignedIn } = useTracker();
     const [moreOpen, setMoreOpen] = useState(false);
     const [logoutOpen, setLogoutOpen] = useState(false);
+    const storageError = useStorageError();
 
     useEffect(() => {
         runLegacyMigration().catch(() => {});
@@ -31,6 +32,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex min-h-dvh min-w-0 flex-col sm:pl-20 xl:pl-64">
                 <TopBar />
                 <main className="mx-auto w-full max-w-[1280px] flex-1 p-4 pb-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom)+1rem)] sm:p-6 xl:p-8">
+                    {storageError ? (
+                        <p role="alert" className="mb-4 rounded-control border border-danger/40 bg-danger/10 p-3 text-sm text-text">
+                            {storageError}
+                        </p>
+                    ) : null}
                     {children}
                 </main>
             </div>

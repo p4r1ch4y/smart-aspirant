@@ -1,7 +1,7 @@
 'use client';
 
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import type { ExamPack } from '@/domain/exam/schema';
 import { toLocalDateKey } from '@/utils/date';
 import { hasIndexedDb } from './db';
@@ -10,10 +10,49 @@ import {
 } from './repo';
 import type { StudySession, Target, TopicProgress } from './types';
 
+// ---------- Storage health ----------
+// A failed read used to look like "still loading" forever. Live queries still yield
+// undefined on error, but the first error is recorded here so the shell can say so.
+
+let storageError: string | null = null;
+const storageListeners = new Set<() => void>();
+
+function reportStorageError(e: unknown): void {
+    if (storageError) return;
+    const name = e instanceof Error ? e.name : 'Error';
+    storageError = name === 'QuotaExceededError'
+        ? 'This device is out of storage space, so your data cannot be read or saved.'
+        : 'This browser is blocking local storage (private mode or site settings), so your data cannot be read or saved.';
+    console.warn('Local storage read failed:', name);
+    storageListeners.forEach(l => l());
+}
+
+/** Message to show when local storage fails, else null. */
+export function useStorageError(): string | null {
+    return useSyncExternalStore(
+        cb => {
+            storageListeners.add(cb);
+            return () => storageListeners.delete(cb);
+        },
+        () => storageError,
+        () => null,
+    );
+}
+
+/** Test helper. */
+export function resetStorageError(): void {
+    storageError = null;
+}
+
 /** Runs a live query; yields undefined during SSR, before first result, or on storage errors. */
 function useLive<T>(fn: () => Promise<T>, deps: unknown[]): T | undefined {
     return useLiveQuery(
-        () => (hasIndexedDb() ? fn().catch(() => undefined) : Promise.resolve(undefined)),
+        () => (hasIndexedDb()
+            ? fn().catch(e => {
+                reportStorageError(e);
+                return undefined;
+            })
+            : Promise.resolve(undefined)),
         deps,
     );
 }
@@ -67,10 +106,13 @@ export function computeStreak(activeDays: ReadonlySet<string>, todayKey: string)
     return streak;
 }
 
+/** Streaks are counted over this many recent days, so the query stays small as history grows. */
+const STREAK_WINDOW_DAYS = 400;
+
 export function useStreak(): number | undefined {
     const todayKey = toLocalDateKey();
     const days = useLive(async () => {
-        const rows = await listSessions({ fromKey: '0000-00-00', toKey: todayKey });
+        const rows = await listSessions({ fromKey: shiftKey(todayKey, -STREAK_WINDOW_DAYS), toKey: todayKey });
         return new Set(rows.filter(s => s.minutes >= 1).map(s => s.dateKey));
     }, [todayKey]);
     return days ? computeStreak(days, todayKey) : undefined;

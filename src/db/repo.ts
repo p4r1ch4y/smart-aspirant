@@ -1,5 +1,5 @@
 import { ExamPackSchema, type ExamPack } from '@/domain/exam/schema';
-import { loadBuiltInPack } from '@/data/exams/catalog';
+import { isCatalogId, loadBuiltInPack } from '@/data/exams/catalog';
 import { parseLocalDateKey, toLocalDateKey } from '@/utils/date';
 import { requireDb, type StoredPack } from './db';
 import type { StudySession, Target, TopicProgress, TopicStatus } from './types';
@@ -215,16 +215,11 @@ export async function listSessions(range: { fromKey: string; toKey: string }): P
 
 // ---------- Packs ----------
 
-const builtInCache = new Map<string, ExamPack>();
-
 export async function getPack(examId: string): Promise<ExamPack | null> {
-    const cached = builtInCache.get(examId);
-    if (cached) return cached;
+    // loadBuiltInPack caches per id, so repeated calls cost nothing after the first.
     const builtIn = await loadBuiltInPack(examId).catch(() => null);
-    if (builtIn) {
-        builtInCache.set(examId, builtIn);
-        return builtIn;
-    }
+    if (builtIn) return builtIn;
+    if (isCatalogId(examId)) return null;
     const stored = await requireDb().examPacks.get(examId);
     if (!stored || stored.deletedAt !== null) return null;
     const { updatedAt: _u, deletedAt: _d, ...pack } = stored;
@@ -243,6 +238,8 @@ export async function saveCustomPack(pack: unknown): Promise<ExamPack> {
     if (valid.origin !== 'custom' && valid.origin !== 'researched') {
         throw new Error('Only custom or researched packs can be saved.');
     }
+    // Built-in ids always resolve to the curated pack, so a stored copy would never be read.
+    if (isCatalogId(valid.id)) throw new Error('That id belongs to a built-in exam. Use a different id.');
     const row: StoredPack = { ...valid, updatedAt: Date.now(), deletedAt: null };
     await requireDb().examPacks.put(row);
     return valid;

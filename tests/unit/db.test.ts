@@ -161,6 +161,13 @@ describe('packs', () => {
     it('returns null for unknown ids', async () => {
         expect(await getPack('nope')).toBeNull();
     });
+
+    it('never saves a custom pack under a built-in id, and planned ids resolve to null', async () => {
+        const { pack } = await createCustomExam({ name: 'Z' });
+        await expect(saveCustomPack({ ...pack, id: 'upsc-cse' })).rejects.toThrow(/built-in/);
+        expect(await getPack('rrb-ntpc')).toBeNull();
+        expect((await getPack('upsc-cse'))?.id).toBe('upsc-cse');
+    });
 });
 
 describe('legacy migration', () => {
