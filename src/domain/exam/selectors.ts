@@ -42,18 +42,24 @@ export function nextExamDate(target: TargetLike, pack: ExamPack | null, todayKey
     }
     if (!pack) return null;
 
+    // Stage ids in exam order first, then any dated ids the stage list does not name.
+    const stageOrder = (dates: Record<string, string>) => [
+        ...stages.map(s => s.id).filter(id => id in dates),
+        ...Object.keys(dates).filter(id => !stages.some(s => s.id === id)),
+    ];
+
+    // With a stage focus, only that stage counts. Without one, the earliest stage that is
+    // still ahead wins, so a finished prelims hands over to the mains date.
     const pick = (cycle: ExamPack['cycles'][number]): NextExamDate | null => {
         const dates = cycle.stageDates;
+        const candidates = target.stageFocus ? [target.stageFocus] : stageOrder(dates);
         let stageId: string | undefined;
-        if (target.stageFocus) {
-            stageId = dates[target.stageFocus] ? target.stageFocus : undefined;
-        } else {
-            stageId = stages.find(s => dates[s.id])?.id ?? Object.keys(dates)[0];
+        for (const id of candidates) {
+            const d = dates[id];
+            if (d && d >= todayKey && (!stageId || d < dates[stageId])) stageId = id;
         }
         if (!stageId) return null;
-        const date = dates[stageId];
-        if (!date || date < todayKey) return null;
-        return { date, stageId, stageName: stageName(stageId), stageShortName: shortOf(stageId), source: 'cycle' };
+        return { date: dates[stageId], stageId, stageName: stageName(stageId), stageShortName: shortOf(stageId), source: 'cycle' };
     };
 
     if (target.cycleYear != null) {

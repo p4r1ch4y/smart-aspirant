@@ -10,14 +10,15 @@ import { flattenTopics, sharedTopicTags, syllabusProgress, type FlatTopic } from
 import { otherExamsFor, viewPaper } from './filters';
 import { stageShortName } from '@/domain/exam/selectors';
 import { PaperCard } from './PaperCard';
-import { useTargetPacks } from './useTargetPacks';
+import { useTargetPackState } from './useTargetPacks';
+import { CATALOG } from '@/data/exams/catalog';
 
 const EMPTY_PROGRESS = new Map<string, TopicProgress>();
 
 export function SyllabusScreen() {
     const { target: activeTarget, loading } = useActiveTarget();
     const targets = useTargets();
-    const packs = useTargetPacks(targets);
+    const { packs, missing } = useTargetPackState(targets);
 
     const [picked, setPicked] = useState<string | null>(null);
     const [stagePick, setStagePick] = useState<string | null>(null);
@@ -49,7 +50,7 @@ export function SyllabusScreen() {
         );
     }
 
-    const nameOf = (id: string) => packs.get(id)?.shortName ?? id;
+    const nameOf = (id: string) => packs.get(id)?.shortName ?? CATALOG.find(e => e.id === id)?.shortName ?? id;
     const multi = targets.length > 1;
 
     return (
@@ -64,7 +65,14 @@ export function SyllabusScreen() {
                 </div>
             ) : null}
 
-            {!pack ? (
+            {!pack && missing.has(examId) ? (
+                <Card>
+                    <EmptyState
+                        icon="menu_book"
+                        message="The syllabus for this exam is not available in the app yet. Check the official notification for now."
+                    />
+                </Card>
+            ) : !pack ? (
                 <p className="py-10 text-center text-muted">Loading syllabus...</p>
             ) : (
                 <SyllabusBody
@@ -198,10 +206,10 @@ function SyllabusBody(p: BodyProps) {
                             view={v}
                             examId={examId}
                             progress={progressMap}
-                            open={filtering || (p.openPapers[`${stage?.id}/${v.paper.id}`] ?? i === 0)}
+                            open={filtering || (p.openPapers[`${examId}/${stage?.id}/${v.paper.id}`] ?? i === 0)}
                             onToggle={() =>
                                 p.setOpenPapers(cur => {
-                                    const k = `${stage?.id}/${v.paper.id}`;
+                                    const k = `${examId}/${stage?.id}/${v.paper.id}`;
                                     return { ...cur, [k]: !(cur[k] ?? i === 0) };
                                 })
                             }

@@ -53,6 +53,24 @@ describe('nextExamDate', () => {
         expect(nextExamDate({ ...base, stageFocus: 'mains' }, p, '2026-06-01')?.date).toBe('2026-09-01');
     });
 
+    it('moves on to the next stage once an earlier stage has passed', () => {
+        // Prelims 2026-05-01 is over; mains 2026-09-01 in the same cycle is next.
+        expect(nextExamDate(base, p, '2026-06-01')).toMatchObject({ date: '2026-09-01', stageId: 'mains' });
+        expect(nextExamDate({ ...base, cycleYear: 2026 }, p, '2026-06-01')).toMatchObject({ date: '2026-09-01', stageId: 'mains' });
+    });
+
+    it('keeps a stage focus strict and does not jump to another stage', () => {
+        expect(nextExamDate({ ...base, cycleYear: 2026, stageFocus: 'prelims' }, p, '2026-06-01')).toBeNull();
+        expect(nextExamDate({ ...base, stageFocus: 'prelims' }, p, '2026-06-01')?.date).toBe('2027-05-01');
+    });
+
+    it('uses stage order to break a tie and accepts dated ids missing from the stage list', () => {
+        const tie = pack('t', [], [{ year: 2026, stageDates: { mains: '2026-07-01', prelims: '2026-07-01' }, sources: src }]);
+        expect(nextExamDate(base, tie, '2026-06-01')?.stageId).toBe('prelims');
+        const extra = pack('e', [], [{ year: 2026, stageDates: { prelims: '2026-01-01', skill: '2026-08-01' }, sources: src }]);
+        expect(nextExamDate(base, extra, '2026-06-01')).toMatchObject({ date: '2026-08-01', stageId: 'skill', stageName: 'skill' });
+    });
+
     it('returns null with no pack or no dates', () => {
         expect(nextExamDate(base, null, '2026-11-15')).toBeNull();
         expect(nextExamDate(base, pack('y', []), '2026-11-15')).toBeNull();

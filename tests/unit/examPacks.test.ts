@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ExamPackSchema, TaxonomySchema } from '@/domain/exam/schema';
+import { CATALOG, loadBuiltInPack } from '@/data/exams/catalog';
 
 const root = join(process.cwd(), 'src/data/exams');
 const taxonomy = TaxonomySchema.parse(JSON.parse(readFileSync(join(root, 'taxonomy.json'), 'utf8')));
@@ -12,6 +13,31 @@ describe('taxonomy', () => {
     it('has unique ids', () => {
         const all = taxonomy.areas.flatMap(a => a.topics.map(t => t.id));
         expect(new Set(all).size).toBe(all.length);
+    });
+});
+
+describe('catalog and pack files', () => {
+    it('every curated catalog entry has a pack file and every file is listed', () => {
+        const files = packFiles.map(f => f.replace(/\.json$/, '')).sort();
+        const curated = CATALOG.filter(e => !e.planned).map(e => e.id).sort();
+        expect(curated).toEqual(files);
+    });
+
+    it('planned entries have no pack file yet (drop the flag when one is added)', () => {
+        for (const e of CATALOG.filter(c => c.planned)) expect(packFiles).not.toContain(`${e.id}.json`);
+    });
+
+    it('catalog ids are unique', () => {
+        const ids = CATALOG.map(e => e.id);
+        expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it('loads a pack once and shares the result', async () => {
+        const [a, b] = await Promise.all([loadBuiltInPack('ssc-cgl'), loadBuiltInPack('ssc-cgl')]);
+        expect(a).not.toBeNull();
+        expect(b).toBe(a);
+        expect(await loadBuiltInPack('rbi-grade-b')).toBeNull();
+        expect(await loadBuiltInPack('not-an-exam')).toBeNull();
     });
 });
 
