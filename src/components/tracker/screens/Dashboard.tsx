@@ -2,7 +2,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { AppState, Task, TaskStatus, StudyResource, Course, CustomHabit, DayPlan, RoadmapItem } from '@/types/tracker';
 import { Button } from '@/components/tracker/Button';
-import { recalibrateSchedule, getStudyResources, analyzeCourseContent } from '@/services/geminiService';
+import { recalibrateSchedule, getStudyResources, analyzeCourseContent, aiErrorMessage } from '@/services/geminiService';
+import { useGeminiKey } from '@/services/ai/useGeminiKey';
 import { ActivityGraph } from '@/components/tracker/ActivityGraph';
 import { NotebookLMGuide } from '@/components/tracker/NotebookLMGuide';
 import { DataSettings } from '@/components/tracker/DataSettings';
@@ -104,6 +105,8 @@ const AddCourseModal = ({
     const [url, setUrl] = useState('');
     const [context, setContext] = useState('');
     const [analyzing, setAnalyzing] = useState(false);
+    const [analysisError, setAnalysisError] = useState<string | null>(null);
+    const { hasKey } = useGeminiKey();
 
     const handleSave = async () => {
         if (!name.trim()) return;
@@ -116,13 +119,16 @@ const AddCourseModal = ({
             rawContext: context
         };
         
-        // Analyze if context is provided
-        if (context) {
+        // Analyze only when there is context, a key, and the user has not already seen a failure.
+        if (context && hasKey && !analysisError) {
             try {
                 const analysis = await analyzeCourseContent(name, context, userGoal);
                 newCourse = { ...newCourse, ...analysis };
             } catch (e) {
-                console.error("Failed to analyze new course", e);
+                // Stay open so the user sees why; a second press saves without analysis.
+                setAnalysisError(`${aiErrorMessage(e)} Press save again to keep the course without AI analysis.`);
+                setAnalyzing(false);
+                return;
             }
         }
         
@@ -171,10 +177,16 @@ const AddCourseModal = ({
                         />
                     </div>
                 </div>
+                {analysisError && (
+                    <p role="alert" className="mx-4 mb-2 text-xs text-rose-400 bg-rose-900/20 border border-rose-900/50 rounded p-2">{analysisError}</p>
+                )}
+                {!hasKey && context && (
+                    <p className="mx-4 mb-2 text-xs text-slate-400">Add your Gemini key in Settings to get AI analysis. The course saves fine without it.</p>
+                )}
                 <div className="p-4 flex gap-2 border-t border-slate-800">
                     <Button variant="secondary" onClick={onClose} className="flex-1">Cancel</Button>
                     <Button onClick={handleSave} isLoading={analyzing} disabled={!name} className="flex-1">
-                        {analyzing ? 'Analyzing...' : 'Add Course'}
+                        {analyzing ? 'Analyzing...' : analysisError ? 'Add without analysis' : 'Add Course'}
                     </Button>
                 </div>
             </div>
@@ -198,18 +210,22 @@ const CourseEditorModal = ({
     const [url, setUrl] = useState(course.contextUrl || '');
     const [context, setContext] = useState(course.rawContext || '');
     const [analyzing, setAnalyzing] = useState(false);
+    const [analysisError, setAnalysisError] = useState<string | null>(null);
+    const { hasKey } = useGeminiKey();
 
     const handleSave = async () => {
         setAnalyzing(true);
         let updatedCourse = { ...course, name, contextUrl: url, rawContext: context };
         
-        // If content changed or was never analyzed, re-analyze
-        if (context && context !== course.rawContext) {
+        // If content changed, re-analyze (only with a key, and not again after a shown failure)
+        if (context && context !== course.rawContext && hasKey && !analysisError) {
             try {
                 const analysis = await analyzeCourseContent(name, context, userGoal);
                 updatedCourse = { ...updatedCourse, ...analysis };
             } catch (e) {
-                console.error("Failed to analyze");
+                setAnalysisError(`${aiErrorMessage(e)} Press save again to keep your changes without re-analysis.`);
+                setAnalyzing(false);
+                return;
             }
         }
         
@@ -246,9 +262,15 @@ const CourseEditorModal = ({
                         </div>
                     )}
                 </div>
+                {analysisError && (
+                    <p role="alert" className="mx-4 mb-2 text-xs text-rose-400 bg-rose-900/20 border border-rose-900/50 rounded p-2">{analysisError}</p>
+                )}
+                {!hasKey && context && (
+                    <p className="mx-4 mb-2 text-xs text-slate-400">Add your Gemini key in Settings to get AI analysis. The course saves fine without it.</p>
+                )}
                 <div className="p-4 flex gap-2 border-t border-slate-800">
                     <Button variant="secondary" onClick={onClose} className="flex-1">Cancel</Button>
-                    <Button onClick={handleSave} isLoading={analyzing} className="flex-1">Save & Analyze</Button>
+                    <Button onClick={handleSave} isLoading={analyzing} className="flex-1">{analysisError ? 'Save without analysis' : 'Save & Analyze'}</Button>
                 </div>
             </div>
         </div>
@@ -405,10 +427,13 @@ const ClassTracker = ({
 // Recovery Agent Widget (unchanged)
 const RecoveryAgent = ({ 
   backlogCount, 
-  onActivate 
+  onActivate,
+  disabled = false,
 }: { 
   backlogCount: number, 
-  onActivate: () => void 
+  onActivate: () => void,
+  /** True when the AI cannot run (no key saved). */
+  disabled?: boolean,
 }) => {
   if (backlogCount === 0) return null;
 
@@ -425,9 +450,12 @@ const RecoveryAgent = ({
              You have {backlogCount} items pending. Don&apos;t let them pile up.
            </p>
         </div>
-        <Button onClick={onActivate} className="bg-orange-600 hover:bg-orange-500 border-orange-400 text-white shadow-lg shadow-orange-900/20 whitespace-nowrap text-sm">
-           Create 1-Hour Recovery Plan
-        </Button>
+        <div className="flex flex-col items-start sm:items-end gap-1">
+          <Button onClick={onActivate} disabled={disabled} className="bg-orange-600 hover:bg-orange-500 border-orange-400 text-white shadow-lg shadow-orange-900/20 whitespace-nowrap text-sm">
+             Create 1-Hour Recovery Plan
+          </Button>
+          {disabled && <span className="text-[11px] text-orange-200/70">Needs your Gemini key (Settings)</span>}
+        </div>
       </div>
     </div>
   );
@@ -469,9 +497,25 @@ const AddHabitModal = ({ onClose, onAdd }: { onClose: () => void, onAdd: (name: 
 
 // --- MAIN COMPONENT ---
 
+const RECALIBRATION_MESSAGES = [
+  "Analyzing energy levels...",
+  "Checking backlog items...",
+  "Finding optimal time slots...",
+  "Prioritizing critical tasks...",
+  "Recalibrating your flow...",
+] as const;
+
 export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }) => {
   const [isRecalibrating, setIsRecalibrating] = useState(false);
-  const [recalibrationMessage, setRecalibrationMessage] = useState('Checking schedule...');
+  const { hasKey } = useGeminiKey();
+  // Short-lived message for AI failures; the plan is never changed when one shows.
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
+  const showAiNotice = (message: string) => {
+    setAiNotice(message);
+    setTimeout(() => setAiNotice(null), 6000);
+  };
+  const [recalibrationStep, setRecalibrationStep] = useState(0);
+  const recalibrationMessage = RECALIBRATION_MESSAGES[recalibrationStep];
   const [energyLevel, setEnergyLevel] = useState<'LOW' | 'MEDIUM' | 'HIGH'>('MEDIUM');
   const [showRecalibrateMenu, setShowRecalibrateMenu] = useState(false);
   const [showNotebookGuide, setShowNotebookGuide] = useState(false);
@@ -492,6 +536,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
   // AI Resources State
   const [aiResources, setAiResources] = useState<StudyResource[]>([]);
   const [loadingAiResources, setLoadingAiResources] = useState(false);
+  const [aiResourcesError, setAiResourcesError] = useState<string | null>(null);
 
   // DnD State
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
@@ -527,46 +572,40 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
       return grouped;
   }, [state.roadmap]);
 
-  // Cycle Recalibration Messages
+  // Cycle recalibration messages. The step is reset to 0 wherever recalibration starts.
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | undefined;
-    if (isRecalibrating) {
-        const msgs = [
-            "Analyzing energy levels...",
-            "Checking backlog items...",
-            "Finding optimal time slots...",
-            "Prioritizing critical tasks...",
-            "Recalibrating your flow..."
-        ];
-        let i = 0;
-        setRecalibrationMessage(msgs[0]);
-        interval = setInterval(() => {
-            i = (i + 1) % msgs.length;
-            setRecalibrationMessage(msgs[i]);
-        }, 1200);
-    }
+    if (!isRecalibrating) return;
+    const interval = setInterval(() => {
+        setRecalibrationStep(step => (step + 1) % RECALIBRATION_MESSAGES.length);
+    }, 1200);
     return () => clearInterval(interval);
   }, [isRecalibrating]);
 
   // Fetch AI Resources when tab or filter changes
   useEffect(() => {
-    if (activeTab === 'RESOURCES') {
+    if (activeTab === 'RESOURCES' && hasKey) {
+      let cancelled = false;
       const fetchResources = async () => {
         setLoadingAiResources(true);
+        setAiResourcesError(null);
         try {
            const query = resourceSubjectFilter === 'ALL' ? defaultTopic : resourceSubjectFilter;
            const resources = await getStudyResources(query, specificSubject);
-           setAiResources(resources);
+           if (!cancelled) setAiResources(resources);
         } catch (error) {
-           console.error("Failed to fetch resources", error);
+           if (!cancelled) {
+             setAiResources([]);
+             setAiResourcesError(aiErrorMessage(error));
+           }
         } finally {
-           setLoadingAiResources(false);
+           if (!cancelled) setLoadingAiResources(false);
         }
       };
       
-      fetchResources();
+      void fetchResources();
+      return () => { cancelled = true; };
     }
-  }, [activeTab, resourceSubjectFilter, defaultTopic, specificSubject]);
+  }, [activeTab, hasKey, resourceSubjectFilter, defaultTopic, specificSubject]);
 
 
   const handleTaskAction = (taskId: string, action: 'COMPLETE' | 'SKIP', event?: React.MouseEvent) => {
@@ -639,6 +678,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
   const handleSimplify = () => {
       if (!state.currentDayPlan) return;
       
+      setRecalibrationStep(0);
       setIsRecalibrating(true); // Reuse loading state
 
       // 1. Filter tasks
@@ -679,55 +719,74 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
 
   const handleRecalibrate = async (mode: 'NORMAL' | 'RECOVERY' = 'NORMAL') => {
     if (!state.userProfile || !state.currentDayPlan) return;
+    if (!hasKey) {
+      showAiNotice('Recalibrate needs your Gemini key. Add it in Settings. Your plan was not changed.');
+      return;
+    }
+    setRecalibrationStep(0);
     setIsRecalibrating(true);
 
-    const pendingMinutes = state.userProfile.availabilityHours * 60 * 0.7; 
+    try {
+      const pendingMinutes = state.userProfile.availabilityHours * 60 * 0.7;
 
-    const result = await recalibrateSchedule(
-      state.userProfile,
-      state.currentDayPlan.tasks,
-      state.backlog,
-      energyLevel,
-      pendingMinutes,
-      mode
-    );
+      const result = await recalibrateSchedule(
+        state.userProfile,
+        state.currentDayPlan.tasks,
+        state.backlog,
+        energyLevel,
+        pendingMinutes,
+        mode
+      );
 
-    const generatedTasks = result.tasks.map((t) => ({
-      ...t,
-      id: uuidv4(),
-      status: TaskStatus.PENDING
-    }));
+      if (result.tasks.length === 0) {
+        // Every suggested task was invalid; replanning with nothing would empty the day.
+        showAiNotice('The AI did not suggest any usable tasks. Your plan was not changed.');
+        return;
+      }
 
-    // Handle dependencies from AI response
-    const finalTasks = generatedTasks.map((t, idx, arr) => {
-        const depIndices: number[] = t.dependencyIndices || [];
-        const depIds = depIndices.map(i => arr[i]?.id).filter(Boolean);
-        return { ...t, dependencies: depIds };
-    });
+      const generatedTasks = result.tasks.map((t) => ({
+        ...t,
+        id: uuidv4(),
+        status: TaskStatus.PENDING
+      }));
 
-    let newPlanTasks = [...state.currentDayPlan.tasks];
-    let newBacklog = [...state.backlog];
+      // Handle dependencies from AI response
+      const finalTasks = generatedTasks.map((t, idx, arr) => {
+          const depIndices: number[] = t.dependencyIndices || [];
+          const depIds = depIndices.map(i => arr[i]?.id).filter(Boolean);
+          return { ...t, dependencies: depIds };
+      });
 
-    if (mode === 'RECOVERY') {
-       newPlanTasks = [...finalTasks, ...newPlanTasks];
-       newBacklog = newBacklog.slice(Math.min(newBacklog.length, finalTasks.length * 2)); 
-    } else {
-       newPlanTasks = finalTasks;
-       newBacklog = state.backlog.filter(b => !finalTasks.some(nt => nt.title === b.title));
+      let newPlanTasks = [...state.currentDayPlan.tasks];
+      let newBacklog = [...state.backlog];
+
+      if (mode === 'RECOVERY') {
+         newPlanTasks = [...finalTasks, ...newPlanTasks];
+         newBacklog = newBacklog.slice(Math.min(newBacklog.length, finalTasks.length * 2)); 
+      } else {
+         // Keep what the student already finished; only the open work is replanned.
+         const completed = state.currentDayPlan.tasks.filter(t => t.status === TaskStatus.COMPLETED);
+         newPlanTasks = [...completed, ...finalTasks];
+         newBacklog = state.backlog.filter(b => !finalTasks.some(nt => nt.title === b.title));
+      }
+
+      onUpdateState({
+        currentDayPlan: {
+          ...state.currentDayPlan,
+          tasks: newPlanTasks,
+          energyLevel: energyLevel,
+          aiReasoning: result.reasoning
+        },
+        backlog: newBacklog
+      });
+
+      setShowRecalibrateMenu(false);
+    } catch (error) {
+      // Nothing was changed; tell the user why.
+      showAiNotice(`${aiErrorMessage(error)} Your plan was not changed.`);
+    } finally {
+      setIsRecalibrating(false);
     }
-
-    onUpdateState({
-      currentDayPlan: {
-        ...state.currentDayPlan,
-        tasks: newPlanTasks,
-        energyLevel: energyLevel,
-        aiReasoning: result.reasoning
-      },
-      backlog: newBacklog
-    });
-
-    setIsRecalibrating(false);
-    setShowRecalibrateMenu(false);
   };
 
   const handleLogAttendance = (course: Course, present: boolean) => {
@@ -1059,6 +1118,13 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
           />
       )}
 
+      {/* AI failure notice */}
+      {aiNotice && (
+          <div role="alert" className="fixed top-20 left-1/2 -translate-x-1/2 max-w-sm bg-rose-700 text-white text-sm px-4 py-2 rounded-lg shadow-lg z-[60]">
+              {aiNotice}
+          </div>
+      )}
+
       {/* Sync Toast */}
       {showSyncToast && (
           <div className="fixed top-20 left-1/2 -translate-x-1/2 bg-indigo-600 text-white px-4 py-2 rounded-full shadow-lg z-[60] animate-bounce">
@@ -1217,6 +1283,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
             <RecoveryAgent 
                 backlogCount={state.backlog.length} 
                 onActivate={() => handleRecalibrate('RECOVERY')} 
+                disabled={!hasKey || isRecalibrating}
             />
 
             {state.currentDayPlan?.aiReasoning && (
@@ -1534,7 +1601,11 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
 
                 {/* AI Recommendations */}
                 <div className="mb-6">
-                   {loadingAiResources ? (
+                   {!hasKey ? (
+                      <p className="text-xs text-slate-400 mb-4">AI recommendations are optional. Add your Gemini key in Settings to see them.</p>
+                   ) : aiResourcesError ? (
+                      <p role="alert" className="text-xs text-rose-400 bg-rose-900/20 border border-rose-900/50 rounded p-2 mb-4">{aiResourcesError}</p>
+                   ) : loadingAiResources ? (
                       <div className="space-y-3 animate-pulse mb-4">
                          <div className="h-24 bg-slate-800 rounded-xl border border-slate-700"></div>
                          <div className="h-24 bg-slate-800 rounded-xl border border-slate-700"></div>
@@ -1638,7 +1709,7 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
                       variant="primary" 
                       className="w-full" 
                       onClick={() => handleRecalibrate('NORMAL')}
-                      disabled={isRecalibrating}
+                      disabled={isRecalibrating || !hasKey}
                     >
                       {isRecalibrating ? (
                           <>
@@ -1647,6 +1718,9 @@ export const Dashboard: React.FC<Props> = ({ state, onUpdateState, onStartTask }
                           </>
                       ) : '✨ Absorb Shock & Recalibrate'}
                     </Button>
+                    {!hasKey && (
+                      <p className="text-[11px] text-slate-400 text-center">Needs your Gemini key. Add it in Settings. Simplify Mode below works without one.</p>
+                    )}
                     <button 
                       onClick={handleSimplify}
                       disabled={isRecalibrating}
