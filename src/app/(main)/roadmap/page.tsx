@@ -1,4 +1,11 @@
-import RoadmapView from "@/components/roadmap/RoadmapView";
+"use client";
+
+import dynamic from "next/dynamic";
+
+const RoadmapView = dynamic(() => import("@/components/roadmap/RoadmapView"), {
+    ssr: false,
+    loading: () => <p className="py-8 text-center text-sm text-muted" role="status">Loading roadmap...</p>,
+});
 
 export default function RoadmapPage() {
     return (

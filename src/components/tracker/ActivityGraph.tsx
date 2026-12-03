@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { DayPlan, TaskStatus } from '@/types/tracker';
-import html2canvas from 'html2canvas';
 import { HabitGrid } from './HabitGrid';
 import { SubjectGraphModal } from './SubjectGraphModal';
 
@@ -63,6 +62,7 @@ export const ActivityGraph: React.FC<Props> = ({ history, currentPlan, userName 
     
     try {
       await new Promise(resolve => setTimeout(resolve, 100));
+      const html2canvas = (await import('html2canvas')).default;
       const canvas = await html2canvas(graphRef.current, {
         backgroundColor: '#0F172A',
         scale: 2,
