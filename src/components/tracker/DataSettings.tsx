@@ -3,6 +3,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { AppState, AppTheme } from '@/types/tracker';
 import { Button } from './Button';
 import { validateState } from '@/utils/storage';
+import { describeStateProblem } from '@/types/trackerSchema';
 import { getSupabaseConfig, saveSupabaseConfig, getClient } from '@/services/supabase';
 import { AuthModal } from './AuthModal';
 import { toLocalDateKey } from '@/utils/date';
@@ -19,26 +20,22 @@ export const DataSettings: React.FC<Props> = ({ state, onImport, onClose }) => {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   
   // Cloud Config State
-  const [sbUrl, setSbUrl] = useState('');
-  const [sbKey, setSbKey] = useState('');
+  // The modal only mounts on the client after a click, so reading storage here is safe.
+  const [sbUrl, setSbUrl] = useState(() => getSupabaseConfig().url);
+  const [sbKey, setSbKey] = useState(() => getSupabaseConfig().key);
   const [showDevConfig, setShowDevConfig] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
-  const [isConnected, setIsConnected] = useState(false);
+  const [isConnected, setIsConnected] = useState(() => !!getClient());
   const [currentUser, setCurrentUser] = useState<string | null>(null);
 
   useEffect(() => {
-    const config = getSupabaseConfig();
-    setSbUrl(config.url);
-    setSbKey(config.key);
-    
     const client = getClient();
-    setIsConnected(!!client);
-
-    if (client) {
-      client.auth.getUser().then(({ data }) => {
-        if (data.user?.email) setCurrentUser(data.user.email);
-      });
-    }
+    if (!client) return;
+    let cancelled = false;
+    client.auth.getUser().then(({ data }) => {
+      if (!cancelled && data.user?.email) setCurrentUser(data.user.email);
+    }).catch(() => { /* not signed in; nothing to show */ });
+    return () => { cancelled = true; };
   }, []);
 
   const handleExport = () => {
@@ -69,22 +66,27 @@ export const DataSettings: React.FC<Props> = ({ state, onImport, onClose }) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        const json = JSON.parse(e.target?.result as string);
+        const json: unknown = JSON.parse(e.target?.result as string);
         if (validateState(json)) {
-          onImport(json);
+          // Older backups may lack the video fields; fill them so the app sees a full state.
+          onImport({ ...json, videoCourses: json.videoCourses ?? [], videoNotes: json.videoNotes ?? [] });
           setSuccessMsg("Data restored successfully!");
           setTimeout(() => {
              setSuccessMsg(null);
              onClose();
           }, 1500);
         } else {
-          setError("Invalid file format. Please upload a valid backup file.");
+          const problem = describeStateProblem(json);
+          setError(`This is not a valid backup file, so nothing was imported.${problem ? ` First problem: ${problem}` : ''}`);
         }
-      } catch (err) {
-        setError("Failed to parse file.");
+      } catch {
+        setError("Could not read that file as JSON, so nothing was imported.");
       }
     };
+    reader.onerror = () => setError("Could not read that file, so nothing was imported.");
     reader.readAsText(file);
+    // Allow choosing the same file again after an error.
+    event.target.value = '';
   };
 
   const handleSaveConfig = () => {
@@ -94,7 +96,7 @@ export const DataSettings: React.FC<Props> = ({ state, onImport, onClose }) => {
         setSuccessMsg("Configuration saved!");
         setShowDevConfig(false);
     } else {
-        setError("Invalid URL or Key format.");
+        setError("Use your project's https://<project>.supabase.co URL and its anon key.");
     }
   };
 

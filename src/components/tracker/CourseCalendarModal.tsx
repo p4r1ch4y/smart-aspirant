@@ -64,7 +64,7 @@ export const CourseCalendarModal: React.FC<Props> = ({ course, history, backlog,
     // 2. Check history
     const historyDay = history.find(h => h.id === dateStr);
     if (historyDay) {
-        const courseTasks = historyDay.tasks.filter(t => t.subject === course.name);
+        const courseTasks = (historyDay.tasks ?? []).filter(t => t.subject === course.name);
         if (courseTasks.length > 0) {
             // If any completed, it's present. If skipped/pending, absent.
             if (courseTasks.some(t => t.status === TaskStatus.COMPLETED)) return 'PRESENT';
