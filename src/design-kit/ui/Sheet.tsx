@@ -12,6 +12,21 @@ export interface SheetProps {
     className?: string;
 }
 
+// Shared across all sheets: the page unlocks only when the last open sheet closes, in any order.
+let openCount = 0;
+let savedOverflow = '';
+
+function lockScroll() {
+    if (openCount++ === 0) {
+        savedOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function unlockScroll() {
+    if (openCount > 0 && --openCount === 0) document.body.style.overflow = savedOverflow;
+}
+
 /**
  * Native <dialog> opened with showModal(): the browser provides the focus trap, Esc handling and
  * inert background. Bottom sheet under 640 px, centered dialog from 640 px.
@@ -24,10 +39,9 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
         const el = ref.current;
         if (!open || !el) return;
         if (!el.open) el.showModal();
-        const prevOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
+        lockScroll();
         return () => {
-            document.body.style.overflow = prevOverflow;
+            unlockScroll();
             if (el.open) el.close();
         };
     }, [open]);
