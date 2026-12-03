@@ -127,7 +127,7 @@ export default function SettingsPage() {
 
             {/* Version Info */}
             <div className="text-center pt-8 pb-4 border-t border-gray-200 dark:border-gray-800">
-                <p className="text-xs text-gray-400 font-mono">Ver: 0.301225.1830</p>
+                <p className="text-xs text-gray-400 font-mono">Ver: {process.env.NEXT_PUBLIC_APP_VERSION ?? 'dev'}</p>
             </div>
         </div>
     );
