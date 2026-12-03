@@ -62,14 +62,14 @@
         "hi"
       ],
       "verified": {
-        "on": "2026-11-15",
-        "method": "http-200"
+        "on": "2026-12-03",
+        "method": "browser"
       }
     },
     {
       "id": "upsc-previous-papers",
       "title": "UPSC previous question papers",
-      "url": "https://upsc.gov.in/examinations/previous-question-papers",
+      "url": "https://www.upsc.gov.in/exam-documents/question-papers/",
       "description": "Official question papers of past UPSC exams (CSE, CDS, CAPF and more), free to download.",
       "category": "official",
       "kind": "website",
@@ -84,7 +84,74 @@
         "hi"
       ],
       "verified": {
-        "on": "2026-11-15",
+        "on": "2026-12-03",
+        "method": "browser",
+        "note": "UPSC relaunched its site in Nov 2026; the old /examinations/previous-question-papers path now returns 404."
+      }
+    },
+    {
+      "id": "upsc-exam-calendar",
+      "title": "UPSC examination calendar",
+      "url": "https://www.upsc.gov.in/examination-calendar/",
+      "description": "Forthcoming exams with notification and exam dates, plus the annual calendar PDFs.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "defence"
+      ],
+      "publisher": "Union Public Service Commission",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-12-03",
+        "method": "browser"
+      }
+    },
+    {
+      "id": "upsc-active-exams",
+      "title": "UPSC active examinations",
+      "url": "https://www.upsc.gov.in/active-examinations/",
+      "description": "One page per exam in progress with its notice, timetable, admit card news, papers and results.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "defence"
+      ],
+      "publisher": "Union Public Service Commission",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-12-03",
+        "method": "browser"
+      }
+    },
+    {
+      "id": "upsc-cut-off-marks",
+      "title": "UPSC cut-off marks",
+      "url": "https://www.upsc.gov.in/exam-documents/cut-off-marks/",
+      "description": "Official cut-off marks of past UPSC exams, useful for setting realistic targets.",
+      "category": "official",
+      "kind": "website",
+      "families": [
+        "upsc",
+        "defence"
+      ],
+      "publisher": "Union Public Service Commission",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "verified": {
+        "on": "2026-12-03",
         "method": "http-200"
       }
     },
