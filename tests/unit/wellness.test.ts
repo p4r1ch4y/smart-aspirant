@@ -199,7 +199,7 @@ describe('prefs and storage parsing', () => {
 });
 
 describe('copy', () => {
-    it('has no em or en dashes and links tips to method anchors', () => {
+    it('has no em or en dashes and links tips to study technique pages', () => {
         const nudges = [
             { kind: 'eye' as const }, { kind: 'hydrate-move' as const }, { kind: 'long-sitting' as const }, { kind: 'sleep' as const },
             { kind: 'pomodoro-break' as const, longBreak: true }, { kind: 'pomodoro-break' as const, longBreak: false },
@@ -209,6 +209,6 @@ describe('copy', () => {
             const c = describeNudge(n);
             expect(`${c.title} ${c.body} ${c.primary} ${c.link?.label ?? ''}`).not.toMatch(/[–—]/);
         }
-        for (const tipId of TIP_IDS) expect(describeNudge({ kind: 'method-tip', tipId }).link?.href).toBe(`/methods#${tipId}`);
+        for (const tipId of TIP_IDS) expect(describeNudge({ kind: 'method-tip', tipId }).link?.href).toBe(`/study-techniques?tip=${tipId}`);
     });
 });

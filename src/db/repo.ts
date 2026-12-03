@@ -2,7 +2,7 @@ import { ExamPackSchema, type ExamPack } from '@/domain/exam/schema';
 import { isCatalogId, loadBuiltInPack } from '@/data/exams/catalog';
 import { parseLocalDateKey, toLocalDateKey } from '@/utils/date';
 import { requireDb, type StoredPack } from './db';
-import type { StudySession, Target, TopicProgress, TopicStatus } from './types';
+import type { StudySession, Target, TipProgress, TopicProgress, TopicStatus } from './types';
 
 const newId = () => crypto.randomUUID();
 const ACTIVE_KEY = 'activeTargetId';
@@ -158,6 +158,53 @@ export async function setTopicConfidence(examId: string, topicId: string, confid
 
 export async function listTopicProgress(examId: string): Promise<TopicProgress[]> {
     return requireDb().topicProgress.where('examId').equals(examId).filter(p => p.deletedAt === null).toArray();
+}
+
+// ---------- Study technique progress ----------
+
+export type TipProgressPatch = Partial<Pick<TipProgress, 'rating' | 'checkedSteps' | 'savedAt' | 'markedAsComplete'>>;
+
+const TIP_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const MAX_STEPS = 50;
+
+function checkTipPatch(patch: TipProgressPatch): void {
+    const { rating, checkedSteps, savedAt } = patch;
+    if (rating !== undefined && rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
+        throw new Error('Rating must be a whole number from 1 to 5.');
+    }
+    if (checkedSteps !== undefined) {
+        if (!Array.isArray(checkedSteps) || checkedSteps.length > MAX_STEPS
+            || !checkedSteps.every(i => Number.isInteger(i) && i >= 0 && i < MAX_STEPS)) {
+            throw new Error('Checklist steps must be step numbers.');
+        }
+    }
+    if (savedAt !== undefined && savedAt !== null && !Number.isFinite(savedAt)) throw new Error('Invalid saved time.');
+}
+
+export async function getTipProgress(tipId: string): Promise<TipProgress | null> {
+    const row = await requireDb().tipProgress.get(tipId);
+    return row && row.deletedAt === null ? row : null;
+}
+
+export async function listTipProgress(): Promise<TipProgress[]> {
+    return requireDb().tipProgress.filter(r => r.deletedAt === null).toArray();
+}
+
+/** Creates or updates the progress row for one technique. */
+export async function updateTipProgress(tipId: string, patch: TipProgressPatch): Promise<TipProgress> {
+    if (!TIP_ID.test(tipId)) throw new Error('Unknown technique.');
+    checkTipPatch(patch);
+    const db = requireDb();
+    return db.transaction('rw', db.tipProgress, async () => {
+        const cur = await db.tipProgress.get(tipId);
+        const base: TipProgress = cur && cur.deletedAt === null ? cur : {
+            id: tipId, tipId, rating: null, checkedSteps: [], savedAt: null, markedAsComplete: false, updatedAt: 0, deletedAt: null,
+        };
+        const next: TipProgress = { ...base, ...patch, updatedAt: Date.now(), deletedAt: null };
+        if (patch.checkedSteps) next.checkedSteps = [...new Set(patch.checkedSteps)].sort((a, b) => a - b);
+        await db.tipProgress.put(next);
+        return next;
+    });
 }
 
 // ---------- Sessions ----------

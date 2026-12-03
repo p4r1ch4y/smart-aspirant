@@ -12,6 +12,7 @@ import { NextUp } from './NextUp';
 import { NoTargets } from './NoTargets';
 import { PlanCard } from './PlanCard';
 import { QuoteOfDay } from './QuoteOfDay';
+import { TipOfDay } from './TipOfDay';
 import { Skeleton } from './Skeleton';
 import { SyllabusCard } from './SyllabusCard';
 import { TodayHeader } from './TodayHeader';
@@ -54,6 +55,7 @@ function TodayBody() {
     const loadingTargets = targets === undefined;
 
     const sections: Record<string, ReactNode> = {
+        tip: <TipOfDay dateKey={todayKey} />,
         countdowns: <Countdowns targets={targets} todayKey={todayKey} />,
         next: <NextUp task={pending} onStart={handleStart} minutes={todayMinutes} streak={streak} plannerReady={isInitialized} />,
         plan: <PlanCard tasks={todaysTasks} ready={isInitialized} />,
@@ -64,9 +66,9 @@ function TodayBody() {
     };
     const examCards = hasTargets || loadingTargets;
     const layouts: Record<1 | 2 | 3, string[][]> = {
-        1: [['countdowns', 'next', 'plan', 'syllabus', 'week', 'tools', 'quote']],
-        2: [['next', 'plan'], ['countdowns', 'syllabus', 'week', 'tools', 'quote']],
-        3: [['countdowns', 'syllabus', 'tools'], ['next', 'plan'], ['week', 'quote']],
+        1: [['countdowns', 'next', 'plan', 'syllabus', 'week', 'tools', 'tip', 'quote']],
+        2: [['next', 'plan'], ['countdowns', 'syllabus', 'week', 'tools', 'tip', 'quote']],
+        3: [['countdowns', 'syllabus', 'tools'], ['next', 'plan'], ['week', 'tip', 'quote']],
     };
     const examOnly = new Set(['countdowns', 'syllabus']);
 

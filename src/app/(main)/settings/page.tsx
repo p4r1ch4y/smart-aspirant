@@ -7,27 +7,29 @@ import ProfileSettings from '@/components/settings/ProfileSettings';
 import { WellnessSettings } from '@/components/wellness/WellnessSettings';
 import { ThemeToggle } from '@/design-kit/theme/ThemeToggle';
 import { useTheme } from '@/design-kit/theme/useTheme';
+import { setSetting } from '@/db/repo';
+import { useSetting } from '@/db/hooks';
 import { ACCENTS } from '@/design-kit/theme/themeCore';
 
 const ROUTES = [
     { name: 'Dashboard', path: '/dashboard', icon: 'dashboard', desc: 'Main overview' },
     { name: 'Focus Tracker', path: '/tracker', icon: 'timer', desc: 'Log study hours' },
     { name: 'Adaptive Schedule', path: '/adaptive-tracker', icon: 'calendar_month', desc: 'Smart planning' },
-    { name: 'Smart Methods', path: '/methods', icon: 'psychology', desc: 'Study techniques' },
+    { name: 'Study Techniques', path: '/study-techniques', icon: 'lightbulb', desc: 'Methods and tips' },
     { name: 'Resource Library', path: '/resources', icon: 'menu_book', desc: 'External materials' },
     { name: 'My Library', path: '/library', icon: 'local_library', desc: 'Personal notes' },
     { name: 'Exam Roadmap', path: '/roadmap', icon: 'map', desc: 'Syllabus tracking' },
-    { name: 'Tips & Tricks', path: '/tips', icon: 'lightbulb', desc: 'Quick advice' },
     { name: 'Video Lectures', path: '/videos', icon: 'video_library', desc: 'Curated content' },
 ];
 
 export default function SettingsPage() {
     const { accent, setAccent } = useTheme();
+    const showDaily = useSetting<boolean>('tips.showDaily', true) ?? true;
 
     return (
         <div className="max-w-4xl mx-auto space-y-10">
             <div>
-                <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">Settings</h2>
+                <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">Settings</h1>
                 <p className="text-gray-500 dark:text-gray-400 mt-2">Customize your experience and explore all features.</p>
             </div>
 
@@ -60,7 +62,7 @@ export default function SettingsPage() {
                                     className={`flex size-11 items-center justify-center rounded-full border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${accent === a.id ? 'border-text' : 'border-transparent'}`}
                                 >
                                     <span className="flex size-8 items-center justify-center rounded-full" style={{ backgroundColor: a.color }}>
-                                        {accent === a.id && <span aria-hidden="true" className="material-symbols-outlined text-white text-lg">check</span>}
+                                        {accent === a.id && <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-lg">check</span>}
                                     </span>
                                 </button>
                             ))}
@@ -73,6 +75,28 @@ export default function SettingsPage() {
             <AiKeySettings />
 
             <WellnessSettings />
+
+            <section className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm">
+                <div className="flex items-center gap-2 mb-4">
+                    <span className="material-symbols-outlined text-primary">lightbulb</span>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">Study techniques</h3>
+                </div>
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showDaily}
+                    onClick={() => void setSetting('tips.showDaily', !showDaily)}
+                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                    <span className="min-w-0">
+                        <span className="block text-base text-text">Daily study technique card on Today</span>
+                        <span className="block text-sm text-muted">One short card a day. You can dismiss it.</span>
+                    </span>
+                    <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${showDaily ? 'bg-primary' : 'bg-border'}`}>
+                        <span className={`absolute left-0.5 top-0.5 size-6 rounded-full transition-transform ${showDaily ? 'translate-x-5 bg-on-primary' : 'translate-x-0 bg-surface'}`} />
+                    </span>
+                </button>
+            </section>
 
             {/* Sitemap / Routes */}
             <section className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm">

@@ -6,9 +6,9 @@ import type { ExamPack } from '@/domain/exam/schema';
 import { toLocalDateKey } from '@/utils/date';
 import { hasIndexedDb } from './db';
 import {
-    getActiveTargetId, getPack, getSetting, listSessions, listTargets, listTopicProgress,
+    getActiveTargetId, getPack, getSetting, getTipProgress, listSessions, listTargets, listTipProgress, listTopicProgress,
 } from './repo';
-import type { StudySession, Target, TopicProgress } from './types';
+import type { StudySession, Target, TipProgress, TopicProgress } from './types';
 
 // ---------- Storage health ----------
 // A failed read used to look like "still loading" forever. Live queries still yield
@@ -121,4 +121,15 @@ export function useStreak(): number | undefined {
 export function useSetting<T>(key: string, fallback: T): T | undefined {
     // fallback is read at call time only; callers should pass a stable value.
     return useLive(() => getSetting<T>(key, fallback), [key]);
+}
+
+/** Progress for one study technique: null when untouched, undefined while loading. */
+export function useTipProgress(tipId: string | null | undefined): TipProgress | null | undefined {
+    return useLive(async () => (tipId ? getTipProgress(tipId) : null), [tipId]);
+}
+
+/** Every technique's progress keyed by tip id. */
+export function useAllTipProgress(): Map<string, TipProgress> | undefined {
+    const rows = useLive(listTipProgress, []);
+    return useMemo(() => (rows ? new Map(rows.map(r => [r.tipId, r])) : undefined), [rows]);
 }

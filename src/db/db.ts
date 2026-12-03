@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { ExamPack } from '@/domain/exam/schema';
-import type { SettingRecord, StudySession, Target, TopicProgress } from './types';
+import type { SettingRecord, StudySession, Target, TopicProgress, TipProgress } from './types';
 
 export type StoredPack = ExamPack & { updatedAt: number; deletedAt: number | null };
 
@@ -10,6 +10,7 @@ export class AspirantDB extends Dexie {
     sessions!: EntityTable<StudySession, 'id'>;
     examPacks!: EntityTable<StoredPack, 'id'>;
     settings!: EntityTable<SettingRecord, 'key'>;
+    tipProgress!: EntityTable<TipProgress, 'id'>;
 
     constructor(name = 'smart-aspirant') {
         super(name);
@@ -19,6 +20,11 @@ export class AspirantDB extends Dexie {
             sessions: 'id, dateKey, examId, startedAt, deletedAt',
             examPacks: 'id, family, origin',
             settings: 'key',
+        });
+        // v2: per-technique progress for the Study Techniques screen. Declared as its own version
+        // so existing browsers upgrade explicitly (Dexie 4 would otherwise patch it with a warning).
+        this.version(2).stores({
+            tipProgress: 'id',
         });
     }
 }
