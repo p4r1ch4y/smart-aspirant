@@ -61,7 +61,8 @@ export function Sheet({ open, onClose, title, children, className }: SheetProps)
                 if (e.target === e.currentTarget) onClose();
             }}
             className={cx(
-                'fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none overflow-hidden bg-transparent p-0 text-text',
+                // overflow-clip, not hidden: a hidden box can still be scrolled by focus() while the panel animates in.
+                'fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none overflow-clip bg-transparent p-0 text-text',
                 'backdrop:bg-black/50',
                 'sm:inset-0 sm:m-auto sm:h-fit sm:max-w-lg',
             )}

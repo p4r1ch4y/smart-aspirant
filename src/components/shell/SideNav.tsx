@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTracker } from '@/context/TrackerContext';
 import { Button, FOCUS_RING, Icon, cx } from '@/design-kit/ui';
-import { APP_NAME, PRIMARY_ITEMS, SECONDARY_ITEMS, isItemActive, type NavItem } from './navConfig';
+import { APP_NAME, PRIMARY_ITEMS, SECONDARY_SECTIONS, isItemActive, type NavItem } from './navConfig';
 
 function SideLink({ item, pathname }: { item: NavItem; pathname: string | null }) {
     const active = isItemActive(pathname, item);
@@ -40,13 +40,22 @@ export function SideNav({ onLogout }: { onLogout: () => void }) {
                     <p className="text-xs text-muted">Exam prep</p>
                 </div>
             </div>
-            <nav aria-label="Primary" className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
+            <nav aria-label="Main" className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
                 {PRIMARY_ITEMS.map((item) => (
                     <SideLink key={item.id} item={item} pathname={pathname} />
                 ))}
-                <p className="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-muted">More</p>
-                {SECONDARY_ITEMS.map((item) => (
-                    <SideLink key={item.id} item={item} pathname={pathname} />
+                {SECONDARY_SECTIONS.map((section) => (
+                    <div key={section.id} role="group" aria-labelledby={`side-${section.id}`} className="space-y-1">
+                        <p
+                            id={`side-${section.id}`}
+                            className="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-muted"
+                        >
+                            {section.label}
+                        </p>
+                        {section.items.map((item) => (
+                            <SideLink key={item.id} item={item} pathname={pathname} />
+                        ))}
+                    </div>
                 ))}
             </nav>
             <div className="space-y-2 border-t border-border p-4">

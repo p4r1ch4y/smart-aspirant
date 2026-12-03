@@ -11,6 +11,8 @@ export interface StudyTip {
   estimatedTimeToMastery: number;
   source: string;
   relatedFeatures: string[];
+  /** Optional shortcut shown on the technique's page, e.g. to the setting it relies on. */
+  action?: { label: string; href: string; icon: string };
   examRelevance: string;
   tags: string[];
 }
@@ -562,6 +564,62 @@ Go back to your source, fill the gap, and explain again until the explanation is
     relatedFeatures: ['library'],
     examRelevance: 'All exams: concepts, essays and interview preparation',
     tags: ['understanding', 'explaining', 'concepts', 'revision']
+  },
+  {
+    id: 'pareto',
+    title: 'The Pareto principle (80/20)',
+    summary: 'Give your best hours to the topics that carry the most marks.',
+    fullContent: `Not every topic is worth the same in the exam. The Pareto principle, often called the 80/20 rule, suggests that a small share of topics brings a large share of the marks.
+
+Use the official syllabus and previous year papers to see which topics are asked most often. Study those first, in your freshest hours, and cover the rest in shorter revision blocks. It is a rule of thumb, not an exact ratio: the point is to spend your effort where the questions are.`,
+    category: 'strategy',
+    difficulty: 'beginner',
+    benefits: [
+      'Puts your effort where the marks are',
+      'Makes a long syllabus feel manageable',
+      'Gives a clear order for revision'
+    ],
+    implementationGuide: `List the topics in your exam syllabus. Go through previous year papers and mark the topics that come up most often. Study those first, in the hours when you think best, and keep shorter revision blocks for the rest.`,
+    checklist: [
+      'List the topics in your exam syllabus',
+      'Mark the ones that appear most often in previous papers',
+      'Study those first, in your freshest hours',
+      'Cover the rest in shorter revision blocks'
+    ],
+    estimatedTimeToMastery: 7,
+    source: 'Named after the economist Vilfredo Pareto',
+    relatedFeatures: ['syllabus', 'planner'],
+    action: { label: 'Review syllabus topics', href: '/syllabus', icon: 'menu_book' },
+    examRelevance: 'All exams: deciding what to study first',
+    tags: ['priorities', 'syllabus', 'previous papers', 'planning']
+  },
+  {
+    id: 'twenty-twenty-twenty',
+    title: 'The 20-20-20 eye rule',
+    summary: 'Every 20 minutes on a screen, look 20 feet away for 20 seconds.',
+    fullContent: `A common eye-care guideline for long screen sessions. Every 20 minutes of screen time, pause and look at something about 20 feet (6 metres) away for at least 20 seconds. Blink fully a few times, then carry on.
+
+Smart Aspirant can remind you gently. You can turn eye-break reminders on or off in Settings, under Study wellness.`,
+    category: 'wellbeing',
+    difficulty: 'beginner',
+    benefits: [
+      'Gives your eyes regular short breaks',
+      'Fits into any study session',
+      'Works alongside Focus sessions'
+    ],
+    implementationGuide: `Every 20 minutes of screen time, pause. Look at something about 20 feet (6 metres) away for at least 20 seconds. Blink fully a few times, then carry on. Turn on eye-break reminders in Settings if you want a gentle prompt.`,
+    checklist: [
+      'Pause after every 20 minutes of screen time',
+      'Look at something about 20 feet (6 metres) away',
+      'Keep looking for at least 20 seconds',
+      'Blink fully a few times, then carry on'
+    ],
+    estimatedTimeToMastery: 3,
+    source: 'A common eye-care guideline for screen use',
+    relatedFeatures: ['wellness', 'focus'],
+    action: { label: 'Configure eye breaks', href: '/settings#wellness', icon: 'tune' },
+    examRelevance: 'All exams: long screen-based study days',
+    tags: ['eyes', 'breaks', 'screen time', 'wellbeing']
   },
   {
     id: 'hundred-wants',

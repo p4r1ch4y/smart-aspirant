@@ -54,7 +54,7 @@ export function ExamSwitcher() {
     if (!target) {
         return (
             <Link href="/welcome" className={`inline-flex min-h-11 items-center rounded-full ${FOCUS_RING}`}>
-                <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary bg-primary/15 px-4 text-sm font-medium text-primary">
+                <span className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-primary bg-primary/15 px-4 text-sm font-medium text-primary">
                     <Icon name="add" className="text-xl" />
                     Add your exam
                 </span>

@@ -1,3 +1,4 @@
+import { computeStreak } from '@/db/hooks';
 import { daysBetweenKeys, parseLocalDateKey, toLocalDateKey } from '@/utils/date';
 
 export function greetingFor(hour: number): string {
@@ -71,14 +72,18 @@ export function dayLabel(key: string): string {
  */
 export function weeklyMinutes(
     todayKey: string,
-    sessions: ReadonlyArray<{ dateKey: string; minutes: number }>,
+    sessions: ReadonlyArray<{ dateKey: string; minutes: number; source?: string }>,
     plans: ReadonlyArray<MinimalPlan | null | undefined>,
     count = 7,
 ): DayMinutes[] {
     const keys = lastDayKeys(todayKey, count);
     const totals = new Map<string, number>(keys.map(k => [k, 0]));
+    const plannerSessionDays = new Set<string>();
     for (const s of sessions) {
-        if (totals.has(s.dateKey) && Number.isFinite(s.minutes)) totals.set(s.dateKey, totals.get(s.dateKey)! + s.minutes);
+        if (totals.has(s.dateKey) && Number.isFinite(s.minutes)) {
+            totals.set(s.dateKey, totals.get(s.dateKey)! + s.minutes);
+            if (s.source === 'planner') plannerSessionDays.add(s.dateKey);
+        }
     }
     const seen = new Set<string>();
     // Later entries win, so callers pass [...history, currentDayPlan].
@@ -86,13 +91,40 @@ export function weeklyMinutes(
         const key = planDayKey(plan);
         if (!plan || !key || seen.has(key)) continue;
         seen.add(key);
-        if (!totals.has(key)) continue;
+        if (!totals.has(key) || plannerSessionDays.has(key)) continue;
         const mins = plan.tasks
             .filter(t => t.status === 'COMPLETED' && Number.isFinite(t.durationMinutes))
             .reduce((sum, t) => sum + t.durationMinutes, 0);
         totals.set(key, totals.get(key)! + mins);
     }
     return keys.map(key => ({ key, minutes: totals.get(key) ?? 0, isToday: key === todayKey, label: dayLabel(key) }));
+}
+
+/** Today's total study minutes across Focus sessions and completed Planner tasks (without double-counting). */
+export function unifiedTodayMinutes(
+    todayKey: string,
+    sessions: ReadonlyArray<{ dateKey: string; minutes: number; source?: string }>,
+    plans: ReadonlyArray<MinimalPlan | null | undefined>,
+): number {
+    return weeklyMinutes(todayKey, sessions, plans, 1)[0]?.minutes ?? 0;
+}
+
+/** Unified streak across Focus sessions (>= 1 min) and Planner days with completed tasks. */
+export function unifiedStreak(
+    todayKey: string,
+    sessions: ReadonlyArray<{ dateKey: string; minutes: number }>,
+    plans: ReadonlyArray<MinimalPlan | null | undefined>,
+): number {
+    const active = new Set<string>();
+    for (const s of sessions) {
+        if (s.minutes >= 1 && s.dateKey <= todayKey) active.add(s.dateKey);
+    }
+    for (const plan of plans) {
+        const key = planDayKey(plan);
+        if (!plan || !key || key > todayKey) continue;
+        if (plan.tasks.some(t => t.status === 'COMPLETED')) active.add(key);
+    }
+    return computeStreak(active, todayKey);
 }
 
 /** Bar height percent (0 for empty days; at least 6 for non-empty so it stays visible). */

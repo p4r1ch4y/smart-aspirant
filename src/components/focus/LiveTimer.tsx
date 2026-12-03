@@ -6,8 +6,6 @@ import { useNow } from './hooks';
 import { displaySeconds, formatClock, isPaused, remainingMs, ringFraction, type TimerState } from './timer';
 import { TimerRing } from './TimerRing';
 
-const TITLE_SEP = ' | ';
-
 /** Mirrors the running timer into document.title, at most once per second. No sound. */
 function useTimerTitle(timer: TimerState | null, running: boolean) {
     useEffect(() => {
@@ -17,7 +15,7 @@ function useTimerTitle(timer: TimerState | null, running: boolean) {
             const now = Date.now();
             const next = remainingMs(timer, now) === 0
                 ? 'Time is up - Focus'
-                : `${formatClock(displaySeconds(timer, now))} - Focus${TITLE_SEP}${original}`;
+                : `${formatClock(displaySeconds(timer, now))} - ${original}`;
             if (document.title !== next) document.title = next;
         };
         update();

@@ -2,10 +2,12 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { Button, Segmented, Sheet, cx, FOCUS_RING, useToast } from '@/design-kit/ui';
-import { setTopicConfidence, setTopicStatus, useTopicProgress } from '@/db';
+import { markTopicReviewed, removeCustomTopicFromExam, setTopicConfidence, setTopicStatus, useTopicProgress } from '@/db';
 import type { TopicStatus } from '@/db/types';
+import { isReviewDue, nextReviewDate } from '@/domain/exam/revision';
 import type { ExamPack } from '@/domain/exam/schema';
 import type { FlatTopic } from '@/domain/exam/selectors';
+import { formatDateKey } from '@/domain/planner/profileBridge';
 import { toLocalDateKey } from '@/utils/date';
 import { copyToClipboard, downloadTextFile, openExternal } from './browser';
 import {
@@ -25,17 +27,20 @@ export interface StudyTopicSheetProps {
 export function StudyTopicSheet({ open, onClose, pack, item }: StudyTopicSheetProps) {
     return (
         <Sheet open={open && item !== null} onClose={onClose} title="Study this topic">
-            {item ? <SheetBody pack={pack} item={item} /> : null}
+            {item ? <SheetBody pack={pack} item={item} onClose={onClose} /> : null}
         </Sheet>
     );
 }
 
-function SheetBody({ pack, item }: { pack: ExamPack; item: FlatTopic }) {
+function SheetBody({ pack, item, onClose }: { pack: ExamPack; item: FlatTopic; onClose: () => void }) {
     const toast = useToast();
     const progress = useTopicProgress(pack.id);
     const row = progress?.get(item.topic.id);
     const status: TopicStatus = row?.status ?? 'not-started';
     const confidence = row?.confidence ?? null;
+    const todayKey = toLocalDateKey();
+    const reviewDue = isReviewDue(row, todayKey);
+    const isCustomTopic = item.topic.id.startsWith('custom-');
     const ctx = useMemo(() => buildTopicContext(pack, item), [pack, item]);
     const prompt = useMemo(() => buildGeminiPrompt(ctx), [ctx]);
     const [manualCopy, setManualCopy] = useState(false);
@@ -112,6 +117,28 @@ function SheetBody({ pack, item }: { pack: ExamPack; item: FlatTopic }) {
                     ))}
                 </div>
                 <p className="text-xs text-muted">1 is shaky, 5 is mastered. Tap the selected number again to clear it.</p>
+                {status === 'done' ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-surface-2 px-3 py-2">
+                        <span className="text-sm text-text">
+                            {reviewDue
+                                ? 'Spaced review due today'
+                                : row?.reviewOn
+                                  ? `Next review: ${formatDateKey(row.reviewOn)}`
+                                  : 'Schedule spaced repetition'}
+                        </span>
+                        <Button
+                            variant={reviewDue ? 'primary' : 'secondary'}
+                            icon="event_repeat"
+                            onClick={() =>
+                                void markTopicReviewed(pack.id, item.topic.id, todayKey, confidence)
+                                    .then(() => toast.show(`Next review scheduled for ${formatDateKey(nextReviewDate(todayKey, confidence))}.`, 'success'))
+                                    .catch(fail)
+                            }
+                        >
+                            Mark reviewed
+                        </Button>
+                    </div>
+                ) : null}
             </section>
 
             <section aria-label="Learn" className="space-y-2">
@@ -138,6 +165,23 @@ function SheetBody({ pack, item }: { pack: ExamPack; item: FlatTopic }) {
                 <p className="text-xs text-muted">
                     Gemini and NotebookLM open in a new tab. Only the syllabus text above is shared, and only when you paste or upload it.
                 </p>
+                {isCustomTopic ? (
+                    <Button
+                        variant="ghost"
+                        icon="delete"
+                        className="w-full text-danger"
+                        onClick={() =>
+                            void removeCustomTopicFromExam(pack.id, item.topic.id)
+                                .then(() => {
+                                    toast.show('Custom topic removed.', 'info');
+                                    onClose();
+                                })
+                                .catch(fail)
+                        }
+                    >
+                        Remove custom topic
+                    </Button>
+                ) : null}
             </section>
         </div>
     );

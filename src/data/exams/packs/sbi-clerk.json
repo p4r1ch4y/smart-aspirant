@@ -25,7 +25,84 @@
             {
               "id": "english-language",
               "name": "English Language",
-              "topics": []
+              "topics": [
+                {
+                  "id": "reading-comprehension",
+                  "name": "Reading Comprehension",
+                  "tags": [
+                    "english.reading-comprehension"
+                  ],
+                  "subtopics": [
+                    "Inference, main idea and tone",
+                    "Vocabulary in context"
+                  ]
+                },
+                {
+                  "id": "cloze-test",
+                  "name": "Cloze Test",
+                  "tags": [
+                    "english.cloze-test"
+                  ],
+                  "subtopics": [
+                    "Contextual word choice and connectors"
+                  ]
+                },
+                {
+                  "id": "error-spotting",
+                  "name": "Error Spotting",
+                  "tags": [
+                    "english.error-spotting"
+                  ],
+                  "subtopics": [
+                    "Subject-verb agreement, tenses, modifiers and prepositions"
+                  ]
+                },
+                {
+                  "id": "sentence-improvement",
+                  "name": "Sentence Improvement and Phrase Replacement",
+                  "tags": [
+                    "english.sentence-improvement"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "fill-in-the-blanks",
+                  "name": "Fill in the Blanks",
+                  "tags": [
+                    "english.fill-blanks"
+                  ],
+                  "subtopics": [
+                    "Single, double and multi-blank fillers"
+                  ]
+                },
+                {
+                  "id": "para-jumbles",
+                  "name": "Para Jumbles and Sentence Rearrangement",
+                  "tags": [
+                    "english.para-jumbles"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "vocabulary",
+                  "name": "Vocabulary (Synonyms, Antonyms and Idioms)",
+                  "tags": [
+                    "english.vocabulary",
+                    "english.idioms"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "grammar",
+                  "name": "Grammar Fundamentals",
+                  "tags": [
+                    "english.grammar"
+                  ],
+                  "subtopics": [
+                    "Parts of speech, voice, narration and conditionals"
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -42,7 +119,122 @@
             {
               "id": "numerical-ability",
               "name": "Numerical Ability",
-              "topics": []
+              "topics": [
+                {
+                  "id": "simplification",
+                  "name": "Simplification and Approximation",
+                  "tags": [
+                    "quant.simplification"
+                  ],
+                  "subtopics": [
+                    "BODMAS, squares, cubes and percentage fractions"
+                  ]
+                },
+                {
+                  "id": "number-series",
+                  "name": "Number Series (Missing and Wrong)",
+                  "tags": [
+                    "quant.number-series"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "quadratic-equations",
+                  "name": "Quadratic Equations and Inequalities",
+                  "tags": [
+                    "quant.quadratic-equations"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "percentage",
+                  "name": "Percentage",
+                  "tags": [
+                    "quant.percentage"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "ratio-proportion",
+                  "name": "Ratio, Proportion and Partnership",
+                  "tags": [
+                    "quant.ratio-proportion"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "average",
+                  "name": "Average and Ages",
+                  "tags": [
+                    "quant.average"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "profit-loss",
+                  "name": "Profit, Loss and Discount",
+                  "tags": [
+                    "quant.profit-loss"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "interest",
+                  "name": "Simple and Compound Interest",
+                  "tags": [
+                    "quant.interest"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-work",
+                  "name": "Time, Work and Pipes",
+                  "tags": [
+                    "quant.time-work"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-speed-distance",
+                  "name": "Time, Speed, Distance, Boats and Trains",
+                  "tags": [
+                    "quant.time-speed-distance"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "mixture-alligation",
+                  "name": "Mixture and Alligation",
+                  "tags": [
+                    "quant.mixture-alligation"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "mensuration",
+                  "name": "Mensuration (2D and 3D)",
+                  "tags": [
+                    "quant.mensuration"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "probability",
+                  "name": "Permutation, Combination and Probability",
+                  "tags": [
+                    "quant.probability"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "data-interpretation",
+                  "name": "Data Interpretation (Tables, Bar, Line and Pie)",
+                  "tags": [
+                    "quant.data-interpretation"
+                  ],
+                  "subtopics": []
+                }
+              ]
             }
           ]
         },
@@ -59,7 +251,84 @@
             {
               "id": "reasoning-ability",
               "name": "Reasoning Ability",
-              "topics": []
+              "topics": [
+                {
+                  "id": "seating-arrangement",
+                  "name": "Seating Arrangement (Linear and Circular)",
+                  "tags": [
+                    "reasoning.seating-arrangement"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "puzzles",
+                  "name": "Puzzles (Floor, Box, Scheduling and Comparison)",
+                  "tags": [
+                    "reasoning.puzzles"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "syllogism",
+                  "name": "Syllogism",
+                  "tags": [
+                    "reasoning.syllogism"
+                  ],
+                  "subtopics": [
+                    "Only, only a few and possibility cases"
+                  ]
+                },
+                {
+                  "id": "inequality",
+                  "name": "Inequality (Direct and Coded)",
+                  "tags": [
+                    "reasoning.inequality"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "coding-decoding",
+                  "name": "Coding-Decoding",
+                  "tags": [
+                    "reasoning.coding-decoding"
+                  ],
+                  "subtopics": [
+                    "Letter-number, Chinese and conditional coding"
+                  ]
+                },
+                {
+                  "id": "blood-relations",
+                  "name": "Blood Relations",
+                  "tags": [
+                    "reasoning.blood-relations"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "direction-sense",
+                  "name": "Direction Sense",
+                  "tags": [
+                    "reasoning.direction-sense"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "order-ranking",
+                  "name": "Order and Ranking",
+                  "tags": [
+                    "reasoning.order-ranking"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "alphanumeric-series",
+                  "name": "Alphanumeric and Miscellaneous Series",
+                  "tags": [
+                    "reasoning.series"
+                  ],
+                  "subtopics": []
+                }
+              ]
             }
           ]
         }
@@ -83,7 +352,57 @@
             {
               "id": "general-financial-awareness",
               "name": "General/ Financial Awareness",
-              "topics": []
+              "topics": [
+                {
+                  "id": "current-affairs",
+                  "name": "Current Affairs (National, International and Summits)",
+                  "tags": [
+                    "ga.current-affairs"
+                  ],
+                  "subtopics": [
+                    "Last 6 months news, MoUs, indices and appointments"
+                  ]
+                },
+                {
+                  "id": "banking-awareness",
+                  "name": "Banking Awareness and RBI Circulars",
+                  "tags": [
+                    "ga.banking-awareness"
+                  ],
+                  "subtopics": [
+                    "Monetary policy, repo/CRR/SLR, NPAs, Basel norms and payment systems"
+                  ]
+                },
+                {
+                  "id": "financial-awareness",
+                  "name": "Financial and Economic Awareness",
+                  "tags": [
+                    "ga.financial-awareness"
+                  ],
+                  "subtopics": [
+                    "Money & capital markets, SEBI, Union Budget and Economic Survey"
+                  ]
+                },
+                {
+                  "id": "government-schemes",
+                  "name": "Government Schemes and Financial Inclusion",
+                  "tags": [
+                    "ga.schemes"
+                  ],
+                  "subtopics": [
+                    "PMJDY, PMJJBY, PMSBY, APY and priority sector lending"
+                  ]
+                },
+                {
+                  "id": "static-gk",
+                  "name": "Static GK (Bank HQs, Parks, Awards and Currencies)",
+                  "tags": [
+                    "ga.static-gk",
+                    "ga.awards-honours"
+                  ],
+                  "subtopics": []
+                }
+              ]
             }
           ]
         },
@@ -100,7 +419,84 @@
             {
               "id": "general-english",
               "name": "General English",
-              "topics": []
+              "topics": [
+                {
+                  "id": "reading-comprehension",
+                  "name": "Reading Comprehension",
+                  "tags": [
+                    "english.reading-comprehension"
+                  ],
+                  "subtopics": [
+                    "Inference, main idea and tone",
+                    "Vocabulary in context"
+                  ]
+                },
+                {
+                  "id": "cloze-test",
+                  "name": "Cloze Test",
+                  "tags": [
+                    "english.cloze-test"
+                  ],
+                  "subtopics": [
+                    "Contextual word choice and connectors"
+                  ]
+                },
+                {
+                  "id": "error-spotting",
+                  "name": "Error Spotting",
+                  "tags": [
+                    "english.error-spotting"
+                  ],
+                  "subtopics": [
+                    "Subject-verb agreement, tenses, modifiers and prepositions"
+                  ]
+                },
+                {
+                  "id": "sentence-improvement",
+                  "name": "Sentence Improvement and Phrase Replacement",
+                  "tags": [
+                    "english.sentence-improvement"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "fill-in-the-blanks",
+                  "name": "Fill in the Blanks",
+                  "tags": [
+                    "english.fill-blanks"
+                  ],
+                  "subtopics": [
+                    "Single, double and multi-blank fillers"
+                  ]
+                },
+                {
+                  "id": "para-jumbles",
+                  "name": "Para Jumbles and Sentence Rearrangement",
+                  "tags": [
+                    "english.para-jumbles"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "vocabulary",
+                  "name": "Vocabulary (Synonyms, Antonyms and Idioms)",
+                  "tags": [
+                    "english.vocabulary",
+                    "english.idioms"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "grammar",
+                  "name": "Grammar Fundamentals",
+                  "tags": [
+                    "english.grammar"
+                  ],
+                  "subtopics": [
+                    "Parts of speech, voice, narration and conditionals"
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -117,7 +513,122 @@
             {
               "id": "quantitative-aptitude",
               "name": "Quantitative Aptitude",
-              "topics": []
+              "topics": [
+                {
+                  "id": "simplification",
+                  "name": "Simplification and Approximation",
+                  "tags": [
+                    "quant.simplification"
+                  ],
+                  "subtopics": [
+                    "BODMAS, squares, cubes and percentage fractions"
+                  ]
+                },
+                {
+                  "id": "number-series",
+                  "name": "Number Series (Missing and Wrong)",
+                  "tags": [
+                    "quant.number-series"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "quadratic-equations",
+                  "name": "Quadratic Equations and Inequalities",
+                  "tags": [
+                    "quant.quadratic-equations"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "percentage",
+                  "name": "Percentage",
+                  "tags": [
+                    "quant.percentage"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "ratio-proportion",
+                  "name": "Ratio, Proportion and Partnership",
+                  "tags": [
+                    "quant.ratio-proportion"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "average",
+                  "name": "Average and Ages",
+                  "tags": [
+                    "quant.average"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "profit-loss",
+                  "name": "Profit, Loss and Discount",
+                  "tags": [
+                    "quant.profit-loss"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "interest",
+                  "name": "Simple and Compound Interest",
+                  "tags": [
+                    "quant.interest"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-work",
+                  "name": "Time, Work and Pipes",
+                  "tags": [
+                    "quant.time-work"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "time-speed-distance",
+                  "name": "Time, Speed, Distance, Boats and Trains",
+                  "tags": [
+                    "quant.time-speed-distance"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "mixture-alligation",
+                  "name": "Mixture and Alligation",
+                  "tags": [
+                    "quant.mixture-alligation"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "mensuration",
+                  "name": "Mensuration (2D and 3D)",
+                  "tags": [
+                    "quant.mensuration"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "probability",
+                  "name": "Permutation, Combination and Probability",
+                  "tags": [
+                    "quant.probability"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "data-interpretation",
+                  "name": "Data Interpretation (Tables, Bar, Line and Pie)",
+                  "tags": [
+                    "quant.data-interpretation"
+                  ],
+                  "subtopics": []
+                }
+              ]
             }
           ]
         },
@@ -134,7 +645,119 @@
             {
               "id": "reasoning-ability-and-computer-aptitude",
               "name": "Reasoning Ability and Computer Aptitude",
-              "topics": []
+              "topics": [
+                {
+                  "id": "seating-arrangement",
+                  "name": "Seating Arrangement (Linear and Circular)",
+                  "tags": [
+                    "reasoning.seating-arrangement"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "puzzles",
+                  "name": "Puzzles (Floor, Box, Scheduling and Comparison)",
+                  "tags": [
+                    "reasoning.puzzles"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "syllogism",
+                  "name": "Syllogism",
+                  "tags": [
+                    "reasoning.syllogism"
+                  ],
+                  "subtopics": [
+                    "Only, only a few and possibility cases"
+                  ]
+                },
+                {
+                  "id": "inequality",
+                  "name": "Inequality (Direct and Coded)",
+                  "tags": [
+                    "reasoning.inequality"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "coding-decoding",
+                  "name": "Coding-Decoding",
+                  "tags": [
+                    "reasoning.coding-decoding"
+                  ],
+                  "subtopics": [
+                    "Letter-number, Chinese and conditional coding"
+                  ]
+                },
+                {
+                  "id": "blood-relations",
+                  "name": "Blood Relations",
+                  "tags": [
+                    "reasoning.blood-relations"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "direction-sense",
+                  "name": "Direction Sense",
+                  "tags": [
+                    "reasoning.direction-sense"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "order-ranking",
+                  "name": "Order and Ranking",
+                  "tags": [
+                    "reasoning.order-ranking"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "alphanumeric-series",
+                  "name": "Alphanumeric and Miscellaneous Series",
+                  "tags": [
+                    "reasoning.series"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "input-output",
+                  "name": "Machine Input-Output",
+                  "tags": [
+                    "reasoning.input-output"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "data-sufficiency",
+                  "name": "Data Sufficiency",
+                  "tags": [
+                    "reasoning.data-sufficiency"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "critical-reasoning",
+                  "name": "Critical Reasoning (Assumptions, Conclusions, Courses of Action)",
+                  "tags": [
+                    "reasoning.statement-conclusion"
+                  ],
+                  "subtopics": []
+                },
+                {
+                  "id": "computer-aptitude",
+                  "name": "Computer Aptitude and Basics",
+                  "tags": [
+                    "computer.awareness",
+                    "computer.knowledge"
+                  ],
+                  "subtopics": [
+                    "Flowcharts, binary/logic gates, networking and shortcuts"
+                  ]
+                }
+              ]
             }
           ]
         }

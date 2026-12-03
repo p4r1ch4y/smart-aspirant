@@ -1,3 +1,5 @@
+import type { TopicProgress } from '@/db/types';
+import { isReviewDue } from '@/domain/exam/revision';
 import type { Paper, Subject, Topic } from '@/domain/exam/schema';
 
 /** True when the query matches the topic name or any subtopic (case-insensitive). */
@@ -26,18 +28,31 @@ export interface ViewPaper {
     topicIds: string[];
 }
 
-/** Applies the search and shared filters to one paper. */
+/** Applies the search, shared, and review-due filters to one paper. */
 export function viewPaper(
     paper: Paper,
-    opts: { query: string; sharedOnly: boolean; shared: ReadonlyMap<string, string[]>; examId: string },
+    opts: {
+        query: string;
+        sharedOnly: boolean;
+        shared: ReadonlyMap<string, string[]>;
+        examId: string;
+        reviewOnly?: boolean;
+        progress?: ReadonlyMap<string, TopicProgress>;
+        todayKey?: string;
+    },
 ): ViewPaper {
-    const filtering = opts.query.trim() !== '' || opts.sharedOnly;
+    const filtering = opts.query.trim() !== '' || opts.sharedOnly || Boolean(opts.reviewOnly);
     const subjects: ViewSubject[] = [];
     const ids = new Set<string>();
     for (const subject of paper.subjects) {
-        const topics = subject.topics.filter(
-            t => topicMatches(t, opts.query) && (!opts.sharedOnly || otherExamsFor(t, opts.shared, opts.examId).length > 0),
-        );
+        const topics = subject.topics.filter(t => {
+            if (!topicMatches(t, opts.query)) return false;
+            if (opts.sharedOnly && otherExamsFor(t, opts.shared, opts.examId).length === 0) return false;
+            if (opts.reviewOnly && opts.progress && opts.todayKey) {
+                if (!isReviewDue(opts.progress.get(t.id), opts.todayKey)) return false;
+            }
+            return true;
+        });
         // Without filters keep topic-less subjects so section names stay visible.
         if (topics.length > 0 || !filtering) subjects.push({ subject, topics });
         for (const t of topics) ids.add(t.id);

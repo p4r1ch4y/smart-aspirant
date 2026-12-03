@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/utils/zod';
 import { TaskStatus } from '@/types/tracker';
 
 // Zod schemas for the saved/imported tracker state (AppState in src/types/tracker.ts).

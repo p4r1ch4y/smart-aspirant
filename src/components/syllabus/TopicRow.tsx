@@ -5,7 +5,9 @@ import { ConfidenceDots, STATUS_META } from '@/components/handoff';
 import { FOCUS_RING, Icon, cx, useToast } from '@/design-kit/ui';
 import { setTopicStatus } from '@/db';
 import type { TopicProgress } from '@/db/types';
+import { isReviewDue } from '@/domain/exam/revision';
 import type { Topic } from '@/domain/exam/schema';
+import { toLocalDateKey } from '@/utils/date';
 
 export interface TopicRowProps {
     examId: string;
@@ -21,6 +23,7 @@ export function TopicRow({ examId, topic, progress, sharedWith, onOpen }: TopicR
     const [expanded, setExpanded] = useState(false);
     const status = progress?.status ?? 'not-started';
     const meta = STATUS_META[status];
+    const reviewDue = isReviewDue(progress, toLocalDateKey());
     const subtopicText = topic.subtopics.join('; ');
     const canExpand = subtopicText.length > 70;
 
@@ -49,9 +52,14 @@ export function TopicRow({ examId, topic, progress, sharedWith, onOpen }: TopicR
                 {subtopicText ? (
                     <span className={cx('block text-sm text-muted', expanded ? '' : 'truncate')}>{subtopicText}</span>
                 ) : null}
-                {progress?.confidence || sharedWith.length > 0 ? (
+                {progress?.confidence || sharedWith.length > 0 || reviewDue ? (
                     <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                         <ConfidenceDots value={progress?.confidence} />
+                        {reviewDue ? (
+                            <span className="rounded-full bg-warning/15 px-2 py-0.5 font-semibold text-warning">
+                                Review due
+                            </span>
+                        ) : null}
                         {sharedWith.length > 0 ? <span>Also in {sharedWith.join(', ')}</span> : null}
                     </span>
                 ) : null}

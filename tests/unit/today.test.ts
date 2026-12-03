@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-    barPercent, dayLabel, daysLeft, firstName, formatMinutes, greetingFor, lastDayKeys, pickByDay, planDayKey, weeklyMinutes,
+    barPercent, dayLabel, daysLeft, firstName, formatMinutes, greetingFor, lastDayKeys, pickByDay, planDayKey,
+    unifiedStreak, unifiedTodayMinutes, weeklyMinutes,
 } from '@/components/today/helpers';
 
 describe('today helpers', () => {
@@ -82,5 +83,18 @@ describe('today helpers', () => {
         expect(pickByDay(items, new Date(2026, 0, 2))).toBe('b');
         expect(pickByDay(items, new Date(2026, 0, 4))).toBe('a');
         expect(pickByDay([], new Date())).toBeNull();
+    });
+
+    it('unifies today minutes and streak across Focus sessions and Planner tasks without double-counting', () => {
+        const plans = [
+            { id: '2026-11-30', tasks: [{ status: 'COMPLETED', durationMinutes: 30 }] },
+            { id: '2026-12-01', tasks: [{ status: 'COMPLETED', durationMinutes: 45 }] },
+        ];
+        const sessions = [
+            { dateKey: '2026-12-01', minutes: 45, source: 'planner' },
+            { dateKey: '2026-12-01', minutes: 25, source: 'timer' },
+        ];
+        expect(unifiedTodayMinutes('2026-12-01', sessions, plans)).toBe(70);
+        expect(unifiedStreak('2026-12-01', sessions, plans)).toBe(2);
     });
 });

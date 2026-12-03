@@ -97,6 +97,11 @@ function TipDetail({ tip, onClose }: { tip: StudyTip; onClose: () => void }) {
                             Try it in Focus
                         </Button>
                     ) : null}
+                    {tip.action ? (
+                        <Button href={tip.action.href} variant="secondary" icon={tip.action.icon}>
+                            {tip.action.label}
+                        </Button>
+                    ) : null}
                 </div>
 
                 <div className="max-w-3xl space-y-6 text-text">
@@ -266,7 +271,7 @@ export function StudyTechniquesScreen() {
     return (
         <div className="space-y-5">
             <div>
-                <h1 className="text-3xl font-extrabold lg:text-4xl">Study Techniques</h1>
+                <h1 className="text-3xl font-extrabold lg:text-4xl">Study techniques</h1>
                 <p className="mt-1 text-base text-muted">Learning methods you can try for any exam. Pick one and test it for a week.</p>
             </div>
 

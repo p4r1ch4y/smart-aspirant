@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getPack } from '@/db';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { getPack, hasIndexedDb } from '@/db';
 import type { Target } from '@/db/types';
 import type { ExamPack } from '@/domain/exam/schema';
 
@@ -13,27 +13,25 @@ export interface TargetPackState {
 
 const EMPTY: TargetPackState = { packs: new Map(), missing: new Set() };
 
-/** Loads the pack of every target, and reports which ones have no pack. */
+/**
+ * Loads the pack of every target reactively, so custom topics and custom exams update live,
+ * and reports which targets have no pack. Ids still loading are in neither set.
+ */
 export function useTargetPackState(targets: readonly Target[] | undefined): TargetPackState {
     const key = (targets ?? []).map(t => t.examId).join('|');
-    const [state, setState] = useState<TargetPackState>(EMPTY);
-
-    useEffect(() => {
-        let cancelled = false;
-        const ids = key ? key.split('|') : [];
-        void Promise.all(ids.map(id => getPack(id).catch(() => null))).then(list => {
-            if (cancelled) return;
+    const state = useLiveQuery(
+        async (): Promise<TargetPackState> => {
+            if (!hasIndexedDb() || !key) return EMPTY;
+            const ids = key.split('|');
+            const list = await Promise.all(ids.map(id => getPack(id).catch(() => null)));
             const packs = new Map<string, ExamPack>();
             const missing = new Set<string>();
             list.forEach((p, i) => (p ? packs.set(ids[i], p) : missing.add(ids[i])));
-            setState({ packs, missing });
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, [key]);
-
-    return state;
+            return { packs, missing };
+        },
+        [key],
+    );
+    return state ?? EMPTY;
 }
 
 /** Loads the pack of every target; entries appear as they resolve. */

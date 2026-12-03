@@ -3,7 +3,8 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useRef, useCallback, ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { AppState, UserProfile, TaskStatus, DayPlan, RoadmapItem, Task, VideoCourse } from '@/types/tracker';
-import { useSetting } from '@/db';
+import { computeStreak, hasIndexedDb, logSession, useSetting } from '@/db';
+import { planDayKey } from '@/components/today/helpers';
 import { loadState, saveState, clearSavedState, validateState } from '@/utils/storage';
 import { clearGeminiKey } from '@/services/ai/keyStore';
 import { toLocalDateKey } from '@/utils/date';
@@ -13,42 +14,16 @@ import { v4 as uuidv4 } from 'uuid';
 // --- Logic from TrackerPage (Helper functions) ---
 
 const calculateStreak = (history: DayPlan[], currentDay: DayPlan | null): number => {
-    const allDays = [...history];
-    if (currentDay && (currentDay.tasks ?? []).some(t => t.status === TaskStatus.COMPLETED)) {
-        allDays.push(currentDay);
+    const active = new Set<string>();
+    const todayKey = toLocalDateKey();
+    for (const day of [...history, currentDay]) {
+        if (!day) continue;
+        const key = planDayKey(day);
+        if (!key || key > todayKey) continue;
+        // Repaired saved state may carry a day without a tasks array.
+        if ((day.tasks ?? []).some(t => t.status === TaskStatus.COMPLETED)) active.add(key);
     }
-
-    allDays.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-    let streak = 0;
-    let lastDate: Date | null = null;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    for (const day of allDays) {
-        const hasCompletion = (day.tasks ?? []).some(t => t.status === TaskStatus.COMPLETED);
-        if (!hasCompletion) continue;
-
-        const dayDate = new Date(day.date);
-        dayDate.setHours(0, 0, 0, 0);
-
-        if (lastDate === null) {
-            const diff = (today.getTime() - dayDate.getTime()) / (1000 * 3600 * 24);
-            if (diff <= 1) {
-                streak++;
-                lastDate = dayDate;
-            }
-        } else {
-            const diff = (lastDate.getTime() - dayDate.getTime()) / (1000 * 3600 * 24);
-            if (diff === 1) {
-                streak++;
-                lastDate = dayDate;
-            } else if (diff > 1) {
-                break; // Gap found
-            }
-        }
-    }
-    return streak;
+    return computeStreak(active, todayKey);
 };
 
 const INITIAL_STATE: AppState = {
@@ -260,6 +235,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     const finishTask = (notes: string, confidence: number) => {
         if (!state.currentDayPlan || !state.activeTaskId) return;
 
+        const finished = state.currentDayPlan.tasks.find(t => t.id === state.activeTaskId);
         const newTasks = state.currentDayPlan.tasks.map(t => {
             if (t.id === state.activeTaskId) {
                 return { ...t, status: TaskStatus.COMPLETED, notes, confidence };
@@ -269,6 +245,16 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
 
         const xpEarned = 50 + (confidence * 5);
         const newXP = (state.userProfile?.xp || 0) + xpEarned;
+
+        if (finished && hasIndexedDb()) {
+            const mins = Math.min(720, Math.max(1, Math.round(finished.durationMinutes || 25)));
+            void logSession({
+                minutes: mins,
+                label: finished.title,
+                note: notes,
+                source: 'planner',
+            }).catch(() => {});
+        }
 
         updateState({
             currentDayPlan: { ...state.currentDayPlan, tasks: newTasks },

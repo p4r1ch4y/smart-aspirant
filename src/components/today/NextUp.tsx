@@ -9,6 +9,14 @@ export interface PendingTask {
     durationMinutes: number;
 }
 
+export interface SyllabusNext {
+    kind: 'review' | 'continue';
+    topicName: string;
+    subjectName: string;
+    examShortName: string;
+    focusHref: string;
+}
+
 function Stat({ label, value }: { label: string; value: string | undefined }) {
     return (
         <div className="flex-1 rounded-control bg-surface-2 p-3">
@@ -21,9 +29,10 @@ function Stat({ label, value }: { label: string; value: string | undefined }) {
 }
 
 export function NextUp({
-    task, onStart, minutes, streak, plannerReady,
+    task, suggestion, onStart, minutes, streak, plannerReady,
 }: {
     task: PendingTask | null;
+    suggestion?: SyllabusNext | null;
     onStart: (id: string) => void;
     minutes: number | undefined;
     streak: number | undefined;
@@ -43,6 +52,21 @@ export function NextUp({
                         </p>
                     </div>
                     <Button size="lg" icon="play_arrow" onClick={() => onStart(task.id)}>Start</Button>
+                </div>
+            ) : suggestion ? (
+                <div className="flex flex-col gap-3">
+                    <div>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                            {suggestion.kind === 'review' ? 'Spaced review due' : 'In progress'}
+                        </p>
+                        <p className="text-base font-semibold text-text">{suggestion.topicName}</p>
+                        <p className="text-sm text-muted">
+                            {`${suggestion.examShortName} - ${suggestion.subjectName}`}
+                        </p>
+                    </div>
+                    <Button href={suggestion.focusHref} size="lg" icon={suggestion.kind === 'review' ? 'event_repeat' : 'timer'}>
+                        {suggestion.kind === 'review' ? 'Start 25m review' : 'Focus on this'}
+                    </Button>
                 </div>
             ) : (
                 <Button href="/tracker" size="lg" icon="timer" className="w-full">Start a focus session</Button>

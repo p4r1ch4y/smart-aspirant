@@ -1,5 +1,5 @@
 
-import type { z } from 'zod';
+import type { z } from '@/utils/zod';
 import { AppState, DayPlan, UserProfile } from "@/types/tracker";
 import {
   AppStateSchema, CourseSchema, CustomHabitSchema, DayPlanSchema, ExamTargetSchema, RoadmapItemSchema,

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/utils/zod';
 
 // Exam packs: one JSON file per exam, validated against this schema.
 // Rule: every pattern fact comes from an official source listed in `sources`.

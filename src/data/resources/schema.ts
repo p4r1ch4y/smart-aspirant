@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/utils/zod';
 import { ExamFamilySchema } from '@/domain/exam/schema';
 
 // Curated FREE study resources. The app only links out (complement, don't compete):

@@ -3,10 +3,11 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { UserProfile, Course, RoadmapItem, Task, ExamTarget } from '@/types/tracker';
 import { Button } from '@/components/tracker/Button';
+import { AiKeyTestModal } from '@/components/settings/AiKeyTestModal';
 import { Chip, useToast } from '@/design-kit/ui';
 import { generateInitialRoadmap, analyzeCourseContent, aiErrorMessage } from '@/services/geminiService';
 import { useGeminiKey } from '@/services/ai/useGeminiKey';
-import { getSetting, setSetting, hasIndexedDb, useActiveTarget, useExamPack, useSetting, useTargets } from '@/db';
+import { createCustomExam, getSetting, hasIndexedDb, setActiveTargetId, setSetting, syncRoadmapToCustomPack, useActiveTarget, useExamPack, useSetting, useTargets } from '@/db';
 import type { Target } from '@/db/types';
 import { plannerDefaults } from '@/domain/planner/profileBridge';
 import { buildStarterRoadmap, firstDayTasks, planWeeks } from '@/domain/planner/starterPlan';
@@ -39,6 +40,7 @@ const Suggested: React.FC<{ show: boolean; text?: string }> = ({ show, text = 'S
 export const Onboarding: React.FC<Props> = ({ onComplete }) => {
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(1);
+  const [testModalOpen, setTestModalOpen] = useState(false);
   const { hasKey } = useGeminiKey();
   const toast = useToast();
   const [todayKey] = useState(() => toLocalDateKey());
@@ -138,6 +140,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
       const hours = form.availabilityHours;
       let roadmap: RoadmapItem[] | null = null;
       let aiFailure: string | null = null;
+      let fromAi = false;
 
       if (hasKey) {
         try {
@@ -147,7 +150,9 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
             id: `week-${idx}`,
             status: idx === 0 ? 'ACTIVE' : 'LOCKED'
           }));
+          fromAi = true;
         } catch (e) {
+          // Shown below with the starter-plan notice; never echoes SDK text.
           aiFailure = aiErrorMessage(e);
         }
       }
@@ -166,6 +171,25 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
         }
       }
 
+      // Keep Syllabus, Roadmap, Today, and Focus populated for custom or planner-only goals.
+      // The starter plan is only a placeholder for an empty pack, so never import it as a syllabus.
+      if (fromAi && hasIndexedDb() && roadmap.length > 0) {
+        try {
+          if (selected && selected.examId.startsWith('custom-')) {
+            await syncRoadmapToCustomPack(selected.examId, roadmap);
+          } else if (noTargets && form.mainGoal.trim()) {
+            const { pack: createdPack, target: createdTarget } = await createCustomExam({
+              name: form.mainGoal.trim(),
+              date: examDateKey,
+            });
+            await syncRoadmapToCustomPack(createdPack.id, roadmap);
+            await setActiveTargetId(createdTarget.id);
+          }
+        } catch (e) {
+          console.error('Could not sync planner roadmap to exam syllabus', e);
+        }
+      }
+
       onComplete(form, roadmap, {
         dayOneTasks: firstDayTasks(roadmap, hours),
         examTarget: examDateKey && selected ? { name: pack?.shortName ?? selected.examId, date: examDateKey } : undefined,
@@ -181,7 +205,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
   return (
     <div className="flex flex-col h-full p-8 justify-center max-w-lg mx-auto w-full">
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-slate-100 mb-2">Adaptive Planner</h1>
+        <h2 className="text-3xl font-bold text-slate-100 mb-2">Adaptive Planner</h2>
         <p className="text-slate-400">The schedule that forgives you when life happens.</p>
       </div>
 
@@ -199,7 +223,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
           )}
           {noTargets && (
             <p className="text-sm text-slate-400">
-              Tip: <Link href="/welcome" className="text-indigo-400 underline">pick your exams first</Link> and we will fill in the goal, syllabus and hours for you.
+              Tip: <Link href="/welcome" className="inline-flex min-h-11 items-center text-indigo-400 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400">pick your exams first</Link> and we will fill in the goal, syllabus and hours for you.
             </p>
           )}
           <div>
@@ -288,7 +312,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
                         <div>
                             <span className="text-sm font-bold text-slate-200 block">{course.name}</span>
                             {course.relevanceToGoal && (
-                                <p className="text-[10px] text-indigo-300 mt-1 line-clamp-1">✨ {course.relevanceToGoal}</p>
+                                <p className="text-[10px] text-indigo-300 mt-1 line-clamp-1">{course.relevanceToGoal}</p>
                             )}
                         </div>
                         <button onClick={() => removeCourse(course.id)} className="text-slate-500 hover:text-rose-400">
@@ -370,14 +394,24 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
           >
             Generate My Plan
           </Button>
-          {!hasKey && (
-            <p className="text-xs text-slate-400 text-center">
-              No Gemini key set, so a starter plan is built from the official syllabus. <Link href="/settings#ai" className="text-indigo-400 underline">Add a key</Link> for an AI-tuned plan.
+          <div className="flex flex-col items-center gap-2 text-center">
+            <p className="text-xs text-slate-400">
+              {hasKey
+                ? 'Gemini AI key is active and will personalize your weekly roadmap.'
+                : 'No Gemini key set, so a starter plan is built from the official syllabus.'}
             </p>
-          )}
+            <button
+              type="button"
+              onClick={() => setTestModalOpen(true)}
+              className="text-xs font-semibold text-indigo-400 underline hover:text-indigo-300"
+            >
+              {hasKey ? 'Test AI key' : 'Add & test Gemini API key'}
+            </button>
+          </div>
           <button onClick={() => setStep(3)} className="w-full text-slate-500 text-sm mt-2 hover:text-slate-300">Back</button>
         </div>
       )}
+      <AiKeyTestModal open={testModalOpen} onClose={() => setTestModalOpen(false)} />
     </div>
   );
 };

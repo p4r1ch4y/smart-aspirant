@@ -4,8 +4,41 @@ import React, { useState } from 'react';
 import { clearGeminiKey, KeyPersistence, normalizeGeminiKey, setGeminiKey } from '@/services/ai/keyStore';
 import { useGeminiKey } from '@/services/ai/useGeminiKey';
 import { testGeminiKey } from '@/services/geminiService';
+import { Field, INPUT_CLASS } from '@/components/exams/ui';
+import { Button, Card, Icon, cx } from '@/design-kit/ui';
+import { AiKeyTestModal } from './AiKeyTestModal';
 
 type Feedback = { tone: 'ok' | 'error' | 'info'; text: string } | null;
+
+const FEEDBACK_ICON = {
+    ok: { name: 'check_circle', color: 'text-success' },
+    error: { name: 'error', color: 'text-danger' },
+    info: { name: 'info', color: 'text-muted' },
+} as const;
+
+/** The whole row is the hit area: the native input fills the label so it is at least 44 px tall. */
+function RadioRow({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: React.ReactNode }) {
+    return (
+        <label className="relative flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-2 text-base text-text hover:bg-surface-2">
+            <input
+                type="radio"
+                name="persistence"
+                checked={checked}
+                onChange={onChange}
+                className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-control bg-transparent"
+            />
+            <span
+                aria-hidden="true"
+                className={cx(
+                    'flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-border bg-surface transition-colors',
+                    'peer-checked:border-primary peer-checked:bg-primary peer-checked:shadow-[inset_0_0_0_3px_var(--color-surface)]',
+                    'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary',
+                )}
+            />
+            <span>{children}</span>
+        </label>
+    );
+}
 
 export default function AiKeySettings() {
     const status = useGeminiKey();
@@ -13,6 +46,8 @@ export default function AiKeySettings() {
     const [persistence, setPersistence] = useState<KeyPersistence>('device');
     const [busy, setBusy] = useState(false);
     const [feedback, setFeedback] = useState<Feedback>(null);
+    const [pendingTransientKey, setPendingTransientKey] = useState<string | null>(null);
+    const [testModalOpen, setTestModalOpen] = useState(false);
 
     const handleSave = async () => {
         const key = normalizeGeminiKey(input);
@@ -21,11 +56,20 @@ export default function AiKeySettings() {
             return;
         }
         setBusy(true);
-        setFeedback({ tone: 'info', text: 'Checking the key with Google...' });
+        setPendingTransientKey(null);
+        setFeedback({ tone: 'info', text: 'Sending test prompt to Gemini...' });
         const result = await testGeminiKey(key);
         setBusy(false);
         if (!result.ok) {
-            setFeedback({ tone: 'error', text: `Google did not accept this key: ${result.message}` });
+            if (result.transient) {
+                setPendingTransientKey(key);
+                setFeedback({
+                    tone: 'info',
+                    text: `Your key reached Google, but Gemini is temporarily busy: ${result.message} You can save it now or retry in a moment.`,
+                });
+            } else {
+                setFeedback({ tone: 'error', text: `Google did not accept this key: ${result.message}` });
+            }
             return;
         }
         if (!setGeminiKey(key, persistence)) {
@@ -33,7 +77,25 @@ export default function AiKeySettings() {
             return;
         }
         setInput('');
-        setFeedback({ tone: 'ok', text: persistence === 'device' ? 'Key saved on this device.' : 'Key saved for this tab only. It is removed when you close the tab.' });
+        setPendingTransientKey(null);
+        setFeedback({
+            tone: 'ok',
+            text: `${persistence === 'device' ? 'Key verified and saved on this device.' : 'Key verified and saved for this tab only.'} Gemini reply: "${result.reply}"`,
+        });
+    };
+
+    const handleSaveAnyway = () => {
+        if (!pendingTransientKey) return;
+        if (!setGeminiKey(pendingTransientKey, persistence)) {
+            setFeedback({ tone: 'error', text: 'This browser blocked storage, so the key could not be saved.' });
+            return;
+        }
+        setInput('');
+        setPendingTransientKey(null);
+        setFeedback({
+            tone: 'ok',
+            text: persistence === 'device' ? 'Key saved on this device.' : 'Key saved for this tab only.',
+        });
     };
 
     const handleDelete = () => {
@@ -41,24 +103,19 @@ export default function AiKeySettings() {
         setFeedback({ tone: 'ok', text: 'Key deleted from this browser. To disable it completely, also revoke it in Google AI Studio.' });
     };
 
-    const feedbackColor =
-        feedback?.tone === 'ok' ? 'text-emerald-600 dark:text-emerald-400'
-            : feedback?.tone === 'error' ? 'text-red-600 dark:text-red-400'
-                : 'text-gray-500 dark:text-gray-400';
-
     return (
-        <section id="ai" className="bg-surface-light dark:bg-surface-dark rounded-xl p-6 border border-gray-200 dark:border-gray-800 shadow-sm space-y-5">
+        <Card id="ai" role="region" aria-labelledby="ai-heading" className="space-y-5 p-6 sm:p-6">
             <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary">key</span>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">AI features (your own Gemini key)</h3>
+                <Icon name="key" className="text-2xl text-primary" />
+                <h3 id="ai-heading" className="text-xl font-bold text-text">AI features (your own Gemini key)</h3>
             </div>
 
-            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-gray-700 dark:text-gray-200 space-y-2">
-                <p className="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[18px]">verified_user</span>
-                    Your key stays in this browser. We never see it, and it is never stored on our server.
+            <div className="space-y-2 rounded-control border border-success/30 bg-success/10 p-4 text-sm text-text">
+                <p className="flex items-start gap-2 font-semibold">
+                    <Icon name="verified_user" className="text-xl text-success" />
+                    <span>Your key stays in this browser. We never see it, and it is never stored on our server.</span>
                 </p>
-                <ul className="list-disc pl-5 space-y-1">
+                <ul className="list-disc space-y-1 pl-5">
                     <li>AI requests go directly from your browser to Google (generativelanguage.googleapis.com).</li>
                     <li>The key is never included in exports, backups or cloud sync.</li>
                     <li>You can delete it here at any time, and revoke it in Google AI Studio.</li>
@@ -67,65 +124,81 @@ export default function AiKeySettings() {
                 </ul>
             </div>
 
-            <div className="text-sm text-gray-600 dark:text-gray-300">
+            <div className="space-y-3 text-base text-muted">
                 {status.hasKey ? (
                     <p>
-                        Key in use: <span className="font-mono">{'•'.repeat(8)}{status.last4}</span>{' '}
+                        Key in use: <span className="font-mono text-text">{'•'.repeat(8)}{status.last4}</span>{' '}
                         ({status.persistence === 'session' ? 'this tab only' : 'remembered on this device'})
                     </p>
                 ) : (
-                    <p>
-                        No key set, so AI features are off. Everything else works without one. Get a free key at{' '}
-                        <a className="text-primary underline" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.
-                        Tip: create a separate key used only for this app.
-                    </p>
+                    <>
+                        <p>
+                            No key set, so AI features are off. Everything else works without one.
+                            Tip: create a separate key used only for this app.
+                        </p>
+                        <Button
+                            href="https://aistudio.google.com/apikey"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            variant="secondary"
+                            icon="open_in_new"
+                        >
+                            Get a free key at Google AI Studio
+                        </Button>
+                    </>
                 )}
             </div>
 
             <div className="flex flex-col gap-3">
-                <label htmlFor="gemini-key" className="text-sm font-medium text-gray-700 dark:text-gray-200">
-                    {status.hasKey ? 'Replace key' : 'Paste your Gemini API key'}
-                </label>
-                <input
-                    id="gemini-key"
-                    type="password"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={input}
-                    onChange={e => setInput(e.target.value)}
-                    placeholder="AIza..."
-                    className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-background-dark px-3 py-2 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-                <fieldset className="flex flex-wrap gap-4 text-sm text-gray-700 dark:text-gray-200">
+                <Field label={status.hasKey ? 'Replace key' : 'Paste your Gemini API key'} htmlFor="gemini-key">
+                    <input
+                        id="gemini-key"
+                        type="password"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={input}
+                        onChange={e => setInput(e.target.value)}
+                        placeholder="AIza... or AQ.Ab..."
+                        className={cx(INPUT_CLASS, 'font-mono')}
+                    />
+                </Field>
+                <fieldset className="flex flex-col gap-2">
                     <legend className="sr-only">Where to keep the key</legend>
-                    <label className="flex items-center gap-2">
-                        <input type="radio" name="persistence" checked={persistence === 'device'} onChange={() => setPersistence('device')} />
+                    <RadioRow checked={persistence === 'device'} onChange={() => setPersistence('device')}>
                         Remember on this device
-                    </label>
-                    <label className="flex items-center gap-2">
-                        <input type="radio" name="persistence" checked={persistence === 'session'} onChange={() => setPersistence('session')} />
+                    </RadioRow>
+                    <RadioRow checked={persistence === 'session'} onChange={() => setPersistence('session')}>
                         This tab only (good for shared computers)
-                    </label>
+                    </RadioRow>
                 </fieldset>
                 <div className="flex flex-wrap gap-3">
-                    <button
-                        onClick={handleSave}
-                        disabled={busy || input.trim() === ''}
-                        className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium disabled:opacity-50"
-                    >
-                        {busy ? 'Checking...' : 'Test and save'}
-                    </button>
+                    <Button onClick={handleSave} disabled={busy || input.trim() === ''} loading={busy}>
+                        {busy ? 'Testing...' : 'Test and save'}
+                    </Button>
+                    <Button variant="secondary" icon="bolt" onClick={() => setTestModalOpen(true)}>
+                        {status.hasKey ? 'Test saved key' : 'Open test modal'}
+                    </Button>
+                    {pendingTransientKey && (
+                        <Button variant="secondary" icon="save" onClick={handleSaveAnyway}>
+                            Save key anyway
+                        </Button>
+                    )}
                     {status.hasKey && (
-                        <button
-                            onClick={handleDelete}
-                            className="px-4 py-2 rounded-lg border border-red-500/50 text-red-600 dark:text-red-400 text-sm font-medium hover:bg-red-500/10"
-                        >
+                        <Button variant="danger" onClick={handleDelete}>
                             Delete key
-                        </button>
+                        </Button>
                     )}
                 </div>
-                {feedback && <p role="status" className={`text-sm ${feedbackColor}`}>{feedback.text}</p>}
+                <div role="status">
+                    {feedback && (
+                        <p className="flex items-start gap-2 text-sm text-text">
+                            <Icon name={FEEDBACK_ICON[feedback.tone].name} className={cx('text-xl', FEEDBACK_ICON[feedback.tone].color)} />
+                            <span>{feedback.text}</span>
+                        </p>
+                    )}
+                </div>
             </div>
-        </section>
+            <AiKeyTestModal open={testModalOpen} onClose={() => setTestModalOpen(false)} />
+        </Card>
     );
 }

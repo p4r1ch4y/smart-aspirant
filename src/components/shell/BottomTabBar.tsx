@@ -14,7 +14,7 @@ export function BottomTabBar({ onMore, moreOpen }: { onMore: () => void; moreOpe
 
     return (
         <nav
-            aria-label="Primary"
+            aria-label="Main"
             className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden"
         >
             {TAB_ITEMS.map((item) => {
