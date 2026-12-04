@@ -280,6 +280,7 @@ export function StudyTechniquesScreen() {
             <Card className="space-y-4">
                 <input
                     type="search"
+                    name="technique-search"
                     aria-label="Search techniques"
                     placeholder="Search techniques or tags"
                     value={searchQuery}
