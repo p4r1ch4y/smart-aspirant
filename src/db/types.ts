@@ -63,4 +63,18 @@ export interface SettingRecord extends SyncFields {
     value: unknown;
 }
 
+/** What the user did with one study technique. One row per technique; id equals tipId. */
+export interface TipProgress extends SyncFields {
+    id: string;
+    tipId: string;
+    /** 1 to 5, or null when not rated. */
+    rating: number | null;
+    /** Indexes of the checklist steps the user ticked, ascending. */
+    checkedSteps: number[];
+    /** epoch ms when bookmarked, else null. */
+    savedAt: number | null;
+    /** The user says they now use this technique. */
+    markedAsComplete: boolean;
+}
+
 export type PrivacyMode = 'private-session' | 'guest' | 'guest-drive' | 'account';

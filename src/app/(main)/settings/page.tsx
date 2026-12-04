@@ -9,10 +9,13 @@ import { WellnessSettings } from '@/components/wellness/WellnessSettings';
 import { Button, Card, Icon, ListRow } from '@/design-kit/ui';
 import { ThemeToggle } from '@/design-kit/theme/ThemeToggle';
 import { useTheme } from '@/design-kit/theme/useTheme';
+import { setSetting } from '@/db/repo';
+import { useSetting } from '@/db/hooks';
 import { ACCENTS } from '@/design-kit/theme/themeCore';
 
 export default function SettingsPage() {
     const { accent, setAccent } = useTheme();
+    const showDaily = useSetting<boolean>('tips.showDaily', true) ?? true;
 
     return (
         <div className="max-w-4xl mx-auto space-y-10">
@@ -26,7 +29,7 @@ export default function SettingsPage() {
             {/* Theme Selection */}
             <section className="bg-surface rounded-card p-6 border border-border">
                 <div className="flex items-center gap-2 mb-6">
-                    <span className="material-symbols-outlined text-primary">palette</span>
+                    <span aria-hidden="true" className="material-symbols-outlined text-primary">palette</span>
                     <h3 className="text-xl font-bold text-text">Appearance</h3>
                 </div>
 
@@ -50,7 +53,7 @@ export default function SettingsPage() {
                                     className={`flex size-11 items-center justify-center rounded-full border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${accent === a.id ? 'border-text' : 'border-transparent'}`}
                                 >
                                     <span className="flex size-8 items-center justify-center rounded-full" style={{ backgroundColor: a.color }}>
-                                        {accent === a.id && <span aria-hidden="true" className="material-symbols-outlined text-white text-lg">check</span>}
+                                        {accent === a.id && <span aria-hidden="true" className="material-symbols-outlined text-on-primary text-lg">check</span>}
                                     </span>
                                 </button>
                             ))}
@@ -63,6 +66,28 @@ export default function SettingsPage() {
             <AiKeySettings />
 
             <WellnessSettings />
+
+            <section className="bg-surface rounded-card p-6 border border-border">
+                <div className="flex items-center gap-2 mb-4">
+                    <span aria-hidden="true" className="material-symbols-outlined text-primary">lightbulb</span>
+                    <h3 className="text-xl font-bold text-text">Study techniques</h3>
+                </div>
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showDaily}
+                    onClick={() => void setSetting('tips.showDaily', !showDaily)}
+                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                    <span className="min-w-0">
+                        <span className="block text-base text-text">Daily study technique card on Today</span>
+                        <span className="block text-sm text-muted">One short card a day. You can dismiss it.</span>
+                    </span>
+                    <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${showDaily ? 'bg-primary' : 'bg-border'}`}>
+                        <span className={`absolute left-0.5 top-0.5 size-6 rounded-full transition-transform ${showDaily ? 'translate-x-5 bg-on-primary' : 'translate-x-0 bg-surface'}`} />
+                    </span>
+                </button>
+            </section>
 
             <DataBackupSettings />
 
@@ -105,7 +130,7 @@ export default function SettingsPage() {
 
             {/* Version Info */}
             <div className="text-center pt-8 pb-4 border-t border-border">
-                <p className="text-xs text-muted font-mono">Ver: 0.301225.1830</p>
+                <p className="text-xs text-muted font-mono">Ver: {process.env.NEXT_PUBLIC_APP_VERSION ?? 'dev'}</p>
             </div>
         </div>
     );

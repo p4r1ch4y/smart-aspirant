@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-    officialForFamily, officialLinksForPack, popularForFamily, resolvePinned, resourcesForFamilies,
-    searchResources, sortOfficialFirst, togglePinned, type Resource,
+    officialForFamily, officialLinksForPack, officialPagesForPack, popularForFamily, resolvePinned, resourcesForFamilies,
+    searchResources, sortOfficialFirst, togglePinned, getResources, type Resource,
 } from '@/data/resources';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 function res(id: string, over: Partial<Resource> = {}): Resource {
     return {
@@ -68,5 +70,31 @@ describe('resources helpers', () => {
     });
     it('resolves pinned ids in order and drops unknown ones', () => {
         expect(resolvePinned(list, ['c', 'gone', 'a']).map(r => r.id)).toEqual(['c', 'a']);
+    });
+});
+
+describe('officialPagesForPack', () => {
+    const pages = [
+        res('body', { official: true, category: 'official', publisher: 'Exam Board', url: 'https://other.gov.in/' }),
+        res('host', { official: true, category: 'official', url: 'https://www.board.gov.in/calendar/' }),
+        res('sub', { official: true, category: 'official', url: 'https://apply.board.gov.in/' }),
+        res('lookalike', { official: true, category: 'official', url: 'https://notboard.gov.in/' }),
+        res('unofficial', { category: 'official', publisher: 'Exam Board' }),
+        res('report', { official: true, category: 'government-reports', publisher: 'Exam Board' }),
+    ];
+
+    it('matches by publisher or official host, official listing pages only', () => {
+        const got = officialPagesForPack({ body: 'Exam Board', officialSite: 'https://board.gov.in' }, pages);
+        expect(got.map(r => r.id)).toEqual(['body', 'host', 'sub']);
+        expect(officialPagesForPack(null, pages)).toEqual([]);
+        expect(officialPagesForPack({ body: 'Nobody', officialSite: null }, pages)).toEqual([]);
+    });
+
+    it('gives every built-in exam pack at least one official page to fall back on', () => {
+        const dir = join(process.cwd(), 'src/data/exams/packs');
+        for (const f of readdirSync(dir).filter(n => n.endsWith('.json'))) {
+            const pack = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+            expect(officialPagesForPack(pack, getResources()).length, f).toBeGreaterThan(0);
+        }
     });
 });

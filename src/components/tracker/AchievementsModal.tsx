@@ -1,7 +1,6 @@
 
 import React, { useRef, useState } from 'react';
 import { UserProfile, DayPlan, TaskStatus } from '@/types/tracker';
-import html2canvas from 'html2canvas';
 import { Button } from './Button';
 
 interface Props {
@@ -80,6 +79,7 @@ export const AchievementsModal: React.FC<Props> = ({ profile, history, onClose }
     
     try {
         await new Promise(resolve => setTimeout(resolve, 100)); // Render delay
+        const html2canvas = (await import('html2canvas')).default;
         const canvas = await html2canvas(cardRef.current, {
             backgroundColor: '#0F172A',
             scale: 2,

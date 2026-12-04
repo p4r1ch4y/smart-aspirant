@@ -13,10 +13,12 @@ describe('titleForPath', () => {
         expect(titleForPath('/adaptive-tracker')).toBe('Planner');
         expect(titleForPath('/tracker')).toBe('Focus');
         expect(titleForPath('/settings')).toBe('Settings');
+        expect(titleForPath('/videos')).toBe('Videos');
     });
-    it('gives /methods and /tips their own labels', () => {
-        expect(titleForPath('/methods')).toBe('Study methods');
-        expect(titleForPath('/tips')).toBe('Study tips');
+    it('maps /methods and /tips to the one Study techniques page', () => {
+        expect(titleForPath('/methods')).toBe('Study techniques');
+        expect(titleForPath('/tips')).toBe('Study techniques');
+        expect(titleForPath('/study-techniques')).toBe('Study techniques');
     });
     it('handles nested, extra and unknown routes', () => {
         expect(titleForPath('/syllabus/upsc-cse')).toBe('Syllabus');
@@ -31,7 +33,7 @@ describe('titleForPath', () => {
 
 describe('documentTitleForPath', () => {
     it('adds the app name after the page title', () => {
-        expect(documentTitleForPath('/tips')).toBe('Study tips | Smart Aspirant');
+        expect(documentTitleForPath('/tips')).toBe('Study techniques | Smart Aspirant');
         expect(documentTitleForPath('/nope')).toBe('Smart Aspirant');
     });
 });
@@ -45,6 +47,8 @@ describe('isItemActive', () => {
         expect(isItemActive(null, byId('focus'))).toBe(false);
     });
     it('uses the also list', () => {
+        expect(isItemActive('/tips', byId('study-techniques'))).toBe(true);
+        expect(isItemActive('/methods', byId('study-techniques'))).toBe(true);
         const item: NavItem = { id: 'x', label: 'X', href: '/x', icon: 'home', also: ['/y'] };
         expect(isItemActive('/y/1', item)).toBe(true);
         expect(isItemActive('/z', item)).toBe(false);
@@ -84,8 +88,8 @@ describe('filterSections', () => {
     });
     it('matches label, description and section name, case-insensitively', () => {
         expect(ids('ROADMAP')).toEqual(['roadmap']);
-        expect(ids('pomodoro')).toEqual(['methods']);
-        expect(ids('study better')).toEqual(['methods', 'tips']);
+        expect(ids('pomodoro')).toEqual(['study-techniques']);
+        expect(ids('study better')).toEqual(['study-techniques']);
     });
     it('requires every word and drops empty sections', () => {
         expect(ids('study zzz')).toEqual([]);

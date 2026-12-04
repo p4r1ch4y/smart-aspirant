@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from './Button';
-import { parseNaturalLanguageTask } from '@/services/geminiService';
+import { parseNaturalLanguageTask, aiErrorMessage } from '@/services/geminiService';
+import { useGeminiKey } from '@/services/ai/useGeminiKey';
 import { Task, TaskStatus } from '@/types/tracker';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -30,14 +31,19 @@ export const SmartAddTask: React.FC<Props> = ({ userGoal, onAddTask }) => {
   const [input, setInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { hasKey } = useGeminiKey();
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!input.trim()) return;
 
     setIsProcessing(true);
+    setError(null);
     try {
-      const parsed = await parseNaturalLanguageTask(input, userGoal);
+      // Without a key the text is added as typed, as a plain 30 minute task chosen by the user.
+      // With a key, a failed AI call adds nothing and keeps the text so it can be retried.
+      const parsed: Partial<Task> = hasKey ? await parseNaturalLanguageTask(input, userGoal) : {};
       
       const newTask: Task = {
         id: uuidv4(),
@@ -53,7 +59,7 @@ export const SmartAddTask: React.FC<Props> = ({ userGoal, onAddTask }) => {
       onAddTask(newTask);
       setInput('');
     } catch (error) {
-      console.error("Failed to add task", error);
+      setError(`${aiErrorMessage(error)} Nothing was added; your text is still here.`);
     } finally {
       setIsProcessing(false);
     }
@@ -122,6 +128,9 @@ export const SmartAddTask: React.FC<Props> = ({ userGoal, onAddTask }) => {
         </div>
         {/* Glow effect on focus */}
         <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl blur opacity-20 group-focus-within:opacity-50 transition duration-500 -z-10"></div>
+        {error && (
+            <p role="alert" className="absolute left-0 top-full mt-2 text-xs text-rose-400">{error}</p>
+        )}
     </form>
   );
 };

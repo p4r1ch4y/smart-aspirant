@@ -5,7 +5,7 @@ import { UserProfile, Course, RoadmapItem, Task, ExamTarget } from '@/types/trac
 import { Button } from '@/components/tracker/Button';
 import { AiKeyTestModal } from '@/components/settings/AiKeyTestModal';
 import { Chip, useToast } from '@/design-kit/ui';
-import { generateInitialRoadmap, analyzeCourseContent } from '@/services/geminiService';
+import { generateInitialRoadmap, analyzeCourseContent, aiErrorMessage } from '@/services/geminiService';
 import { useGeminiKey } from '@/services/ai/useGeminiKey';
 import { createCustomExam, getSetting, hasIndexedDb, setActiveTargetId, setSetting, syncRoadmapToCustomPack, useActiveTarget, useExamPack, useSetting, useTargets } from '@/db';
 import type { Target } from '@/db/types';
@@ -116,7 +116,8 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
             const analysis = await analyzeCourseContent(newCourseName, newCourseContext, form.mainGoal);
             course = { ...course, ...analysis };
         } catch (e) {
-            console.error("Analysis skipped due to error");
+            // The course is still added, just without AI analysis; say so.
+            toast.show(`${aiErrorMessage(e)} The course was added without AI analysis.`, 'danger');
         }
     }
 
@@ -138,6 +139,7 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
       const examDateKey = defaults?.examDateKey ?? null;
       const hours = form.availabilityHours;
       let roadmap: RoadmapItem[] | null = null;
+      let aiFailure: string | null = null;
       let fromAi = false;
 
       if (hasKey) {
@@ -150,14 +152,13 @@ export const Onboarding: React.FC<Props> = ({ onComplete }) => {
           }));
           fromAi = true;
         } catch (e) {
-          const msg = e instanceof Error ? e.message : 'Unknown AI error';
-          console.error('AI roadmap failed, using the starter plan', e);
-          toast.show(`AI planner error (${msg.slice(0, 120)}). Built starter plan instead.`, 'danger');
+          // Shown below with the starter-plan notice; never echoes SDK text.
+          aiFailure = aiErrorMessage(e);
         }
       }
       if (!roadmap) {
         roadmap = buildStarterRoadmap({ pack: pack ?? null, stageId: defaults?.stageId, startKey: todayKey, examDateKey, hoursPerDay: hours });
-        toast.show(pack ? STARTER_NOTE : BASIC_NOTE, 'info');
+        toast.show(aiFailure ? `${aiFailure} Using the starter plan instead.` : (pack ? STARTER_NOTE : BASIC_NOTE), aiFailure ? 'danger' : 'info');
       }
 
       // Keep the profile name in one place: fill it in only when it is still empty.

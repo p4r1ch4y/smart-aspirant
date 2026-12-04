@@ -1,16 +1,91 @@
-
-import { GoogleGenAI, Type, type GenerateContentConfig, type Schema } from "@google/genai";
-import { Task, UserProfile, DayPlan, TaskStatus, StudyResource, Course } from "@/types/tracker";
+import type { GoogleGenAI, GenerateContentConfig, Schema, Type } from "@google/genai";
+import { z } from '@/utils/zod';
+import { Task, UserProfile, StudyResource, Course } from "@/types/tracker";
 import { ExamPackSchema, type ExamPack, type Source } from "@/domain/exam/schema";
 import { parseLocalDateKey, toLocalDateKey } from "@/utils/date";
 import { AiKeyMissingError, getGeminiKey } from "@/services/ai/keyStore";
 
-// The client is built per call from the user's own key, which stays in this
-// browser (see keyStore.ts). No key is ever bundled into the app.
-const getAi = (): GoogleGenAI => {
+/** Every AI call, model fallbacks included, is cut off after this long so a spinner can never hang forever. */
+export const AI_TIMEOUT_MS = 60_000;
+/** One model gets at most this long, so a model that stalls gives way to the next candidate. */
+export const AI_ATTEMPT_TIMEOUT_MS = 20_000;
+/** Grounded web research is slow by nature, so one model may use most of the budget. */
+const RESEARCH_ATTEMPT_TIMEOUT_MS = 45_000;
+
+/** A failed AI call with a message that is safe to show to the user. */
+export class AiRequestError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AiRequestError";
+  }
+}
+
+const statusOf = (error: unknown): number | undefined => {
+  const status = (error as { status?: unknown } | null)?.status;
+  return typeof status === "number" ? status : undefined;
+};
+
+/** Friendly message by HTTP status. Never includes SDK text, which may echo request details. */
+export const friendlyAiMessage = (error: unknown): string => {
+  if (error instanceof AiKeyMissingError) return error.message;
+  if (error instanceof AiRequestError) return error.message;
+  const name = (error as { name?: string } | null)?.name;
+  if (name === "TimeoutError" || name === "AbortError") {
+    return "The AI took too long to respond. Please try again.";
+  }
+  const status = statusOf(error);
+  if (status === 400 || status === 401 || status === 403 || isInvalidKeyError(error)) {
+    return "Google rejected the request. Check that your Gemini key is valid and allowed to use this model.";
+  }
+  if (status === 404) return "The AI model is not available for your key.";
+  if (status === 429) return "You hit the Gemini rate or quota limit. Wait a bit and try again.";
+  if (status !== undefined && status >= 500) return "The Gemini service had a problem. Please try again shortly.";
+  if (isTransientCapacityError(error)) return "Gemini is busy right now. Please try again in a moment.";
+  return "The AI request failed. Check your connection and try again.";
+};
+
+/** Same as friendlyAiMessage; use in UI catch blocks. */
+export const aiErrorMessage = friendlyAiMessage;
+
+/** Logs name and status only, never the error object, message or request config. */
+const logAiFailure = (label: string, error: unknown) => {
+  const name = (error as { name?: string } | null)?.name ?? "Error";
+  console.error(`${label} failed (${name}${statusOf(error) !== undefined ? `, status ${statusOf(error)}` : ""})`);
+};
+
+/**
+ * Runs an AI call. AiKeyMissingError passes through untouched, as does a cancellation
+ * the caller asked for (their own signal); everything else becomes AiRequestError.
+ */
+const guarded = async <T>(label: string, run: () => Promise<T>, userSignal?: AbortSignal): Promise<T> => {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof AiKeyMissingError) throw error;
+    if (userSignal?.aborted) throw error;
+    logAiFailure(label, error);
+    throw new AiRequestError(friendlyAiMessage(error));
+  }
+};
+
+/** A signal that aborts with a TimeoutError after `ms`. Call `clear` once the work is done. */
+const timeoutSignal = (ms: number) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new DOMException("The AI request timed out.", "TimeoutError")), ms);
+  return { signal: controller.signal, clear: () => clearTimeout(timer) };
+};
+
+// The SDK is loaded on first use so it stays out of the main bundle. The client is
+// built per call from the user's own key, which stays in this browser (see keyStore.ts).
+const buildClient = async (apiKey: string): Promise<GoogleGenAI> => {
+  const { GoogleGenAI: Client } = await import("@google/genai");
+  return new Client({ apiKey });
+};
+
+const getAi = async (): Promise<GoogleGenAI> => {
   const apiKey = getGeminiKey();
   if (!apiKey) throw new AiKeyMissingError();
-  return new GoogleGenAI({ apiKey });
+  return buildClient(apiKey);
 };
 
 const MODEL_CANDIDATES = [
@@ -58,6 +133,8 @@ function isTransientCapacityError(error: unknown): boolean {
 
 function shouldTryNextModel(error: unknown): boolean {
   if (isInvalidKeyError(error)) return false;
+  const status = statusOf(error);
+  if (status === 404 || status === 429 || (status !== undefined && status >= 500)) return true;
   const msg = formatGeminiError(error).toLowerCase();
   return (
     isTransientCapacityError(error) ||
@@ -70,43 +147,63 @@ function shouldTryNextModel(error: unknown): boolean {
 
 /**
  * Runs generateContent across MODEL_CANDIDATES (defaulting to gemini-flash-latest)
- * using the provided client or the saved browser key.
+ * using the provided client or the saved browser key. Each model gets up to
+ * AI_ATTEMPT_TIMEOUT_MS; one that stalls gives way to the next, so a single stuck
+ * model cannot use up the wait. The whole run stops at AI_TIMEOUT_MS, and a caller's
+ * own signal (cancel button) is honoured; neither of those is retried.
  */
 async function callWithModelFallback(
   contents: string,
   config?: GenerateContentConfig,
   client?: GoogleGenAI,
+  attemptTimeoutMs = AI_ATTEMPT_TIMEOUT_MS,
 ) {
-  const ai = client ?? getAi();
-  const cleanConfig = config ? { ...config } : undefined;
-  if (cleanConfig && "thinkingConfig" in cleanConfig) {
+  const ai = client ?? (await getAi());
+  const deadline = timeoutSignal(AI_TIMEOUT_MS);
+  const userSignal = config?.abortSignal;
+  const overall = userSignal ? AbortSignal.any([userSignal, deadline.signal]) : deadline.signal;
+  // The SDK's own timeout is only a backstop; the signals above decide when to give up.
+  const cleanConfig: GenerateContentConfig = { ...config, httpOptions: { ...config?.httpOptions, timeout: AI_TIMEOUT_MS } };
+  if ("thinkingConfig" in cleanConfig) {
     delete cleanConfig.thinkingConfig;
   }
   let lastErr: unknown;
-  for (const model of MODEL_CANDIDATES) {
-    cleanConfig?.abortSignal?.throwIfAborted();
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents,
-        config: cleanConfig,
-      });
-      return { response, model };
-    } catch (err) {
-      cleanConfig?.abortSignal?.throwIfAborted();
-      if (err instanceof AiKeyMissingError) throw err;
-      lastErr = err;
-      if (!shouldTryNextModel(err)) throw err;
+  try {
+    for (const model of MODEL_CANDIDATES) {
+      overall.throwIfAborted();
+      const attempt = timeoutSignal(attemptTimeoutMs);
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents,
+          config: { ...cleanConfig, abortSignal: AbortSignal.any([overall, attempt.signal]) },
+        });
+        return { response, model };
+      } catch (err) {
+        overall.throwIfAborted();
+        if (err instanceof AiKeyMissingError) throw err;
+        if (attempt.signal.aborted) {
+          lastErr = attempt.signal.reason;
+          continue;
+        }
+        lastErr = err;
+        if (!shouldTryNextModel(err)) throw err;
+      } finally {
+        attempt.clear();
+      }
     }
+    throw lastErr;
+  } finally {
+    deadline.clear();
   }
-  throw lastErr;
 }
 
 async function generateWithModelFallback(
   contents: string,
   config?: GenerateContentConfig,
+  attemptTimeoutMs?: number,
 ) {
-  const { response } = await callWithModelFallback(contents, config);
+  const { response } = await callWithModelFallback(contents, config, undefined, attemptTimeoutMs);
   return response;
 }
 
@@ -120,7 +217,8 @@ export const testGeminiKeyWithPrompt = async (
   prompt = "Hi! Reply in one short friendly sentence to confirm this Gemini API key is working.",
 ): Promise<GeminiKeyTestResult> => {
   try {
-    const client = new GoogleGenAI({ apiKey });
+    // Built from the key being tested; the SDK only talks to generativelanguage.googleapis.com.
+    const client = await buildClient(apiKey);
     const { response, model } = await callWithModelFallback(prompt.trim() || "Hi", undefined, client);
     const reply = (response.text ?? "").trim();
     if (!reply) {
@@ -128,10 +226,15 @@ export const testGeminiKeyWithPrompt = async (
     }
     return { ok: true, model, reply };
   } catch (error) {
+    logAiFailure("Key check", error);
+    if (isInvalidKeyError(error)) {
+      return { ok: false, message: "Google did not accept this key. Check it and try again." };
+    }
+    // Capacity errors still prove the key reached Google, so the UI lets the user save it.
     return {
       ok: false,
-      transient: isTransientCapacityError(error),
-      message: formatGeminiError(error),
+      transient: isTransientCapacityError(error) || statusOf(error) === 429 || (statusOf(error) ?? 0) >= 500,
+      message: friendlyAiMessage(error),
     };
   }
 };
@@ -142,39 +245,50 @@ export const testGeminiKey = async (apiKey: string): Promise<GeminiKeyTestResult
 };
 
 // --- Schemas ---
+// String values, typed through the type-only import, so no runtime import of the SDK remains.
+const t = (name: string) => name as Type;
+const T = {
+  ARRAY: t("ARRAY"),
+  OBJECT: t("OBJECT"),
+  STRING: t("STRING"),
+  INTEGER: t("INTEGER"),
+  NUMBER: t("NUMBER"),
+  BOOLEAN: t("BOOLEAN"),
+};
+
 
 const roadmapSchema: Schema = {
-  type: Type.ARRAY,
+  type: T.ARRAY,
   items: {
-    type: Type.OBJECT,
+    type: T.OBJECT,
     properties: {
-      week: { type: Type.INTEGER },
-      subject: { type: Type.STRING, description: "Broad subject area (e.g. 'Algorithms', 'Civil Law')" },
-      topic: { type: Type.STRING, description: "Specific topic (e.g. 'Sorting', 'Torts')" },
-      description: { type: Type.STRING },
+      week: { type: T.INTEGER },
+      subject: { type: T.STRING, description: "Broad subject area (e.g. 'Algorithms', 'Civil Law')" },
+      topic: { type: T.STRING, description: "Specific topic (e.g. 'Sorting', 'Torts')" },
+      description: { type: T.STRING },
     },
     required: ["week", "subject", "topic", "description"],
   },
 };
 
 const recalibrationSchema: Schema = {
-  type: Type.OBJECT,
+  type: T.OBJECT,
   properties: {
-    reasoning: { type: Type.STRING, description: "Friendly explanation of the changes made." },
+    reasoning: { type: T.STRING, description: "Friendly explanation of the changes made." },
     tasks: {
-      type: Type.ARRAY,
+      type: T.ARRAY,
       items: {
-        type: Type.OBJECT,
+        type: T.OBJECT,
         properties: {
-          title: { type: Type.STRING },
-          description: { type: Type.STRING },
-          durationMinutes: { type: Type.INTEGER },
-          type: { type: Type.STRING, enum: ["CORE", "REVIEW", "OPTIONAL", "RECOVERY"] },
-          subject: { type: Type.STRING },
-          topic: { type: Type.STRING },
+          title: { type: T.STRING },
+          description: { type: T.STRING },
+          durationMinutes: { type: T.INTEGER },
+          type: { type: T.STRING, enum: ["CORE", "REVIEW", "OPTIONAL", "RECOVERY"] },
+          subject: { type: T.STRING },
+          topic: { type: T.STRING },
           dependencyIndices: {
-            type: Type.ARRAY,
-            items: { type: Type.INTEGER },
+            type: T.ARRAY,
+            items: { type: T.INTEGER },
             description: "Optional list of INDICES (0-based) of tasks in this same list that must be completed before this one."
           }
         },
@@ -186,39 +300,39 @@ const recalibrationSchema: Schema = {
 };
 
 const resourcesSchema: Schema = {
-  type: Type.ARRAY,
+  type: T.ARRAY,
   items: {
-    type: Type.OBJECT,
+    type: T.OBJECT,
     properties: {
-      title: { type: Type.STRING },
-      type: { type: Type.STRING, enum: ["VIDEO", "ARTICLE", "DOCS"] },
-      summary: { type: Type.STRING },
+      title: { type: T.STRING },
+      type: { type: T.STRING, enum: ["VIDEO", "ARTICLE", "DOCS"] },
+      summary: { type: T.STRING },
     },
     required: ["title", "type", "summary"],
   },
 };
 
 const courseAnalysisSchema: Schema = {
-  type: Type.OBJECT,
+  type: T.OBJECT,
   properties: {
-    description: { type: Type.STRING, description: "A concise 1-sentence summary of what this course covers." },
-    keyTopics: { type: Type.ARRAY, items: { type: Type.STRING }, description: "List of 3-5 main topics covered." },
-    relevanceToGoal: { type: Type.STRING, description: "Explain why this course is important for the student's main goal." },
-    importanceScore: { type: Type.STRING, enum: ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
-    scheduleSuggestion: { type: Type.STRING, description: "Inferred schedule if present (e.g. 'Mondays and Wednesdays'), else empty." }
+    description: { type: T.STRING, description: "A concise 1-sentence summary of what this course covers." },
+    keyTopics: { type: T.ARRAY, items: { type: T.STRING }, description: "List of 3-5 main topics covered." },
+    relevanceToGoal: { type: T.STRING, description: "Explain why this course is important for the student's main goal." },
+    importanceScore: { type: T.STRING, enum: ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+    scheduleSuggestion: { type: T.STRING, description: "Inferred schedule if present (e.g. 'Mondays and Wednesdays'), else empty." }
   },
   required: ["description", "keyTopics", "relevanceToGoal", "importanceScore"]
 };
 
 const taskParserSchema: Schema = {
-  type: Type.OBJECT,
+  type: T.OBJECT,
   properties: {
-    title: { type: Type.STRING },
-    subject: { type: Type.STRING },
-    topic: { type: Type.STRING },
-    durationMinutes: { type: Type.INTEGER },
-    type: { type: Type.STRING, enum: ["CORE", "REVIEW", "OPTIONAL"] },
-    description: { type: Type.STRING }
+    title: { type: T.STRING },
+    subject: { type: T.STRING },
+    topic: { type: T.STRING },
+    durationMinutes: { type: T.INTEGER },
+    type: { type: T.STRING, enum: ["CORE", "REVIEW", "OPTIONAL"] },
+    description: { type: T.STRING }
   },
   required: ["title", "subject", "topic", "durationMinutes", "type", "description"]
 };
@@ -242,7 +356,138 @@ export interface GeneratedTask {
   dependencyIndices?: number[];
 }
 
+export interface CourseAnalysis {
+  description: string;
+  keyTopics: string[];
+  relevanceToGoal: string;
+  importanceScore: NonNullable<Course['importanceScore']>;
+  scheduleSuggestion?: string;
+}
+
+// --- Validation of AI output (pure, exported for tests) ---
+
+export const MIN_TASK_MINUTES = 5;
+export const MAX_TASK_MINUTES = 240;
+const TITLE_MAX = 120;
+const DESCRIPTION_MAX = 600;
+
+/** Rounds to an integer and clamps into [min, max]; non-numbers use the fallback. */
+export const clampInt = (value: unknown, min: number, max: number, fallback: number): number => {
+  const n = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;
+  if (!Number.isFinite(n)) return Math.min(max, Math.max(min, fallback));
+  return Math.min(max, Math.max(min, Math.round(n)));
+};
+
+const text = (max: number) => z.string().transform(s => s.trim().slice(0, max));
+const requiredText = (max: number) => text(max).refine(s => s.length > 0, 'required');
+const textOr = (max: number, fallback: string) => text(max).transform(s => s || fallback).catch(fallback);
+
+const TASK_TYPES = ['CORE', 'REVIEW', 'OPTIONAL', 'RECOVERY'] as const;
+
+const taskSchema = z.object({
+  title: requiredText(TITLE_MAX),
+  description: textOr(DESCRIPTION_MAX, ''),
+  durationMinutes: z.unknown().optional().transform(v => clampInt(v, MIN_TASK_MINUTES, MAX_TASK_MINUTES, 30)),
+  type: z.enum(TASK_TYPES).catch('CORE'),
+  subject: textOr(TITLE_MAX, 'General'),
+  topic: textOr(TITLE_MAX, 'General'),
+  dependencyIndices: z.array(z.unknown()).max(50).optional().catch(undefined),
+});
+
+/** Keeps the items that pass, drops the rest. Never throws. */
+const keepValid = <T>(schema: z.ZodType<T>, raw: unknown): T[] => {
+  if (!Array.isArray(raw)) return [];
+  const out: T[] = [];
+  for (const item of raw) {
+    const r = schema.safeParse(item);
+    if (r.success) out.push(r.data);
+  }
+  return out;
+};
+
+/** Parses a list of generated tasks. Dependency indices that point outside the list are removed. */
+export const parseGeneratedTasks = (raw: unknown): GeneratedTask[] => {
+  const tasks = keepValid(taskSchema, raw).map(t => ({ ...t })) as GeneratedTask[];
+  return tasks.map(t => {
+    if (!t.dependencyIndices) return t;
+    const deps = (t.dependencyIndices as unknown[]).filter(
+      (i): i is number => typeof i === 'number' && Number.isInteger(i) && i >= 0 && i < tasks.length,
+    );
+    const { dependencyIndices: _drop, ...rest } = t;
+    void _drop;
+    return deps.length > 0 ? { ...rest, dependencyIndices: deps } : rest;
+  });
+};
+
+export const parseRecalibration = (raw: unknown): { tasks: GeneratedTask[]; reasoning: string } => {
+  const obj = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const reasoning = typeof obj.reasoning === 'string' ? obj.reasoning.trim().slice(0, DESCRIPTION_MAX) : '';
+  return { tasks: parseGeneratedTasks(obj.tasks), reasoning };
+};
+
+const roadmapItemSchema = z.object({
+  week: z.unknown().optional().transform(v => clampInt(v, 1, 52, 1)),
+  subject: requiredText(TITLE_MAX),
+  topic: requiredText(TITLE_MAX),
+  description: textOr(DESCRIPTION_MAX, ''),
+});
+
+export const parseRoadmap = (raw: unknown): GeneratedRoadmapItem[] => keepValid(roadmapItemSchema, raw);
+
+const resourceSchema = z.object({
+  title: requiredText(TITLE_MAX),
+  type: z.enum(['VIDEO', 'ARTICLE', 'DOCS']).catch('ARTICLE'),
+  summary: textOr(DESCRIPTION_MAX, ''),
+});
+
+export const parseResources = (raw: unknown): StudyResource[] => keepValid(resourceSchema, raw).slice(0, 10);
+
+const courseAnalysisSchema_ = z.object({
+  description: textOr(DESCRIPTION_MAX, ''),
+  keyTopics: z.array(z.unknown()).catch([]).transform(arr =>
+    arr.filter((x): x is string => typeof x === 'string').map(s => s.trim().slice(0, TITLE_MAX)).filter(Boolean).slice(0, 10)),
+  relevanceToGoal: textOr(DESCRIPTION_MAX, ''),
+  importanceScore: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).catch('MEDIUM'),
+  scheduleSuggestion: textOr(TITLE_MAX, ''),
+});
+
+/** Returns null when the response is not an object or carries no usable summary. */
+export const parseCourseAnalysis = (raw: unknown): CourseAnalysis | null => {
+  const r = courseAnalysisSchema_.safeParse(raw);
+  if (!r.success) return null;
+  if (!r.data.description && r.data.keyTopics.length === 0 && !r.data.relevanceToGoal) return null;
+  return r.data;
+};
+
+const parsedTaskSchema = z.object({
+  title: requiredText(TITLE_MAX),
+  subject: textOr(TITLE_MAX, 'General'),
+  topic: textOr(TITLE_MAX, 'General'),
+  durationMinutes: z.unknown().optional().transform(v => clampInt(v, MIN_TASK_MINUTES, MAX_TASK_MINUTES, 30)),
+  type: z.enum(['CORE', 'REVIEW', 'OPTIONAL']).catch('CORE'),
+  description: textOr(DESCRIPTION_MAX, ''),
+});
+
+/** Returns null when the response is not an object with a usable title. */
+export const parseParsedTask = (raw: unknown): Partial<Task> | null => {
+  const r = parsedTaskSchema.safeParse(raw);
+  return r.success ? r.data : null;
+};
+
+/** Parses the model's JSON text; throws AiRequestError when it is empty or not JSON. */
+export const parseJsonText = (raw: string | undefined | null): unknown => {
+  if (!raw) throw new AiRequestError('The AI returned an empty response. Please try again.');
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new AiRequestError('The AI returned an unreadable response. Please try again.');
+  }
+};
+
 // --- Services ---
+// Every service throws on failure (AiKeyMissingError when there is no key, AiRequestError
+// otherwise, with a user-safe message). None returns fake data: callers show the error
+// and leave the user's data unchanged.
 
 export interface RoadmapOptions {
   /** Exam day as YYYY-MM-DD; lets the AI size the roadmap to the time left. */
@@ -287,19 +532,18 @@ export const generateInitialRoadmap = async (
     Focus on a logical progression.
   `;
 
-  const response = await generateWithModelFallback(prompt, {
-    responseMimeType: "application/json",
-    responseSchema: roadmapSchema,
-    thinkingConfig: { thinkingBudget: 1024 } // Use thinking for better planning
+  return guarded("Roadmap generation", async () => {
+    const response = await generateWithModelFallback(prompt, {
+      responseMimeType: "application/json",
+      responseSchema: roadmapSchema,
+    });
+    const items = parseRoadmap(parseJsonText(response.text));
+    if (items.length === 0) throw new AiRequestError("The AI returned no usable roadmap items. Please try again.");
+    return items;
   });
-
-  if (!response.text) throw new Error("Empty response from AI");
-  const parsed = JSON.parse(response.text) as GeneratedRoadmapItem[];
-  if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("AI returned no roadmap items");
-  return parsed;
 };
 
-export const analyzeCourseContent = async (courseName: string, rawContext: string, userGoal: string): Promise<Partial<Course>> => {
+export const analyzeCourseContent = async (courseName: string, rawContext: string, userGoal: string): Promise<CourseAnalysis> => {
   const prompt = `
     Analyze the following course context (syllabus, brochure, or description) for the course "${courseName}".
     The student's main goal is: "${userGoal}".
@@ -310,25 +554,15 @@ export const analyzeCourseContent = async (courseName: string, rawContext: strin
     "${rawContext.slice(0, 5000)}" 
   `;
 
-  try {
+  return guarded("Course analysis", async () => {
     const response = await generateWithModelFallback(prompt, {
       responseMimeType: "application/json",
       responseSchema: courseAnalysisSchema
     });
-
-    if (response.text) {
-      return JSON.parse(response.text);
-    }
-    throw new Error("Empty response");
-  } catch (error) {
-    console.error("Course analysis failed", error);
-    return {
-      description: "Could not analyze context.",
-      relevanceToGoal: "Analysis failed.",
-      importanceScore: "MEDIUM",
-      keyTopics: []
-    };
-  }
+    const analysis = parseCourseAnalysis(parseJsonText(response.text));
+    if (!analysis) throw new AiRequestError("The AI could not analyze that text. Try adding more detail.");
+    return analysis;
+  });
 };
 
 export const recalibrateSchedule = async (
@@ -377,28 +611,15 @@ export const recalibrateSchedule = async (
     Provide a "reasoning" message that encourages the student.
   `;
 
-  try {
+  return guarded("Recalibration", async () => {
     const response = await generateWithModelFallback(prompt, {
       responseMimeType: "application/json",
       responseSchema: recalibrationSchema,
     });
-
-    if (response.text) {
-      return JSON.parse(response.text);
-    }
-    throw new Error("Empty response");
-  } catch (error) {
-    console.error("Recalibration failed", error);
-    const reason = error instanceof AiKeyMissingError
-      ? "No Gemini API key is saved in this browser yet. Add & test your key to enable AI adaptation."
-      : `AI planner error (${formatGeminiError(error)}). Using a simple review block for now.`;
-    return {
-      reasoning: reason,
-      tasks: [
-        { title: "Quick Review", description: "Review missed concepts", durationMinutes: 15, type: "REVIEW", subject: "General", topic: "Review" }
-      ]
-    };
-  }
+    const result = parseRecalibration(parseJsonText(response.text));
+    if (result.tasks.length === 0) throw new AiRequestError("The AI did not return a usable plan. Your plan was not changed.");
+    return result;
+  });
 };
 
 export const getStudyResources = async (topic: string, subject?: string): Promise<StudyResource[]> => {
@@ -406,31 +627,30 @@ export const getStudyResources = async (topic: string, subject?: string): Promis
 
   const prompt = `Suggested 3 high-quality learning resources (Video, Article, or Docs) for: "${context}". Keep summaries concise.`;
 
-  try {
+  return guarded("Resource lookup", async () => {
     const response = await generateWithModelFallback(prompt, {
       responseMimeType: "application/json",
       responseSchema: resourcesSchema,
     });
-
-    if (response.text) {
-      return JSON.parse(response.text);
-    }
-    return [];
-  } catch (error) {
-    console.error("Resource fetch failed", error);
-    return [];
-  }
+    const items = parseResources(parseJsonText(response.text));
+    if (items.length === 0) throw new AiRequestError("The AI returned no usable resources. Please try again.");
+    return items;
+  });
 };
 
-export const summarizeNotes = async (rawNotes: string, topic: string): Promise<string> => {
-  const prompt = `Clean up these student notes on "${topic}". format them as clear bullet points and identify 1 action item for next time.\n\nNotes:\n${rawNotes}`;
+/** Largest note size sent to the AI. */
+export const MAX_NOTES_CHARS = 8000;
 
-  try {
+export const summarizeNotes = async (rawNotes: string, topic: string): Promise<string> => {
+  const notes = rawNotes.slice(0, MAX_NOTES_CHARS);
+  const prompt = `Clean up these student notes on "${topic}". format them as clear bullet points and identify 1 action item for next time.\n\nNotes:\n${notes}`;
+
+  return guarded("Note summary", async () => {
     const response = await generateWithModelFallback(prompt);
-    return response.text || rawNotes;
-  } catch {
-    return rawNotes;
-  }
+    const summary = response.text?.trim();
+    if (!summary) throw new AiRequestError("The AI returned an empty summary. Please try again.");
+    return summary;
+  });
 };
 
 export const parseNaturalLanguageTask = async (input: string, userGoal: string): Promise<Partial<Task>> => {
@@ -440,71 +660,59 @@ export const parseNaturalLanguageTask = async (input: string, userGoal: string):
     Infer the subject, topic, and a reasonable duration (default 30 mins) if not specified.
   `;
 
-  try {
+  return guarded("Task parsing", async () => {
     const response = await generateWithModelFallback(prompt, {
       responseMimeType: "application/json",
       responseSchema: taskParserSchema
     });
-
-    if (response.text) {
-      return JSON.parse(response.text);
-    }
-    throw new Error("Failed to parse");
-  } catch (e) {
-    // Fallback
-    return {
-      title: input,
-      durationMinutes: 30,
-      type: 'CORE',
-      subject: 'General',
-      topic: 'General',
-      description: 'Manually added task'
-    };
-  }
+    const task = parseParsedTask(parseJsonText(response.text));
+    if (!task) throw new AiRequestError("The AI could not turn that into a task. Try rephrasing it.");
+    return task;
+  });
 };
 
 // --- Live Exam / Goal Syllabus Research (Google Search Grounding + Schema fallback) ---
 
 const researchedPackSchema: Schema = {
-  type: Type.OBJECT,
+  type: T.OBJECT,
   properties: {
-    fullName: { type: Type.STRING },
-    shortName: { type: Type.STRING },
-    body: { type: Type.STRING, description: "Conducting body, certification authority, or domain." },
-    officialSite: { type: Type.STRING, description: "Official https:// URL if known, else empty string." },
-    upcomingDate: { type: Type.STRING, description: "Upcoming exam date YYYY-MM-DD if officially known, else empty string." },
+    fullName: { type: T.STRING },
+    shortName: { type: T.STRING },
+    body: { type: T.STRING, description: "Conducting body, certification authority, or domain." },
+    officialSite: { type: T.STRING, description: "Official https:// URL if known, else empty string." },
+    upcomingDate: { type: T.STRING, description: "Upcoming exam date YYYY-MM-DD if officially known, else empty string." },
     stages: {
-      type: Type.ARRAY,
+      type: T.ARRAY,
       items: {
-        type: Type.OBJECT,
+        type: T.OBJECT,
         properties: {
-          name: { type: Type.STRING },
-          shortName: { type: Type.STRING },
+          name: { type: T.STRING },
+          shortName: { type: T.STRING },
           papers: {
-            type: Type.ARRAY,
+            type: T.ARRAY,
             items: {
-              type: Type.OBJECT,
+              type: T.OBJECT,
               properties: {
-                name: { type: Type.STRING },
-                marks: { type: Type.NUMBER },
-                durationMin: { type: Type.NUMBER },
-                questions: { type: Type.INTEGER },
-                negativeMarking: { type: Type.STRING },
-                qualifying: { type: Type.BOOLEAN },
-                mode: { type: Type.STRING, enum: ["objective", "descriptive", "mixed", "interview", "physical", "skill", "other"] },
+                name: { type: T.STRING },
+                marks: { type: T.NUMBER },
+                durationMin: { type: T.NUMBER },
+                questions: { type: T.INTEGER },
+                negativeMarking: { type: T.STRING },
+                qualifying: { type: T.BOOLEAN },
+                mode: { type: T.STRING, enum: ["objective", "descriptive", "mixed", "interview", "physical", "skill", "other"] },
                 subjects: {
-                  type: Type.ARRAY,
+                  type: T.ARRAY,
                   items: {
-                    type: Type.OBJECT,
+                    type: T.OBJECT,
                     properties: {
-                      name: { type: Type.STRING },
+                      name: { type: T.STRING },
                       topics: {
-                        type: Type.ARRAY,
+                        type: T.ARRAY,
                         items: {
-                          type: Type.OBJECT,
+                          type: T.OBJECT,
                           properties: {
-                            name: { type: Type.STRING },
-                            subtopics: { type: Type.ARRAY, items: { type: Type.STRING } },
+                            name: { type: T.STRING },
+                            subtopics: { type: T.ARRAY, items: { type: T.STRING } },
                           },
                           required: ["name", "subtopics"],
                         },
@@ -600,10 +808,17 @@ export interface ExamResearchFeedback {
  * Researches an exam or learning target using Gemini + Google Search grounding (with
  * automatic schema fallback if grounding is unavailable) and returns a validated ExamPack.
  */
-export const researchExamPackWithAi = async (
+export const researchExamPackWithAi = (
   examId: string,
   examName: string,
   options: { feedback?: ExamResearchFeedback; previous?: ResearchedExamResult; signal?: AbortSignal } = {},
+): Promise<ResearchedExamResult> =>
+  guarded("Exam research", () => researchExamPack(examId, examName, options), options.signal);
+
+const researchExamPack = async (
+  examId: string,
+  examName: string,
+  options: { feedback?: ExamResearchFeedback; previous?: ResearchedExamResult; signal?: AbortSignal },
 ): Promise<ResearchedExamResult> => {
   const todayKey = toLocalDateKey();
   const { feedback, previous, signal } = options;
@@ -667,7 +882,7 @@ export const researchExamPackWithAi = async (
     const { response } = await callWithModelFallback(basePrompt, {
       tools: [{ googleSearch: {} }],
       abortSignal: signal,
-    });
+    }, undefined, RESEARCH_ATTEMPT_TIMEOUT_MS);
     const parsed = response.text ? extractJsonObject(response.text) : null;
     if (parsed && Array.isArray(parsed.stages) && parsed.stages.length > 0) {
       raw = parsed;
@@ -691,6 +906,9 @@ export const researchExamPackWithAi = async (
   } catch (err) {
     signal?.throwIfAborted();
     if (err instanceof AiKeyMissingError) throw err;
+    // A timeout is an error, not a reason to start a second long attempt.
+    const errName = (err as { name?: string } | null)?.name;
+    if (errName === "TimeoutError" || errName === "AbortError") throw err;
     // Grounding may be unavailable on some models/tiers; fall through to structured JSON.
   }
 
@@ -700,12 +918,12 @@ export const researchExamPackWithAi = async (
       responseMimeType: "application/json",
       responseSchema: researchedPackSchema,
       abortSignal: signal,
-    });
-    if (!response.text) throw new Error("AI returned an empty response.");
+    }, RESEARCH_ATTEMPT_TIMEOUT_MS);
+    if (!response.text) throw new AiRequestError("The AI returned an empty syllabus. Please try again.");
     try {
       raw = JSON.parse(response.text) as RawResearchedExam;
     } catch {
-      throw new Error("AI returned a syllabus in an unreadable format. Please try again.");
+      throw new AiRequestError("The AI returned a syllabus in an unreadable format. Please try again.");
     }
   }
 
@@ -774,7 +992,7 @@ export const researchExamPackWithAi = async (
 
   const parsed = ExamPackSchema.safeParse(packCandidate);
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message || "Researched syllabus failed validation.");
+    throw new AiRequestError("The researched syllabus did not pass validation. Please try again.");
   }
   return { pack: parsed.data, suggestedDate: validDate, usedWebSearch };
 };

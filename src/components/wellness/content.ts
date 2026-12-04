@@ -27,35 +27,35 @@ const TIPS: Record<TipId, NudgeCopy> = {
         title: 'Try the Pomodoro method',
         body: 'Study for 25 minutes, then rest for 5. Short sprints are easier to start.',
         primary: 'Got it',
-        link: { label: 'Learn more', href: '/methods#pomodoro' },
+        link: { label: 'Learn more', href: '/study-techniques?tip=pomodoro' },
     },
     lozanov: {
         icon: 'music_note',
         title: 'A calm review, Lozanov style',
         body: 'After studying, reread your notes slowly with calm, low volume music. Some learners like it. Try it and keep it only if it suits you.',
         primary: 'Got it',
-        link: { label: 'Learn more', href: '/methods#lozanov' },
+        link: { label: 'Learn more', href: '/study-techniques?tip=lozanov' },
     },
     'active-recall': {
         icon: 'quiz',
         title: 'Try active recall',
         body: 'Close the book and write what you remember. Then check what you missed.',
         primary: 'Got it',
-        link: { label: 'Learn more', href: '/methods#active-recall' },
+        link: { label: 'Learn more', href: '/study-techniques?tip=active-recall' },
     },
     'spaced-repetition': {
         icon: 'calendar_month',
         title: 'Try spaced repetition',
         body: 'Revisit a topic after 1 day, 3 days, then a week. Small repeats add up.',
         primary: 'Got it',
-        link: { label: 'Learn more', href: '/methods#spaced-repetition' },
+        link: { label: 'Learn more', href: '/study-techniques?tip=spaced-repetition' },
     },
     feynman: {
         icon: 'psychology',
         title: 'Try the Feynman method',
         body: 'Explain a topic in simple words, as if to a friend. Gaps show up quickly.',
         primary: 'Got it',
-        link: { label: 'Learn more', href: '/methods#feynman' },
+        link: { label: 'Learn more', href: '/study-techniques?tip=feynman' },
     },
 };
 
@@ -82,14 +82,14 @@ export function describeNudge(n: Nudge): NudgeCopy {
                       title: 'Time for a longer break',
                       body: 'Four sessions done. Rest for 15 to 30 minutes before the next one.',
                       primary: 'Done',
-                      link: { label: 'About Pomodoro', href: '/methods#pomodoro' },
+                      link: { label: 'About Pomodoro', href: '/study-techniques?tip=pomodoro' },
                   }
                 : {
                       icon: 'self_improvement',
                       title: 'Nice work, take 5',
                       body: 'Stand up, stretch and rest your eyes for about 5 minutes.',
                       primary: 'Done',
-                      link: { label: 'About Pomodoro', href: '/methods#pomodoro' },
+                      link: { label: 'About Pomodoro', href: '/study-techniques?tip=pomodoro' },
                   };
         case 'long-sitting':
             return {

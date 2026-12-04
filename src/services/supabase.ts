@@ -7,6 +7,25 @@ let supabase: SupabaseClient | null = null;
 const STORAGE_KEY_URL = 'gemini_planner_sb_url';
 const STORAGE_KEY_KEY = 'gemini_planner_sb_key';
 
+/**
+ * A project URL typed in by the user must be https on supabase.co, or the deployment's own
+ * NEXT_PUBLIC_SUPABASE_URL host: the Content-Security-Policy (src/utils/securityHeaders.ts)
+ * blocks every other origin, so anything else could never connect.
+ */
+export const isAllowedSupabaseUrl = (url: string, envUrl: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_URL): boolean => {
+  try {
+    const u = new URL(url.trim());
+    if (u.protocol !== 'https:' || u.username || u.password) return false;
+    if (u.hostname.endsWith('.supabase.co')) return true;
+    return !!envUrl && new URL(envUrl).host === u.host;
+  } catch {
+    return false;
+  }
+};
+
+/** Anon or publishable keys are long single tokens; reject blanks, whitespace and oversized input. */
+const isPlausibleKey = (key: string) => /^\S{20,2048}$/.test(key.trim());
+
 export const getSupabaseConfig = () => {
   if (typeof window === 'undefined') return { url: '', key: '', type: 'NONE' };
 
@@ -18,9 +37,11 @@ export const getSupabaseConfig = () => {
     return { url: envUrl, key: envKey, type: 'ENV' };
   }
 
-  // 2. Fallback to Local Storage (For hackathon/demo flexibility)
+  // 2. Fallback to Local Storage (For hackathon/demo flexibility). Stored values are re-checked,
+  // since anything can be written to localStorage.
+  const storedUrl = localStorage.getItem(STORAGE_KEY_URL) || '';
   return {
-    url: localStorage.getItem(STORAGE_KEY_URL) || '',
+    url: isAllowedSupabaseUrl(storedUrl) ? storedUrl : '',
     key: localStorage.getItem(STORAGE_KEY_KEY) || '',
     type: 'LOCAL'
   };
@@ -28,6 +49,8 @@ export const getSupabaseConfig = () => {
 
 export const saveSupabaseConfig = (url: string, key: string) => {
   if (typeof window === 'undefined') return false;
+  if (url && !isAllowedSupabaseUrl(url)) return false;
+  if (key && !isPlausibleKey(key)) return false;
 
   localStorage.setItem(STORAGE_KEY_URL, url);
   localStorage.setItem(STORAGE_KEY_KEY, key);
@@ -36,7 +59,7 @@ export const saveSupabaseConfig = (url: string, key: string) => {
     try {
       supabase = createClient(url, key);
       return true;
-    } catch (e) {
+    } catch {
       console.error("Invalid Supabase config");
       return false;
     }

@@ -5,6 +5,8 @@ import { useTracker } from '@/context/TrackerContext';
 import { Badge, Field, INPUT_CLASS } from '@/components/exams/ui';
 import { Button, Card, FOCUS_RING, Icon, IconButton, ProgressBar, Segmented, Sheet, cx } from '@/design-kit/ui';
 import { VideoCourse, VideoItem } from '@/types/tracker';
+import { buildEmbedUrl, parseYouTubeUrl } from '@/utils/youtube';
+import { YouTubeFrame } from '@/components/videos/YouTubeFrame';
 
 const THUMBNAIL = 'bg-surface-2';
 
@@ -14,27 +16,6 @@ const SIDEBAR_TABS = [
 ] as const;
 
 const TEXTAREA_CLASS = `${INPUT_CLASS} resize-none py-2`;
-
-const parseYouTubeUrl = (url: string) => {
-    try {
-        const urlObj = new URL(url.trim());
-        const host = urlObj.hostname.replace(/^www\./, '');
-        let v = urlObj.searchParams.get('v');
-        const list = urlObj.searchParams.get('list');
-        if (!v && host === 'youtu.be') {
-            v = urlObj.pathname.split('/').filter(Boolean)[0] ?? null;
-        }
-        if (!v && (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com')) {
-            const parts = urlObj.pathname.split('/').filter(Boolean);
-            if (parts[0] === 'shorts' || parts[0] === 'live' || parts[0] === 'embed') {
-                v = parts[1] ?? null;
-            }
-        }
-        return { v, list, host: urlObj.hostname };
-    } catch {
-        return { v: null, list: null, host: null };
-    }
-};
 
 export default function VideoLearningView() {
     // --- State ---
@@ -75,6 +56,7 @@ export default function VideoLearningView() {
     // --- Derived Data ---
     const activeCourse = activeCourseId ? courses.find(c => c.id === activeCourseId) : null;
     const activeVideo = activeCourse && activeVideoId ? activeCourse.videos.find((v) => v.id === activeVideoId) : activeCourse?.videos[0];
+    const embedUrl = activeVideo ? buildEmbedUrl(activeVideo) : null;
     const activeNote = notes.find(n => n.videoId === activeVideo?.id)?.content || '';
 
     // --- Handlers ---
@@ -83,7 +65,7 @@ export default function VideoLearningView() {
         const course = courses.find(c => c.id === courseId);
         if (course && course.videos.length > 0) {
             const firstIncomplete = course.videos.find((v) => !v.completed);
-            setActiveVideoId(firstIncomplete ? firstIncomplete.id : course.videos[0].id);
+            setActiveVideoId(firstIncomplete?.id ?? course.videos[0]?.id ?? null);
         } else {
             setActiveVideoId(null);
         }
@@ -141,18 +123,17 @@ export default function VideoLearningView() {
             resetForm();
         } else if (v) {
             setNewVideoInput({ ...newVideoInput, videoId: v });
-        } else if (importUrl.length === 11) {
-            setNewVideoInput({ ...newVideoInput, videoId: importUrl });
         }
         setImportUrl('');
     };
 
     const handleAddVideoToNewCourse = () => {
-        if (!newVideoInput.title || !newVideoInput.videoId) return;
+        const parsedId = parseYouTubeUrl(newVideoInput.videoId).v;
+        if (!newVideoInput.title || !parsedId) return;
         setNewVideos([...newVideos, {
             id: Date.now().toString(),
             title: newVideoInput.title,
-            videoId: newVideoInput.videoId,
+            videoId: parsedId,
             duration: newVideoInput.duration || '00:00',
             completed: false
         }]);
@@ -188,13 +169,6 @@ export default function VideoLearningView() {
             setActiveCourseId(null);
         }
         setCourseToDelete(null);
-    };
-
-    const getEmbedUrl = (video: VideoItem) => {
-        if (video.playlistId) {
-            return `https://www.youtube.com/embed?listType=playlist&list=${video.playlistId}`;
-        }
-        return `https://www.youtube.com/embed/${video.videoId}?rel=0`;
     };
 
     // --- Views ---
@@ -502,13 +476,13 @@ export default function VideoLearningView() {
                 {/* Main Video Area */}
                 <div className="flex min-w-0 flex-1 flex-col">
                     <div className="aspect-video w-full overflow-hidden rounded-card bg-black shadow-float lg:aspect-auto lg:min-h-0 lg:flex-1">
-                        <iframe
-                            className="h-full w-full"
-                            src={getEmbedUrl(activeVideo!)}
-                            title={activeVideo?.title || 'Video'}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                        ></iframe>
+                        {embedUrl ? (
+                            <YouTubeFrame src={embedUrl} title={activeVideo?.title || 'Video'} />
+                        ) : (
+                            <div className="flex h-full items-center justify-center p-6 text-center text-sm text-gray-300">
+                                {activeVideo ? 'This video link is not valid. Remove it and add it again.' : 'This course has no videos yet.'}
+                            </div>
+                        )}
                     </div>
                     {activeVideo && (
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

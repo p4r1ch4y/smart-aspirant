@@ -90,7 +90,7 @@ export function ResourcesBrowser() {
         <div className="space-y-5">
             <div className="grid gap-3 sm:grid-cols-2">
                 <Card className="p-1 sm:p-1">
-                    <ListRow href="/videos" icon="video_library" title="My video courses" subtitle="Your own playlists and progress" />
+                    <ListRow href="/videos?tab=library" icon="video_library" title="My video courses" subtitle="Your own playlists and progress" />
                 </Card>
                 <Card className="p-1 sm:p-1">
                     <ListRow href="/library" icon="library_books" title="My notes and library" subtitle="Your own notes and files" />

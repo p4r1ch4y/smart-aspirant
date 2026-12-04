@@ -2,6 +2,7 @@
 
 import type { ExamPack, Paper } from '@/domain/exam/schema';
 import { Sheet } from '@/design-kit/ui';
+import { officialPagesForPack } from '@/data/resources';
 import { toLocalDateKey } from '@/utils/date';
 import { NOT_STATED, collectSources, formatDateKey, isOfficialSource, upcomingDates } from './helpers';
 import { Badge } from './ui';
@@ -41,6 +42,7 @@ function Details({ pack }: { pack: ExamPack }) {
     const today = toLocalDateKey();
     const upcoming = upcomingDates(pack, today);
     const sources = collectSources(pack);
+    const pages = officialPagesForPack(pack);
     return (
         <div className="space-y-5">
             <div>
@@ -118,6 +120,30 @@ function Details({ pack }: { pack: ExamPack }) {
                     Last verified: {pack.lastVerified ? formatDateKey(pack.lastVerified) : NOT_STATED}
                 </p>
             </section>
+
+            {pages.length > 0 ? (
+                <section className="space-y-2" aria-labelledby="official-pages-heading">
+                    <h3 id="official-pages-heading" className="text-base font-bold text-text">Official pages</h3>
+                    <p className="text-sm text-muted">
+                        Exam bodies sometimes move their PDFs. If a source above stops opening, the latest notice is
+                        listed on these pages.
+                    </p>
+                    <ul className="space-y-1">
+                        {pages.map(r => (
+                            <li key={r.id} className="flex min-h-11 items-center">
+                                <a
+                                    href={r.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="min-w-0 break-words text-sm font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                >
+                                    {r.title}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ) : null}
         </div>
     );
 }

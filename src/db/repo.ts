@@ -1,9 +1,9 @@
 import { ExamPackSchema, type ExamPack, type Topic } from '@/domain/exam/schema';
 import { nextReviewDate } from '@/domain/exam/revision';
-import { loadBuiltInPack } from '@/data/exams/catalog';
+import { isCatalogId, loadBuiltInPack } from '@/data/exams/catalog';
 import { parseLocalDateKey, toLocalDateKey } from '@/utils/date';
 import { requireDb, type StoredPack } from './db';
-import type { SettingRecord, StudySession, Target, TopicProgress, TopicStatus } from './types';
+import type { SettingRecord, StudySession, Target, TipProgress, TopicProgress, TopicStatus } from './types';
 
 const newId = () => crypto.randomUUID();
 const ACTIVE_KEY = 'activeTargetId';
@@ -200,6 +200,53 @@ export async function listTopicProgress(examId: string): Promise<TopicProgress[]
     return requireDb().topicProgress.where('examId').equals(examId).filter(p => p.deletedAt === null).toArray();
 }
 
+// ---------- Study technique progress ----------
+
+export type TipProgressPatch = Partial<Pick<TipProgress, 'rating' | 'checkedSteps' | 'savedAt' | 'markedAsComplete'>>;
+
+const TIP_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const MAX_STEPS = 50;
+
+function checkTipPatch(patch: TipProgressPatch): void {
+    const { rating, checkedSteps, savedAt } = patch;
+    if (rating !== undefined && rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
+        throw new Error('Rating must be a whole number from 1 to 5.');
+    }
+    if (checkedSteps !== undefined) {
+        if (!Array.isArray(checkedSteps) || checkedSteps.length > MAX_STEPS
+            || !checkedSteps.every(i => Number.isInteger(i) && i >= 0 && i < MAX_STEPS)) {
+            throw new Error('Checklist steps must be step numbers.');
+        }
+    }
+    if (savedAt !== undefined && savedAt !== null && !Number.isFinite(savedAt)) throw new Error('Invalid saved time.');
+}
+
+export async function getTipProgress(tipId: string): Promise<TipProgress | null> {
+    const row = await requireDb().tipProgress.get(tipId);
+    return row && row.deletedAt === null ? row : null;
+}
+
+export async function listTipProgress(): Promise<TipProgress[]> {
+    return requireDb().tipProgress.filter(r => r.deletedAt === null).toArray();
+}
+
+/** Creates or updates the progress row for one technique. */
+export async function updateTipProgress(tipId: string, patch: TipProgressPatch): Promise<TipProgress> {
+    if (!TIP_ID.test(tipId)) throw new Error('Unknown technique.');
+    checkTipPatch(patch);
+    const db = requireDb();
+    return db.transaction('rw', db.tipProgress, async () => {
+        const cur = await db.tipProgress.get(tipId);
+        const base: TipProgress = cur && cur.deletedAt === null ? cur : {
+            id: tipId, tipId, rating: null, checkedSteps: [], savedAt: null, markedAsComplete: false, updatedAt: 0, deletedAt: null,
+        };
+        const next: TipProgress = { ...base, ...patch, updatedAt: Date.now(), deletedAt: null };
+        if (patch.checkedSteps) next.checkedSteps = [...new Set(patch.checkedSteps)].sort((a, b) => a - b);
+        await db.tipProgress.put(next);
+        return next;
+    });
+}
+
 // ---------- Sessions ----------
 
 export interface LogSessionInput {
@@ -384,8 +431,6 @@ export async function removeCustomTopicFromExam(examId: string, topicId: string)
     });
 }
 
-const builtInCache = new Map<string, ExamPack>();
-
 function unpack({ updatedAt, deletedAt, ...pack }: StoredPack): ExamPack {
     void updatedAt;
     void deletedAt;
@@ -393,18 +438,15 @@ function unpack({ updatedAt, deletedAt, ...pack }: StoredPack): ExamPack {
 }
 
 export async function getPack(examId: string): Promise<ExamPack | null> {
-    let base: ExamPack | null = builtInCache.get(examId) ?? null;
+    // loadBuiltInPack caches per id, so repeated calls cost nothing after the first.
+    let base: ExamPack | null = await loadBuiltInPack(examId).catch(() => null);
     if (!base) {
-        const builtIn = await loadBuiltInPack(examId).catch(() => null);
-        if (builtIn) {
-            builtInCache.set(examId, builtIn);
-            base = builtIn;
-        } else {
-            const stored = await requireDb().examPacks.get(examId);
-            if (!stored || stored.deletedAt !== null) return null;
-            base = unpack(stored);
-        }
+        if (isCatalogId(examId)) return null;
+        const stored = await requireDb().examPacks.get(examId);
+        if (!stored || stored.deletedAt !== null) return null;
+        base = unpack(stored);
     }
+    // User-added topics live in settings and are layered over built-in and custom packs alike.
     const extras = await listCustomTopics(examId).catch(() => []);
     return mergeCustomTopics(base, extras);
 }
@@ -419,33 +461,41 @@ export interface LocalDbBackup {
     sessions: StudySession[];
     examPacks: StoredPack[];
     settings: SettingRecord[];
+    /** Study technique progress. Optional so backups made before it existed still restore. */
+    tipProgress?: TipProgress[];
 }
 
 export async function exportLocalDbBackup(): Promise<LocalDbBackup> {
     const db = requireDb();
-    const [targets, topicProgress, sessions, examPacks, settings] = await Promise.all([
+    const [targets, topicProgress, sessions, examPacks, settings, tipProgress] = await Promise.all([
         db.targets.toArray(),
         db.topicProgress.toArray(),
         db.sessions.toArray(),
         db.examPacks.toArray(),
         db.settings.toArray(),
+        db.tipProgress.toArray(),
     ]);
-    return { version: 1, exportedAt: Date.now(), targets, topicProgress, sessions, examPacks, settings };
+    return { version: 1, exportedAt: Date.now(), targets, topicProgress, sessions, examPacks, settings, tipProgress };
 }
 
 export async function importLocalDbBackup(backup: LocalDbBackup): Promise<void> {
     if (!backup || backup.version !== 1 || !Array.isArray(backup.targets) || !Array.isArray(backup.sessions)) {
         throw new Error('Invalid backup data.');
     }
+    if (backup.tipProgress !== undefined && !Array.isArray(backup.tipProgress)) throw new Error('Invalid backup data.');
+    // Rows must be keyed by a technique slug, the same rule updateTipProgress enforces.
+    const tipRows = (backup.tipProgress ?? []).filter(r => r && typeof r.id === 'string' && TIP_ID.test(r.id) && r.tipId === r.id);
     const db = requireDb();
-    await db.transaction('rw', db.targets, db.topicProgress, db.sessions, db.examPacks, db.settings, async () => {
+    await db.transaction('rw', [db.targets, db.topicProgress, db.sessions, db.examPacks, db.settings, db.tipProgress], async () => {
         await Promise.all([
             db.targets.clear(),
             db.topicProgress.clear(),
             db.sessions.clear(),
             db.examPacks.clear(),
             db.settings.clear(),
+            db.tipProgress.clear(),
         ]);
+        if (tipRows.length) await db.tipProgress.bulkPut(tipRows);
         if (backup.targets.length) await db.targets.bulkPut(backup.targets);
         if (backup.topicProgress?.length) await db.topicProgress.bulkPut(backup.topicProgress);
         if (backup.sessions.length) await db.sessions.bulkPut(backup.sessions);
@@ -456,13 +506,14 @@ export async function importLocalDbBackup(backup: LocalDbBackup): Promise<void> 
 
 export async function clearLocalDb(): Promise<void> {
     const db = requireDb();
-    await db.transaction('rw', db.targets, db.topicProgress, db.sessions, db.examPacks, db.settings, async () => {
+    await db.transaction('rw', [db.targets, db.topicProgress, db.sessions, db.examPacks, db.settings, db.tipProgress], async () => {
         await Promise.all([
             db.targets.clear(),
             db.topicProgress.clear(),
             db.sessions.clear(),
             db.examPacks.clear(),
             db.settings.clear(),
+            db.tipProgress.clear(),
         ]);
     });
 }
@@ -477,6 +528,8 @@ export async function saveCustomPack(pack: unknown): Promise<ExamPack> {
     if (valid.origin !== 'custom' && valid.origin !== 'researched') {
         throw new Error('Only custom or researched packs can be saved.');
     }
+    // Built-in ids always resolve to the curated pack, so a stored copy would never be read.
+    if (isCatalogId(valid.id)) throw new Error('That id belongs to a built-in exam. Use a different id.');
     const row: StoredPack = { ...valid, updatedAt: Date.now(), deletedAt: null };
     await requireDb().examPacks.put(row);
     return valid;

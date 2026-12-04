@@ -8,8 +8,13 @@ export function SyllabusCard() {
     const progress = useTopicProgress(target?.examId);
 
     let body;
-    if (loading || !target || !pack || progress === undefined) {
-        body = loading || (target && !pack) ? <Skeleton className="h-24" /> : <p className="text-base text-muted">Pick an exam to track its syllabus.</p>;
+    if (loading || (target && pack && progress === undefined)) {
+        body = <Skeleton className="h-24" />;
+    } else if (!target) {
+        body = <p className="text-base text-muted">Pick an exam to track its syllabus.</p>;
+    } else if (!pack || !progress) {
+        // useActiveTarget has finished, so a null pack means this exam has no syllabus in the app yet.
+        body = <p className="text-base text-muted">The syllabus for this exam is not in the app yet.</p>;
     } else {
         const p = syllabusProgress(pack, progress);
         body = p.total === 0 ? (

@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { Task, StudyResource } from '@/types/tracker';
 import { Button } from '@/components/tracker/Button';
-import { getStudyResources, summarizeNotes } from '@/services/geminiService';
+import { getStudyResources, summarizeNotes, aiErrorMessage, MAX_NOTES_CHARS } from '@/services/geminiService';
+import { useGeminiKey } from '@/services/ai/useGeminiKey';
 import { NoiseGenerator } from '@/components/tracker/NoiseGenerator';
 import { getRandomQuote } from '@/services/quotes';
 
@@ -24,9 +25,15 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
   // Focus Data
   const [notes, setNotes] = useState(task.notes || '');
   const [resources, setResources] = useState<StudyResource[]>([]);
-  const [loadingResources, setLoadingResources] = useState(true);
+  const { hasKey } = useGeminiKey();
+  const [loadingResources, setLoadingResources] = useState(hasKey);
+  const [resourcesError, setResourcesError] = useState<string | null>(null);
   const [confidence, setConfidence] = useState(3);
   const [isSummarizing, setIsSummarizing] = useState(false);
+  // AI rewrite of the notes, shown as a suggestion. The original stays until the user picks.
+  const [suggestion, setSuggestion] = useState<string | null>(null);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
+  const [summaryTrimmed, setSummaryTrimmed] = useState(false);
   const [finishQuote] = useState(getRandomQuote());
 
   // Breathing State
@@ -34,14 +41,24 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
   const [breathCount, setBreathCount] = useState(4);
 
   useEffect(() => {
-    // Fetch AI resources on mount
-    const fetch = async () => {
-      const res = await getStudyResources(task.topic + " " + task.title);
-      setResources(res);
-      setLoadingResources(false);
+    // Fetch AI resources on mount, only when the user has saved a key (AI is optional).
+    if (!hasKey) return;
+    let cancelled = false;
+    const fetchResources = async () => {
+      setLoadingResources(true);
+      setResourcesError(null);
+      try {
+        const res = await getStudyResources(task.topic + " " + task.title);
+        if (!cancelled) setResources(res);
+      } catch (error) {
+        if (!cancelled) setResourcesError(aiErrorMessage(error));
+      } finally {
+        if (!cancelled) setLoadingResources(false);
+      }
     };
-    fetch();
-  }, [task.topic, task.title]);
+    void fetchResources();
+    return () => { cancelled = true; };
+  }, [task.topic, task.title, hasKey]);
 
   // Timer Logic
   useEffect(() => {
@@ -80,15 +97,23 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
     return `${m}:${s.toString().padStart(2, '0')}`;
   };
 
-  const handleFinishSession = async () => {
+  // Notes are saved exactly as the user wrote them. AI cleanup is opt-in (see the suggestion box).
+  const handleFinishSession = () => {
+    onFinish(notes, confidence);
+  };
+
+  const handleSummarize = async () => {
     setIsSummarizing(true);
-    // Use AI to clean up notes before saving
-    let finalNotes = notes;
-    if (notes.length > 20) {
-        finalNotes = await summarizeNotes(notes, task.title);
+    setSummaryError(null);
+    setSuggestion(null);
+    setSummaryTrimmed(notes.length > MAX_NOTES_CHARS);
+    try {
+      setSuggestion(await summarizeNotes(notes, task.title));
+    } catch (error) {
+      setSummaryError(aiErrorMessage(error));
+    } finally {
+      setIsSummarizing(false);
     }
-    onFinish(finalNotes, confidence);
-    setIsSummarizing(false);
   };
 
   // --- RENDER STAGES ---
@@ -156,7 +181,6 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
           <Button 
             className="w-full" 
             onClick={handleFinishSession}
-            isLoading={isSummarizing}
           >
             Save Progress & Return
           </Button>
@@ -203,11 +227,15 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
           {/* AI Resources */}
           <div>
             <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">AI Context Assists</h3>
-            {loadingResources ? (
+            {!hasKey ? (
+                <p className="text-sm text-slate-500">AI assists are optional. Add your Gemini key in Settings to see suggestions here.</p>
+            ) : loadingResources ? (
                <div className="space-y-2 animate-pulse">
                  <div className="h-16 bg-slate-800 rounded-lg"></div>
                  <div className="h-16 bg-slate-800 rounded-lg"></div>
                </div>
+            ) : resourcesError ? (
+                <p role="alert" className="text-sm text-rose-400">{resourcesError}</p>
             ) : resources.length > 0 ? (
                <div className="space-y-3">
                  {resources.map((r, i) => (
@@ -234,6 +262,33 @@ export const StudyMode: React.FC<Props> = ({ task, onFinish, onExit }) => {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
+            <div className="mt-2 flex items-center gap-3">
+              <Button
+                variant="secondary"
+                className="text-xs py-1"
+                onClick={handleSummarize}
+                isLoading={isSummarizing}
+                disabled={!hasKey || notes.trim().length < 20}
+              >
+                Clean up with AI
+              </Button>
+              {!hasKey && <span className="text-xs text-slate-500">Needs your Gemini key (Settings)</span>}
+            </div>
+            {summaryError && <p role="alert" className="mt-2 text-xs text-rose-400">{summaryError} Your notes are unchanged.</p>}
+            {suggestion && (
+              <div className="mt-3 p-3 rounded-lg border border-indigo-500/30 bg-indigo-900/20">
+                <p className="text-xs font-bold text-indigo-400 uppercase mb-2">AI suggestion (your notes are unchanged until you choose)</p>
+                {summaryTrimmed && (
+                  <p className="text-xs text-amber-400 mb-2">Your notes were longer than {MAX_NOTES_CHARS} characters, so only the first {MAX_NOTES_CHARS} were sent.</p>
+                )}
+                <pre className="whitespace-pre-wrap text-sm text-slate-200 font-sans max-h-48 overflow-y-auto">{suggestion}</pre>
+                <div className="mt-3 flex gap-2">
+                  <Button className="text-xs py-1" onClick={() => { setNotes(suggestion); setSuggestion(null); }}>Replace my notes</Button>
+                  <Button variant="secondary" className="text-xs py-1" onClick={() => { setNotes(prev => `${prev.trimEnd()}\n\n${suggestion}`); setSuggestion(null); }}>Add below my notes</Button>
+                  <Button variant="ghost" className="text-xs py-1" onClick={() => setSuggestion(null)}>Discard</Button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="pb-8">

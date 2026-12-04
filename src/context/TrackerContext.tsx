@@ -5,8 +5,7 @@ import type { Session } from '@supabase/supabase-js';
 import { AppState, UserProfile, TaskStatus, DayPlan, RoadmapItem, Task, VideoCourse } from '@/types/tracker';
 import { computeStreak, hasIndexedDb, logSession, useSetting } from '@/db';
 import { planDayKey } from '@/components/today/helpers';
-import { loadState, saveState, clearSavedState } from '@/utils/storage';
-import { syncUserData, fetchUserData, getClient } from '@/services/supabase';
+import { loadState, saveState, clearSavedState, validateState } from '@/utils/storage';
 import { clearGeminiKey } from '@/services/ai/keyStore';
 import { toLocalDateKey } from '@/utils/date';
 import { stripSeededMockHistory } from '@/utils/legacyCleanup';
@@ -21,7 +20,8 @@ const calculateStreak = (history: DayPlan[], currentDay: DayPlan | null): number
         if (!day) continue;
         const key = planDayKey(day);
         if (!key || key > todayKey) continue;
-        if (day.tasks.some(t => t.status === TaskStatus.COMPLETED)) active.add(key);
+        // Repaired saved state may carry a day without a tasks array.
+        if ((day.tasks ?? []).some(t => t.status === TaskStatus.COMPLETED)) active.add(key);
     }
     return computeStreak(active, todayKey);
 };
@@ -92,33 +92,49 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     const withStreak = (s: AppState): AppState =>
         s.userProfile ? { ...s, userProfile: { ...s.userProfile, streak: calculateStreak(s.history, s.currentDayPlan) } } : s;
 
-    // Load local data (no demo data is ever generated).
+    // Load local data (no demo data is ever generated). Runs after mount because
+    // localStorage does not exist on the server. The state update is deferred out of
+    // the effect body, so it does not cascade into a synchronous re-render.
     useEffect(() => {
-        const localData = loadState();
-        let newState: AppState = INITIAL_STATE;
-        if (localData) {
-            newState = {
-                ...INITIAL_STATE,
-                ...localData,
-                history: stripSeededMockHistory(localData.history || []),
-                view: localData.userProfile ? 'DASHBOARD' : 'LANDING',
-            };
-            if (newState.userProfile && !newState.userProfile.customHabits) {
-                newState.userProfile = { ...newState.userProfile, customHabits: [] };
+        let cancelled = false;
+        queueMicrotask(() => {
+            if (cancelled) return;
+            const localData = loadState();
+            let newState: AppState = INITIAL_STATE;
+            if (localData) {
+                newState = {
+                    ...INITIAL_STATE,
+                    ...localData,
+                    history: stripSeededMockHistory(localData.history || []),
+                    view: localData.userProfile ? 'DASHBOARD' : 'LANDING',
+                };
+                if (newState.userProfile && !newState.userProfile.customHabits) {
+                    newState.userProfile = { ...newState.userProfile, customHabits: [] };
+                }
             }
-        }
-        setState(withStreak(newState));
-        setIsInitialized(true);
+            setState(withStreak(newState));
+            setIsInitialized(true);
+        });
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     const pullCloudData = useCallback(async (session: Session) => {
         if (pulledForUser.current === session.user.id) return;
         try {
+            const { fetchUserData } = await import('@/services/supabase');
             const { data: cloudData, error } = await fetchUserData();
             const noRowYet = (error as { code?: string } | null)?.code === 'PGRST116';
+            if (cloudData && !error && !validateState(cloudData)) {
+                // Unreadable cloud copy: keep local data and do not start syncing over it.
+                console.error('Cloud data failed validation; ignoring it');
+                return;
+            }
             if (cloudData && !error) {
                 setState(prev => {
                     const loaded: AppState = {
+                        ...INITIAL_STATE,
                         ...cloudData,
                         history: stripSeededMockHistory(cloudData.history || []),
                         view: prev.view === 'LANDING' ? 'DASHBOARD' : cloudData.view,
@@ -145,18 +161,27 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     // Track the cloud session (initial session, sign-in, sign-out).
     useEffect(() => {
         if (!isInitialized) return;
-        const supabase = getClient();
-        if (!supabase) return;
-        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-            setIsSignedIn(Boolean(session));
-            if (session) {
-                void pullCloudData(session);
-            } else {
-                pulledForUser.current = null;
-                setSyncReady(false);
-            }
-        });
-        return () => data.subscription.unsubscribe();
+        let cancelled = false;
+        let unsubscribe: (() => void) | undefined;
+        void import('@/services/supabase').then(({ getClient }) => {
+            if (cancelled) return;
+            const supabase = getClient();
+            if (!supabase) return;
+            const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+                setIsSignedIn(Boolean(session));
+                if (session) {
+                    void pullCloudData(session);
+                } else {
+                    pulledForUser.current = null;
+                    setSyncReady(false);
+                }
+            });
+            unsubscribe = () => data.subscription.unsubscribe();
+        }).catch(() => console.error('Cloud module failed to load'));
+        return () => {
+            cancelled = true;
+            unsubscribe?.();
+        };
     }, [isInitialized, pullCloudData]);
 
     // Save locally on every change; sync to the cloud (debounced) only when signed in.
@@ -165,14 +190,21 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
         saveState(state);
         if (!isSignedIn || !syncReady) return;
         const timer = setTimeout(() => {
-            syncUserData(state).catch(err => console.error('Sync failed', err));
+            import('@/services/supabase')
+                .then(({ syncUserData }) => syncUserData(state))
+                .catch(() => console.error('Sync failed'));
         }, 2000);
         return () => clearTimeout(timer);
     }, [state, isInitialized, isSignedIn, syncReady]);
 
     const signOut = async (clearDevice: boolean) => {
-        const supabase = getClient();
-        if (supabase) await supabase.auth.signOut();
+        try {
+            const { getClient } = await import('@/services/supabase');
+            const supabase = getClient();
+            if (supabase) await supabase.auth.signOut();
+        } catch {
+            console.error('Cloud sign-out failed');
+        }
         setIsSignedIn(false);
         setSyncReady(false);
         pulledForUser.current = null;
@@ -236,13 +268,13 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
         const day1Tasks: Task[] = dayOneTasks && dayOneTasks.length > 0 ? dayOneTasks : [
             {
                 id: uuidv4(),
-                title: `Intro to ${roadmap[0].topic}`,
-                description: roadmap[0].description,
+                title: `Intro to ${roadmap[0]?.topic ?? 'your goal'}`,
+                description: roadmap[0]?.description ?? 'Get started with your first study session.',
                 durationMinutes: 45,
                 type: 'CORE',
                 status: TaskStatus.PENDING,
-                subject: roadmap[0].subject,
-                topic: roadmap[0].topic
+                subject: roadmap[0]?.subject ?? 'General',
+                topic: roadmap[0]?.topic ?? 'General'
             } as const,
             {
                 id: uuidv4(),
@@ -285,7 +317,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
                 v.id === videoId ? { ...v, completed: !v.completed } : v
             );
             const completedCount = updatedVideos.filter((v) => v.completed).length;
-            const progress = Math.round((completedCount / updatedVideos.length) * 100);
+            const progress = updatedVideos.length > 0 ? Math.round((completedCount / updatedVideos.length) * 100) : 0;
             return { ...c, videos: updatedVideos, progress };
         });
         updateState({ videoCourses: newCourses });

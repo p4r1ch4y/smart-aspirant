@@ -6,7 +6,7 @@ import { ExamEditorButton } from '@/components/exams/ExamEditorSheet';
 import { Field, INPUT_CLASS } from '@/components/exams/ui';
 import { useTracker } from '@/context/TrackerContext';
 import { Button, Card, Chip, EmptyState, ProgressRing, Segmented, Sheet, cx, FOCUS_RING, Icon, useToast } from '@/design-kit/ui';
-import { addCustomTopicToExam, syncRoadmapToCustomPack, useActiveTarget, useExamPack, useTargets, useTopicProgress } from '@/db';
+import { addCustomTopicToExam, syncRoadmapToCustomPack, useActiveTarget, useTargets, useTopicProgress } from '@/db';
 import type { Target, TopicProgress } from '@/db/types';
 import { dueReviewTopics } from '@/domain/exam/revision';
 import type { ExamPack, Topic } from '@/domain/exam/schema';
@@ -15,14 +15,15 @@ import { toLocalDateKey } from '@/utils/date';
 import { otherExamsFor, viewPaper } from './filters';
 import { stageShortName } from '@/domain/exam/selectors';
 import { PaperCard } from './PaperCard';
-import { useTargetPacks } from './useTargetPacks';
+import { useTargetPackState } from './useTargetPacks';
+import { CATALOG } from '@/data/exams/catalog';
 
 const EMPTY_PROGRESS = new Map<string, TopicProgress>();
 
 export function SyllabusScreen() {
     const { target: activeTarget, loading } = useActiveTarget();
     const targets = useTargets();
-    const packs = useTargetPacks(targets);
+    const { packs, missing } = useTargetPackState(targets);
 
     const [picked, setPicked] = useState<string | null>(null);
     const [stagePick, setStagePick] = useState<string | null>(null);
@@ -36,8 +37,6 @@ export function SyllabusScreen() {
     const examIds = useMemo(() => (targets ?? []).map(t => t.examId), [targets]);
     const examId = picked && examIds.includes(picked) ? picked : (activeTarget?.examId ?? examIds[0] ?? null);
     const pack = examId ? (packs.get(examId) ?? null) : null;
-    // null once loaded and no pack file exists for this exam; undefined while loading.
-    const packLookup = useExamPack(examId);
     const progressMap = useTopicProgress(examId) ?? EMPTY_PROGRESS;
 
     const shared = useMemo(() => sharedTopicTags([...packs.values()]), [packs]);
@@ -58,7 +57,7 @@ export function SyllabusScreen() {
         );
     }
 
-    const nameOf = (id: string) => packs.get(id)?.shortName ?? id;
+    const nameOf = (id: string) => packs.get(id)?.shortName ?? CATALOG.find(e => e.id === id)?.shortName ?? id;
     const multi = targets.length > 1;
 
     return (
@@ -73,14 +72,15 @@ export function SyllabusScreen() {
                 </div>
             ) : null}
 
-            {!pack ? (
-                packLookup === null ? (
-                    <Card>
-                        <EmptyState icon="menu_book" message="We do not have a syllabus for this exam yet." />
-                    </Card>
-                ) : (
-                    <p className="py-10 text-center text-muted">Loading syllabus...</p>
-                )
+            {!pack && missing.has(examId) ? (
+                <Card>
+                    <EmptyState
+                        icon="menu_book"
+                        message="The syllabus for this exam is not available in the app yet. Check the official notification for now."
+                    />
+                </Card>
+            ) : !pack ? (
+                <p className="py-10 text-center text-muted">Loading syllabus...</p>
             ) : (
                 <SyllabusBody
                     pack={pack}
@@ -274,10 +274,10 @@ function SyllabusBody(p: BodyProps) {
                             view={v}
                             examId={examId}
                             progress={progressMap}
-                            open={filtering || (p.openPapers[`${stage?.id}/${v.paper.id}`] ?? i === 0)}
+                            open={filtering || (p.openPapers[`${examId}/${stage?.id}/${v.paper.id}`] ?? i === 0)}
                             onToggle={() =>
                                 p.setOpenPapers(cur => {
-                                    const k = `${stage?.id}/${v.paper.id}`;
+                                    const k = `${examId}/${stage?.id}/${v.paper.id}`;
                                     return { ...cur, [k]: !(cur[k] ?? i === 0) };
                                 })
                             }

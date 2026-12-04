@@ -249,43 +249,49 @@
       "stageDates": {
         "written": "2027-04-11"
       },
-      "notes": "CDS (I) 2027 per UPSC Calendar 2027 as on 20.05.2026; notification listed as 02.12.2026. CDS (II) 2027 is listed for 2027-09-19. Dates are liable to alteration.",
+      "notes": "CDS (I) 2027 written exam on 2027-04-11 per Examination Notice No. 4/2027-CDS-I, matching the UPSC Calendar 2027. CDS (II) 2027 is listed in the calendar for 2027-09-19. Dates are liable to alteration.",
       "sources": [
         {
-          "url": "https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf",
+          "url": "https://www.upsc.gov.in/uploads/2026/09/Notif-CDSE-I-27-Engl-02122027.pdf",
+          "title": "Examination Notice No. 4/2027-CDS-I (Combined Defence Services Examination (I), 2027)",
+          "quote": "Combined Defence Services Examination (I), 2027 will be conducted by the Union Public Service Commission on 11th April, 2027",
+          "accessed": "2026-12-03"
+        },
+        {
+          "url": "https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf",
           "title": "UPSC Programme of Examinations/Recruitment Tests 2027 (as on 20.05.2026)",
           "quote": "PROGRAMME OF EXAMINATIONS/RECRUITMENT TESTS (RTs) - 2027",
-          "accessed": "2026-11-15"
+          "accessed": "2026-12-03"
         }
       ]
     }
   ],
   "sources": [
     {
-      "url": "https://www.upsc.gov.in/sites/default/files/Notif-CDS-II-2026-Engl-200526.pdf",
+      "url": "https://www.upsc.gov.in/uploads/2026/06/Notif-CDS-II-2026-Engl-200526-1.pdf",
       "title": "Examination Notice CDS-II 2026, Appendix I: scheme of examination",
       "quote": "The papers in all the subjects will consist of objective type questions only.",
-      "accessed": "2026-11-15"
+      "accessed": "2026-12-03"
     },
     {
-      "url": "https://www.upsc.gov.in/sites/default/files/Notif-CDS-II-2026-Engl-200526.pdf",
+      "url": "https://www.upsc.gov.in/uploads/2026/06/Notif-CDS-II-2026-Engl-200526-1.pdf",
       "title": "Examination Notice CDS-II 2026, negative marking clause",
       "quote": "For each question for which a wrong answer has been given by the candidate, one third (0.33) of the marks assigned to that question will be deducted as penalty.",
-      "accessed": "2026-11-15"
+      "accessed": "2026-12-03"
     },
     {
-      "url": "https://www.upsc.gov.in/sites/default/files/Notif-CDS-II-2026-Engl-200526.pdf",
+      "url": "https://www.upsc.gov.in/uploads/2026/06/Notif-CDS-II-2026-Engl-200526-1.pdf",
       "title": "Examination Notice CDS-II 2026, interview and marks",
       "quote": "the maximum marks allotted to the written examination and to the interviews will be 300, 300, 300 and 200 each for admission to the Indian Military Academy, Indian Naval Academy, Air Force Academy and Officers",
-      "accessed": "2026-11-15"
+      "accessed": "2026-12-03"
     },
     {
-      "url": "https://www.upsc.gov.in/sites/default/files/Calendar-Year-2027-Engl-200526.pdf",
+      "url": "https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf",
       "title": "UPSC Programme of Examinations/Recruitment Tests 2027 (as on 20.05.2026)",
       "quote": "PROGRAMME OF EXAMINATIONS/RECRUITMENT TESTS (RTs) - 2027",
-      "accessed": "2026-11-15"
+      "accessed": "2026-12-03"
     }
   ],
-  "lastVerified": "2026-11-15",
+  "lastVerified": "2026-12-03",
   "origin": "curated"
 }

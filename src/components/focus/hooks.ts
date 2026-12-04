@@ -2,12 +2,17 @@
 
 import { useEffect, useState } from 'react';
 
-/** Current time in ms, refreshed every `intervalMs` and on tab visibility. Pass null to stop ticking. */
+/**
+ * Current time in ms, refreshed every `intervalMs`. Pass null to stop ticking. Skips updates while the
+ * tab is hidden and resyncs the moment it becomes visible again.
+ */
 export function useNow(intervalMs: number | null): number {
     const [now, setNow] = useState(() => Date.now());
     useEffect(() => {
         if (intervalMs === null) return;
-        const tick = () => setNow(Date.now());
+        const tick = () => {
+            if (!document.hidden) setNow(Date.now());
+        };
         const id = setInterval(tick, intervalMs);
         document.addEventListener('visibilitychange', tick);
         return () => {

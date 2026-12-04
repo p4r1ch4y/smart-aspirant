@@ -87,6 +87,25 @@ export function officialLinksForPack(
     return out;
 }
 
+/**
+ * The conducting body's own pages (calendar, notices, previous papers) from the catalog. Exam
+ * bodies move PDFs when they rebuild their sites (UPSC did in Nov 2026), and these listing pages
+ * are the place to find a moved notice. Matched by publisher name or by the pack's official host.
+ */
+export function officialPagesForPack(
+    pack: Pick<ExamPack, 'body' | 'officialSite'> | null | undefined,
+    list: readonly Resource[] = ALL,
+): Resource[] {
+    if (!pack) return [];
+    const site = pack.officialSite ? hostOf(pack.officialSite) : null;
+    return list.filter(r => {
+        if (!r.official || r.category !== 'official') return false;
+        if (r.publisher === pack.body) return true;
+        const host = hostOf(r.url);
+        return site !== null && host !== null && (host === site || host.endsWith(`.${site}`));
+    });
+}
+
 /** Official resources written for this family only (not the general ones). */
 export function officialForFamily(list: readonly Resource[], family: ExamFamily | null): Resource[] {
     if (!family) return [];

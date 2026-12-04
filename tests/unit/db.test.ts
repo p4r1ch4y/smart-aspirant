@@ -1,12 +1,14 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getDb } from '@/db/db';
+import Dexie from 'dexie';
+import { AspirantDB, getDb } from '@/db/db';
 import {
     addCustomTopicToExam, addTarget, createCustomExam, deleteSession,
     exportLocalDbBackup, getActiveTargetId, getPack, getSetting, importLocalDbBackup, listSessions,
     listTargets, listTopicProgress, logSession, markTopicReviewed, removeCustomTopicFromExam, removeTarget,
     reorderTargets, saveCustomPack, saveExamEdits, setActiveTargetId, setSetting, setTopicConfidence, setTopicStatus,
     syncRoadmapToCustomPack, updateTarget,
+    getTipProgress, listTipProgress, updateTipProgress,
 } from '@/db/repo';
 import { computeStreak } from '@/db/hooks';
 import { runLegacyMigration } from '@/db/migrateLegacy';
@@ -166,6 +168,57 @@ describe('packs', () => {
     it('returns null for unknown ids', async () => {
         expect(await getPack('nope')).toBeNull();
     });
+
+    it('never saves a custom pack under a built-in id, and planned ids resolve to null', async () => {
+        const { pack } = await createCustomExam({ name: 'Z' });
+        await expect(saveCustomPack({ ...pack, id: 'upsc-cse' })).rejects.toThrow(/built-in/);
+        expect(await getPack('rrb-ntpc')).toBeNull();
+        expect((await getPack('upsc-cse'))?.id).toBe('upsc-cse');
+    });
+});
+
+describe('tip progress', () => {
+    it('creates, merges and normalises a row per technique', async () => {
+        expect(await getTipProgress('feynman')).toBeNull();
+        await updateTipProgress('feynman', { rating: 4 });
+        const row = await updateTipProgress('feynman', { checkedSteps: [3, 1, 3] });
+        expect(row).toMatchObject({ id: 'feynman', tipId: 'feynman', rating: 4, checkedSteps: [1, 3], savedAt: null, markedAsComplete: false });
+        await updateTipProgress('feynman', { rating: null, markedAsComplete: true });
+        expect(await getTipProgress('feynman')).toMatchObject({ rating: null, markedAsComplete: true, checkedSteps: [1, 3] });
+        expect((await listTipProgress()).map(r => r.tipId)).toEqual(['feynman']);
+    });
+
+    it('rejects bad input', async () => {
+        await expect(updateTipProgress('Bad Id', { rating: 3 })).rejects.toThrow();
+        await expect(updateTipProgress('x', { rating: 6 })).rejects.toThrow();
+        await expect(updateTipProgress('x', { rating: 2.5 })).rejects.toThrow();
+        await expect(updateTipProgress('x', { checkedSteps: [-1] })).rejects.toThrow();
+        await expect(updateTipProgress('x', { checkedSteps: Array.from({ length: 51 }, (_, i) => i) })).rejects.toThrow();
+    });
+
+    it('adds the table when a browser already has the version 1 database', async () => {
+        const name = 'upgrade-check';
+        const v1 = new Dexie(name);
+        v1.version(1).stores({
+            targets: 'id, examId, priority, deletedAt',
+            topicProgress: 'id, examId, topicId, status, reviewOn, deletedAt',
+            sessions: 'id, dateKey, examId, startedAt, deletedAt',
+            examPacks: 'id, family, origin',
+            settings: 'key',
+        });
+        await v1.open();
+        await v1.table('settings').put({ key: 'k', value: 1, updatedAt: 1, deletedAt: null });
+        v1.close();
+
+        const db = new AspirantDB(name);
+        await db.tipProgress.put({
+            id: 'a', tipId: 'a', rating: null, checkedSteps: [], savedAt: null, markedAsComplete: false, updatedAt: 1, deletedAt: null,
+        });
+        expect(await db.tipProgress.count()).toBe(1);
+        expect((await db.settings.get('k'))?.value).toBe(1);
+        db.close();
+        await Dexie.delete(name);
+    });
 });
 
 describe('legacy migration', () => {
@@ -242,6 +295,25 @@ describe('spaced repetition, custom topics, and backup', () => {
         expect(await listTargets()).toHaveLength(0);
         await importLocalDbBackup(backup);
         expect(await listTargets()).toHaveLength(1);
+    });
+
+    it('backs up study technique progress and still restores older backups without it', async () => {
+        await updateTipProgress('pomodoro', { rating: 4, checkedSteps: [0, 2] });
+        const backup = await exportLocalDbBackup();
+        expect(backup.tipProgress).toHaveLength(1);
+        await resetDb();
+        await importLocalDbBackup(backup);
+        expect((await getTipProgress('pomodoro'))?.checkedSteps).toEqual([0, 2]);
+
+        // A backup made before tipProgress existed replaces everything, tip progress included.
+        const { tipProgress: _dropped, ...older } = backup;
+        await importLocalDbBackup(older);
+        expect(await listTipProgress()).toEqual([]);
+
+        await expect(importLocalDbBackup({ ...backup, tipProgress: 'x' as never })).rejects.toThrow(/Invalid backup/);
+        // Rows with a bad key are skipped rather than stored.
+        await importLocalDbBackup({ ...backup, tipProgress: [{ ...backup.tipProgress![0], id: '../x', tipId: '../x' }] });
+        expect(await listTipProgress()).toEqual([]);
     });
 
     it('syncs adaptive planner roadmap items into an empty custom exam', async () => {

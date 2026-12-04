@@ -165,7 +165,7 @@ describe('researchExamPackWithAi', () => {
 
     it('does not retry other models after an invalid-key error, but does retry transient errors', async () => {
         generateContent.mockRejectedValue(new Error('API key not valid. Please pass a valid API key.'));
-        await expect(researchExamPackWithAi('custom-abc', 'X')).rejects.toThrow(/API key not valid/);
+        await expect(researchExamPackWithAi('custom-abc', 'X')).rejects.toThrow(/Google rejected the request/);
         // one grounded attempt + one schema attempt, each stopping at the first model
         expect(generateContent).toHaveBeenCalledTimes(2);
 

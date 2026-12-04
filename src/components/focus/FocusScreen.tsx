@@ -1,21 +1,21 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTargetPacks } from '@/components/syllabus/useTargetPacks';
 import { Button, Card, Segmented, useToast } from '@/design-kit/ui';
 import { logSession, setTopicStatus, useActiveTarget, useTargets, useTodayMinutes, useTopicProgress } from '@/db';
 import { flattenTopics } from '@/domain/exam/selectors';
-import { useNow, useWakeLock } from './hooks';
+import { useWakeLock } from './hooks';
+import { LiveTimer } from './LiveTimer';
 import { ManualLog } from './ManualLog';
 import { EMPTY_PICKER, resolveTopicParam, type PickerValue } from './picker';
 import { StudyPicker } from './StudyPicker';
 import { FIELD, LABEL } from './styles';
 import {
-    displaySeconds, elapsedMs, formatClock, formatMinutes, isPaused, parseMinutesInput, pauseTimer,
-    remainingMs, resumeTimer, ringFraction, sessionMinutes, startTimer, type TimerMode,
+    elapsedMs, formatMinutes, isPaused, parseMinutesInput, pauseTimer,
+    resumeTimer, sessionMinutes, startTimer, type TimerMode,
 } from './timer';
-import { TimerRing } from './TimerRing';
 import { TodaySessions } from './TodaySessions';
 import { useTimerState, writeTimer } from './timerStore';
 
@@ -28,6 +28,29 @@ const PRESETS = [
     { value: 'custom', label: 'Custom' },
     { value: 'free', label: 'Free' },
 ] as const;
+
+const NOTE_KEY = 'focus-note:';
+
+function readNote(startedAt: number): string {
+    try {
+        return sessionStorage.getItem(NOTE_KEY + startedAt) ?? '';
+    } catch {
+        return '';
+    }
+}
+
+function writeNote(startedAt: number, value: string): void {
+    try {
+        if (value) sessionStorage.setItem(NOTE_KEY + startedAt, value);
+        else sessionStorage.removeItem(NOTE_KEY + startedAt);
+    } catch {
+        // storage unavailable: the draft just will not survive a reload
+    }
+}
+
+function clearNote(startedAt: number): void {
+    writeNote(startedAt, '');
+}
 
 export function FocusScreen() {
     const toast = useToast();
@@ -47,7 +70,6 @@ export function FocusScreen() {
     const active = timer !== null;
     const paused = timer ? isPaused(timer) : false;
     const running = active && !paused;
-    const now = useNow(running ? 500 : null);
     useWakeLock(running);
 
     const [touched, setTouched] = useState<PickerValue | null>(null);
@@ -57,7 +79,6 @@ export function FocusScreen() {
     const [customError, setCustomError] = useState('');
     const [busy, setBusy] = useState(false);
     const [discardArmed, setDiscardArmed] = useState(false);
-    const alertedFor = useRef<number | null>(null);
 
     // Initial selection: ?exam=&topic= if given, else the active exam. The user's edits win.
     const initial = useMemo<PickerValue>(() => {
@@ -70,14 +91,22 @@ export function FocusScreen() {
     const picker: PickerValue = timer ? timer.ctx : (touched ?? initial);
     const topicProgress = useTopicProgress(picker.examId);
 
-    const remaining = timer ? remainingMs(timer, now) : null;
-    const timeUp = remaining === 0;
-    useEffect(() => {
-        if (timer && timeUp && alertedFor.current !== timer.startedAt) {
-            alertedFor.current = timer.startedAt;
-            toast.show('Time is up. Finish to log your session, or keep going.', 'info');
+    // The session note draft survives a reload, keyed by the running timer's start timestamp.
+    // Restored during render when the running timer changes (React's "adjust state when a prop
+    // changes" pattern), so there is no extra render from setting state inside an effect.
+    const startedAt = timer?.startedAt ?? null;
+    const [noteFor, setNoteFor] = useState<number | null>(null);
+    if (startedAt !== noteFor) {
+        setNoteFor(startedAt);
+        if (startedAt !== null) {
+            const saved = readNote(startedAt);
+            if (saved) setNote(saved);
         }
-    }, [timer, timeUp, toast]);
+    }
+    const changeNote = (value: string) => {
+        setNote(value);
+        if (startedAt !== null) writeNote(startedAt, value);
+    };
 
     const start = () => {
         const mode: TimerMode = preset === 'free' ? 'free' : 'countdown';
@@ -93,7 +122,9 @@ export function FocusScreen() {
         }
         setCustomError('');
         setDiscardArmed(false);
-        writeTimer(startTimer(Date.now(), mode, target, picker));
+        const startedNow = Date.now();
+        writeNote(startedNow, note);
+        writeTimer(startTimer(startedNow, mode, target, picker));
     };
 
     const pause = () => timer && writeTimer(pauseTimer(timer, Date.now()));
@@ -121,6 +152,7 @@ export function FocusScreen() {
                 }
             }
             writeTimer(null);
+            clearNote(timer.startedAt);
             setNote('');
             setTouched(null);
             toast.show(`Session logged: ${formatMinutes(minutes)}.`, 'success');
@@ -136,13 +168,14 @@ export function FocusScreen() {
             setDiscardArmed(true);
             return;
         }
+        if (timer) clearNote(timer.startedAt);
+        setNote('');
         writeTimer(null);
         setDiscardArmed(false);
         toast.show('Timer discarded. Nothing was logged.');
     };
 
-    const clock = timer ? formatClock(displaySeconds(timer, now)) : formatClock(preset === 'free' ? 0 : (preset === 'custom' ? (parseMinutesInput(customMin) ?? 0) : Number(preset)) * 60);
-    const caption = !timer ? 'Ready' : paused ? 'Paused' : timeUp ? 'Time is up' : timer.mode === 'countdown' ? 'Remaining' : 'Elapsed';
+    const idleSeconds = (preset === 'free' ? 0 : (preset === 'custom' ? (parseMinutesInput(customMin) ?? 0) : Number(preset))) * 60;
 
     return (
         <div className="space-y-5">
@@ -156,11 +189,7 @@ export function FocusScreen() {
             <div className="grid gap-5 lg:grid-cols-2">
                 <div className="space-y-5">
                     <Card className="space-y-5">
-                        <TimerRing
-                            clock={clock}
-                            caption={caption}
-                            fraction={timer ? ringFraction(timer, now) : 1}
-                        />
+                        <LiveTimer timer={timer} idleSeconds={idleSeconds} />
 
                         {!active ? (
                             <div className="space-y-3">
@@ -209,7 +238,7 @@ export function FocusScreen() {
                         <StudyPicker value={picker} onChange={setTouched} disabled={active} />
                         <div>
                             <label htmlFor="focus-note" className={LABEL}>Note (optional)</label>
-                            <input id="focus-note" className={FIELD} value={note} maxLength={300} onChange={e => setNote(e.target.value)} />
+                            <input id="focus-note" className={FIELD} value={note} maxLength={300} onChange={e => changeNote(e.target.value)} />
                         </div>
                     </Card>
                 </div>

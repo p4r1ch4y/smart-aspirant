@@ -38,7 +38,7 @@ export const SECONDARY_SECTIONS: readonly NavSection[] = [
         items: [
             { id: 'roadmap', label: 'Roadmap', href: '/roadmap', icon: 'map', description: 'Syllabus as a visual map' },
             { id: 'resources', label: 'Resources', href: '/resources', icon: 'folder_open', description: 'Free links by exam and subject' },
-            { id: 'videos', label: 'Videos', href: '/videos', icon: 'video_library', description: 'Your video courses and progress' },
+            { id: 'videos', label: 'Videos', href: '/videos', icon: 'smart_display', description: 'Recommended talks and your courses' },
             { id: 'library', label: 'Library', href: '/library', icon: 'local_library', description: 'Your notes and saved links' },
         ],
     },
@@ -46,8 +46,15 @@ export const SECONDARY_SECTIONS: readonly NavSection[] = [
         id: 'improve',
         label: 'Study better',
         items: [
-            { id: 'methods', label: 'Study methods', href: '/methods', icon: 'psychology', description: 'Pomodoro, active recall and more' },
-            { id: 'tips', label: 'Study tips', href: '/tips', icon: 'lightbulb', description: 'Habits that make study stick' },
+            {
+                id: 'study-techniques',
+                label: 'Study techniques',
+                href: '/study-techniques',
+                icon: 'lightbulb',
+                description: 'Pomodoro, active recall, habits and your progress',
+                // The old Methods and Tips pages redirect here.
+                also: ['/methods', '/tips'],
+            },
         ],
     },
     {

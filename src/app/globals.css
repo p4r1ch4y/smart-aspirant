@@ -20,8 +20,40 @@
     background: var(--color-muted);
 }
 
-.material-symbols-outlined {
-    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+/*
+ * Material Symbols Outlined (Apache 2.0), self-hosted so pages make no request to Google.
+ * Trimmed variable font: weight 400, optical size 24, grade 0, FILL 0..1 (the only axes used).
+ * Downloaded 2026-12-03 from fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0
+ * font-display: block hides icon names while the font loads instead of flashing them as text.
+ */
+@font-face {
+    font-family: 'Material Symbols Outlined';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('/fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
+/* In the base layer so Tailwind utilities (text-3xl, [font-variation-settings:...]) can override
+ * size and fill per icon; an unlayered rule would beat every utility class. */
+@layer base {
+    .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined';
+        font-weight: normal;
+        font-style: normal;
+        font-size: 24px;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-feature-settings: 'liga';
+        font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+        font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
 }
 
 body {

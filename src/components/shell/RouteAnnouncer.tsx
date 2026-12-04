@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { documentTitleForPath, titleForPath } from './navConfig';
+import { APP_NAME, documentTitleForPath, titleForPath } from './navConfig';
 
 export const MAIN_ID = 'main-content';
 
@@ -16,12 +16,13 @@ export function RouteAnnouncer() {
 
     useEffect(() => {
         const title = documentTitleForPath(pathname);
-        // Next re-applies the static metadata title while the page hydrates, so keep restoring ours.
-        const apply = () => {
-            if (document.title !== title) document.title = title;
+        document.title = title;
+        // Next re-applies the static metadata title (APP_NAME) while the page hydrates, so restore ours
+        // when that happens. Any other title is left alone: the Focus timer shows its countdown there.
+        const restore = () => {
+            if (document.title !== title && (document.title === APP_NAME || document.title === '')) document.title = title;
         };
-        apply();
-        const observer = new MutationObserver(apply);
+        const observer = new MutationObserver(restore);
         observer.observe(document.head, { childList: true, subtree: true, characterData: true });
 
         if (firstRender.current) {

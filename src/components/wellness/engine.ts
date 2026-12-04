@@ -23,6 +23,7 @@ export const SLEEP_FROM_MIN = 23 * 60;
 export const SLEEP_UNTIL_MIN = 4 * 60;
 export const LONG_BREAK_EVERY = 4;
 
+/** Ids of the study techniques nudges can suggest. Each must exist in STUDY_TIPS (src/data/studyTips.ts); tests/unit/studyTips.test.ts checks it. */
 export const TIP_IDS = ['pomodoro', 'lozanov', 'active-recall', 'spaced-repetition', 'feynman'] as const;
 export type TipId = (typeof TIP_IDS)[number];
 
