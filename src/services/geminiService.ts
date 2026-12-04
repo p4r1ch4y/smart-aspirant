@@ -5,8 +5,12 @@ import { ExamPackSchema, type ExamPack, type Source } from "@/domain/exam/schema
 import { parseLocalDateKey, toLocalDateKey } from "@/utils/date";
 import { AiKeyMissingError, getGeminiKey } from "@/services/ai/keyStore";
 
-/** Every AI call is cut off after this long so a spinner can never hang forever. */
-export const AI_TIMEOUT_MS = 45_000;
+/** Every AI call, model fallbacks included, is cut off after this long so a spinner can never hang forever. */
+export const AI_TIMEOUT_MS = 60_000;
+/** One model gets at most this long, so a model that stalls gives way to the next candidate. */
+export const AI_ATTEMPT_TIMEOUT_MS = 20_000;
+/** Grounded web research is slow by nature, so one model may use most of the budget. */
+const RESEARCH_ATTEMPT_TIMEOUT_MS = 45_000;
 
 /** A failed AI call with a message that is safe to show to the user. */
 export class AiRequestError extends Error {
@@ -64,17 +68,11 @@ const guarded = async <T>(label: string, run: () => Promise<T>, userSignal?: Abo
   }
 };
 
-/**
- * Timeout settings applied to every generateContent call. One deadline covers a whole
- * call including model fallbacks, so retries can never stretch the wait past AI_TIMEOUT_MS.
- * A caller's own signal (cancel button) is honoured as well.
- */
-const callOptions = (userSignal?: AbortSignal) => {
-  const deadline = AbortSignal.timeout(AI_TIMEOUT_MS);
-  return {
-    abortSignal: userSignal ? AbortSignal.any([userSignal, deadline]) : deadline,
-    httpOptions: { timeout: AI_TIMEOUT_MS },
-  };
+/** A signal that aborts with a TimeoutError after `ms`. Call `clear` once the work is done. */
+const timeoutSignal = (ms: number) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new DOMException("The AI request timed out.", "TimeoutError")), ms);
+  return { signal: controller.signal, clear: () => clearTimeout(timer) };
 };
 
 // The SDK is loaded on first use so it stays out of the main bundle. The client is
@@ -149,45 +147,63 @@ function shouldTryNextModel(error: unknown): boolean {
 
 /**
  * Runs generateContent across MODEL_CANDIDATES (defaulting to gemini-flash-latest)
- * using the provided client or the saved browser key. The whole run, fallbacks
- * included, shares one AI_TIMEOUT_MS deadline; a timeout or cancel is thrown, never retried.
+ * using the provided client or the saved browser key. Each model gets up to
+ * AI_ATTEMPT_TIMEOUT_MS; one that stalls gives way to the next, so a single stuck
+ * model cannot use up the wait. The whole run stops at AI_TIMEOUT_MS, and a caller's
+ * own signal (cancel button) is honoured; neither of those is retried.
  */
 async function callWithModelFallback(
   contents: string,
   config?: GenerateContentConfig,
   client?: GoogleGenAI,
+  attemptTimeoutMs = AI_ATTEMPT_TIMEOUT_MS,
 ) {
   const ai = client ?? (await getAi());
-  const { abortSignal, httpOptions } = callOptions(config?.abortSignal);
-  const cleanConfig: GenerateContentConfig = { ...config, abortSignal, httpOptions: { ...config?.httpOptions, ...httpOptions } };
+  const deadline = timeoutSignal(AI_TIMEOUT_MS);
+  const userSignal = config?.abortSignal;
+  const overall = userSignal ? AbortSignal.any([userSignal, deadline.signal]) : deadline.signal;
+  // The SDK's own timeout is only a backstop; the signals above decide when to give up.
+  const cleanConfig: GenerateContentConfig = { ...config, httpOptions: { ...config?.httpOptions, timeout: AI_TIMEOUT_MS } };
   if ("thinkingConfig" in cleanConfig) {
     delete cleanConfig.thinkingConfig;
   }
   let lastErr: unknown;
-  for (const model of MODEL_CANDIDATES) {
-    abortSignal.throwIfAborted();
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents,
-        config: cleanConfig,
-      });
-      return { response, model };
-    } catch (err) {
-      abortSignal.throwIfAborted();
-      if (err instanceof AiKeyMissingError) throw err;
-      lastErr = err;
-      if (!shouldTryNextModel(err)) throw err;
+  try {
+    for (const model of MODEL_CANDIDATES) {
+      overall.throwIfAborted();
+      const attempt = timeoutSignal(attemptTimeoutMs);
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents,
+          config: { ...cleanConfig, abortSignal: AbortSignal.any([overall, attempt.signal]) },
+        });
+        return { response, model };
+      } catch (err) {
+        overall.throwIfAborted();
+        if (err instanceof AiKeyMissingError) throw err;
+        if (attempt.signal.aborted) {
+          lastErr = attempt.signal.reason;
+          continue;
+        }
+        lastErr = err;
+        if (!shouldTryNextModel(err)) throw err;
+      } finally {
+        attempt.clear();
+      }
     }
+    throw lastErr;
+  } finally {
+    deadline.clear();
   }
-  throw lastErr;
 }
 
 async function generateWithModelFallback(
   contents: string,
   config?: GenerateContentConfig,
+  attemptTimeoutMs?: number,
 ) {
-  const { response } = await callWithModelFallback(contents, config);
+  const { response } = await callWithModelFallback(contents, config, undefined, attemptTimeoutMs);
   return response;
 }
 
@@ -866,7 +882,7 @@ const researchExamPack = async (
     const { response } = await callWithModelFallback(basePrompt, {
       tools: [{ googleSearch: {} }],
       abortSignal: signal,
-    });
+    }, undefined, RESEARCH_ATTEMPT_TIMEOUT_MS);
     const parsed = response.text ? extractJsonObject(response.text) : null;
     if (parsed && Array.isArray(parsed.stages) && parsed.stages.length > 0) {
       raw = parsed;
@@ -890,7 +906,7 @@ const researchExamPack = async (
   } catch (err) {
     signal?.throwIfAborted();
     if (err instanceof AiKeyMissingError) throw err;
-    // A timeout is an error, not a reason to start a second 45 s attempt.
+    // A timeout is an error, not a reason to start a second long attempt.
     const errName = (err as { name?: string } | null)?.name;
     if (errName === "TimeoutError" || errName === "AbortError") throw err;
     // Grounding may be unavailable on some models/tiers; fall through to structured JSON.
@@ -902,7 +918,7 @@ const researchExamPack = async (
       responseMimeType: "application/json",
       responseSchema: researchedPackSchema,
       abortSignal: signal,
-    });
+    }, RESEARCH_ATTEMPT_TIMEOUT_MS);
     if (!response.text) throw new AiRequestError("The AI returned an empty syllabus. Please try again.");
     try {
       raw = JSON.parse(response.text) as RawResearchedExam;
