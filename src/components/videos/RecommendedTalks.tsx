@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getSetting, setSetting, useSetting } from '@/db';
@@ -137,15 +137,17 @@ function TalkCard({
     );
 }
 
-export function RecommendedTalks() {
+/** `playId`: a talk to load into the player at mount (from ?play=). Remount with a key to change it. */
+export function RecommendedTalks({ playId = null }: { playId?: string | null } = {}) {
     const toast = useToast();
     const raw = useSetting<unknown>(WATCHED_SETTING_KEY, NO_IDS);
     const watched = useMemo(() => sanitizeWatched(raw ?? NO_IDS), [raw]);
     const watchedSet = useMemo(() => new Set(watched), [watched]);
     const next = nextUnwatched(watched);
 
-    const [selectedId, setSelectedId] = useState<string | null>(null);
-    const [playing, setPlaying] = useState(false);
+    const startId = playId && RECOMMENDED_TALKS.some((t) => t.id === playId) ? playId : null;
+    const [selectedId, setSelectedId] = useState<string | null>(startId);
+    const [playing, setPlaying] = useState(startId !== null);
     const [theme, setTheme] = useState<TalkThemeId | 'all'>('all');
     const stageRef = useRef<HTMLElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
@@ -156,6 +158,13 @@ export function RecommendedTalks() {
     const youtubeUrl = watchUrl(talk.videoId);
     const shown = theme === 'all' ? RECOMMENDED_TALKS : RECOMMENDED_TALKS.filter((t) => t.theme === theme);
     const percent = (watched.length / RECOMMENDED_TALKS.length) * 100;
+
+    // Asked to play a talk on arrival: bring the player into view once.
+    useEffect(() => {
+        if (!startId) return;
+        stageRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+        titleRef.current?.focus({ preventScroll: true });
+    }, [startId]);
 
     const play = (id: string) => {
         setSelectedId(id);
@@ -181,7 +190,7 @@ export function RecommendedTalks() {
 
                 <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-center">
                     <div>
-                        <p className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">
+                        <p className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-text">
                             <Icon name="auto_awesome" className="text-lg" />
                             Beyond the syllabus
                         </p>
