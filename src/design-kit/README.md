@@ -10,6 +10,7 @@ The rules (breakpoints, touch targets, tokens, component contracts, anti-pattern
 | `theme/` | Light / Dark / System and accent: the pre-paint boot script, `useTheme()`, `ThemeToggle`. Pure logic in `themeCore.ts` (tested in `tests/unit/theme.test.ts`). |
 | `ui/` | Components: Button, IconButton, Card, Chip, Segmented, Sheet, ListRow, ProgressBar, ProgressRing, EmptyState, Toast, Icon. Import from `@/design-kit/ui`. |
 | `gallery/` | Visual review page for every component and variant, served at `/design`. |
+| `src/a2ui/` (outside this folder) | A2UI surfaces built on these tokens; their components and review page (`/design/a2ui`) are described in `src/a2ui/README.md`. |
 
 ## Rules of use
 
