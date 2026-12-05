@@ -18,28 +18,43 @@ export interface NavSection {
     items: readonly NavItem[];
 }
 
-/** Today, Planner, Focus, Syllabus, Exams. Tab bar shows the first four; the rail and sidebar show all five. */
+/**
+ * The five destinations an aspirant needs in a one-minute visit, in thumb order on the phone
+ * tab bar: Today, Syllabus, Focus (centre, emphasised), Explore, Saved. The rail and sidebar
+ * show the same five first.
+ */
 export const PRIMARY_ITEMS: readonly NavItem[] = [
-    { id: 'today', label: 'Today', href: '/dashboard', icon: 'today', description: 'Your plan and next step' },
-    { id: 'planner', label: 'Planner', href: '/adaptive-tracker', icon: 'event_note', description: 'Adaptive weekly schedule' },
-    { id: 'focus', label: 'Focus', href: '/tracker', icon: 'timer', description: 'Timer and study log' },
+    { id: 'today', label: 'Today', href: '/dashboard', icon: 'today', description: 'Your next step and toolkit' },
     { id: 'syllabus', label: 'Syllabus', href: '/syllabus', icon: 'menu_book', description: 'Topics and progress' },
-    { id: 'exams', label: 'Exams', href: '/exams', icon: 'school', description: 'Your targets and dates' },
+    { id: 'focus', label: 'Focus', href: '/tracker', icon: 'timer', description: 'Timer and study log' },
+    { id: 'explore', label: 'Explore', href: '/explore', icon: 'explore', description: 'Everything this app offers' },
+    { id: 'saved', label: 'Saved', href: '/library', icon: 'bookmarks', description: 'Your notes and saved links' },
 ];
+
+/** The centre tab, drawn larger on phones. */
+export const EMPHASISED_TAB_ID = 'focus';
 
 /**
  * Everything that is not a primary destination, grouped by what the user is trying to do.
- * The sidebar and the More sheet render these sections in order, so every route has one visible entry.
+ * Explore lists all of these on phones; the rail's More sheet and the sidebar list them too,
+ * so every route has a visible entry at every width.
  */
 export const SECONDARY_SECTIONS: readonly NavSection[] = [
     {
-        id: 'explore',
-        label: 'Explore',
+        id: 'plan',
+        label: 'Plan',
+        items: [
+            { id: 'planner', label: 'Planner', href: '/adaptive-tracker', icon: 'event_note', description: 'Adaptive weekly schedule' },
+            { id: 'exams', label: 'Exams', href: '/exams', icon: 'school', description: 'Your targets and dates' },
+        ],
+    },
+    {
+        id: 'learn',
+        label: 'Learn',
         items: [
             { id: 'roadmap', label: 'Roadmap', href: '/roadmap', icon: 'map', description: 'Syllabus as a visual map' },
             { id: 'resources', label: 'Resources', href: '/resources', icon: 'folder_open', description: 'Free links by exam and subject' },
             { id: 'videos', label: 'Videos', href: '/videos', icon: 'smart_display', description: 'Recommended talks and your courses' },
-            { id: 'library', label: 'Library', href: '/library', icon: 'local_library', description: 'Your notes and saved links' },
         ],
     },
     {
@@ -87,10 +102,10 @@ export function filterSections(sections: readonly NavSection[], query: string): 
         .filter((section) => section.items.length > 0);
 }
 
-export const TAB_ITEMS: readonly NavItem[] = PRIMARY_ITEMS.slice(0, 4);
+export const TAB_ITEMS: readonly NavItem[] = PRIMARY_ITEMS;
 export const RAIL_ITEMS: readonly NavItem[] = PRIMARY_ITEMS;
-/** Phone More sheet: Exams first, then the secondary items. */
-export const MORE_SHEET_ITEMS: readonly NavItem[] = [PRIMARY_ITEMS[4], ...SECONDARY_ITEMS];
+/** Rail (tablet) More sheet: every secondary item. Phones use the Explore tab instead. */
+export const MORE_SHEET_ITEMS: readonly NavItem[] = SECONDARY_ITEMS;
 
 const EXTRA_TITLES: ReadonlyArray<readonly [string, string]> = [['/welcome', 'Welcome']];
 
@@ -119,7 +134,7 @@ export function titleForPath(pathname: string | null): string {
     return extra ? extra[1] : APP_NAME;
 }
 
-/** Name of the More section a route belongs to ("Explore", "Study better", "App"), or null for primary and unknown routes. */
+/** Name of the section a secondary route belongs to ("Plan", "Learn", "Study better", "App"), or null for primary and unknown routes. */
 export function sectionLabelForPath(pathname: string | null): string | null {
     if (!pathname) return null;
     const hit = SECONDARY_SECTIONS.find((s) => s.items.some((i) => isItemActive(pathname, i)));

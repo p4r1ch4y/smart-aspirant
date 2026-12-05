@@ -1,21 +1,22 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTracker } from '@/context/TrackerContext';
 import { useSetting } from '@/db';
 import { FOCUS_RING, IconButton } from '@/design-kit/ui';
+import { AccountSheet } from './AccountSheet';
 import { QuickLinksButton } from '@/components/quicklinks/QuickLinksButton';
 import { AllPagesSheet } from './AllPagesSheet';
 import { ExamSwitcher } from './ExamSwitcher';
 import { TAB_ITEMS, initialsOf, isAnyActive, sectionLabelForPath, titleForPath } from './navConfig';
 
-export function TopBar() {
+export function TopBar({ onLogout }: { onLogout: () => void }) {
     const pathname = usePathname();
     const router = useRouter();
     const { state } = useTracker();
     const [allPagesOpen, setAllPagesOpen] = useState(false);
+    const [accountOpen, setAccountOpen] = useState(false);
     const settingName = useSetting<string>('profile.name', '');
     const name = settingName?.trim() || state.userProfile?.name?.trim() || 'Guest';
     const section = sectionLabelForPath(pathname);
@@ -50,9 +51,12 @@ export function TopBar() {
                     onClick={() => setAllPagesOpen(true)}
                 />
                 <QuickLinksButton />
-                <Link
-                    href="/settings"
-                    aria-label={`${name}, open settings`}
+                <button
+                    type="button"
+                    onClick={() => setAccountOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-expanded={accountOpen}
+                    aria-label={`${name}, account and settings`}
                     className={`flex size-11 shrink-0 items-center justify-center rounded-full ${FOCUS_RING}`}
                 >
                     <span
@@ -61,10 +65,11 @@ export function TopBar() {
                     >
                         {initialsOf(name)}
                     </span>
-                </Link>
+                </button>
             </div>
         </header>
         <AllPagesSheet open={allPagesOpen} onClose={() => setAllPagesOpen(false)} />
+        <AccountSheet open={accountOpen} onClose={() => setAccountOpen(false)} onLogout={onLogout} name={name} />
         </>
     );
 }

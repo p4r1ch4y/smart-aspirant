@@ -3,14 +3,17 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FOCUS_RING, Icon, cx } from '@/design-kit/ui';
-import { MORE_SHEET_ITEMS, TAB_ITEMS, isAnyActive, isItemActive } from './navConfig';
+import { EMPHASISED_TAB_ID, TAB_ITEMS, isItemActive } from './navConfig';
 
 const TAB_CLASS = 'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium transition-colors';
 
-/** Phone navigation (< 640 px). Height is --bottom-nav-h (set on the shell); the safe-area inset is added as padding. */
-export function BottomTabBar({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
+/**
+ * Phone navigation (< 640 px): Today, Syllabus, Focus, Explore, Saved. Focus sits in the centre,
+ * the easiest spot for either thumb, as a larger filled button. Everything else is one tap away
+ * on Explore. Height is --bottom-nav-h (set on the shell); the safe-area inset is added as padding.
+ */
+export function BottomTabBar() {
     const pathname = usePathname();
-    const moreActive = isAnyActive(pathname, MORE_SHEET_ITEMS);
 
     return (
         <nav
@@ -19,6 +22,28 @@ export function BottomTabBar({ onMore, moreOpen }: { onMore: () => void; moreOpe
         >
             {TAB_ITEMS.map((item) => {
                 const active = isItemActive(pathname, item);
+                if (item.id === EMPHASISED_TAB_ID) {
+                    return (
+                        <Link
+                            key={item.id}
+                            href={item.href}
+                            aria-current={active ? 'page' : undefined}
+                            data-emphasised="true"
+                            className={cx(TAB_CLASS, FOCUS_RING, 'rounded-full', active ? 'text-primary' : 'text-text')}
+                        >
+                            <span
+                                aria-hidden="true"
+                                className={cx(
+                                    '-mt-5 flex size-12 items-center justify-center rounded-full bg-primary text-on-primary shadow-float ring-4 ring-surface',
+                                    active && 'ring-primary/30',
+                                )}
+                            >
+                                <Icon name={item.icon} className="text-[28px]" />
+                            </span>
+                            <span className="font-semibold">{item.label}</span>
+                        </Link>
+                    );
+                }
                 return (
                     <Link
                         key={item.id}
@@ -31,16 +56,6 @@ export function BottomTabBar({ onMore, moreOpen }: { onMore: () => void; moreOpe
                     </Link>
                 );
             })}
-            <button
-                type="button"
-                onClick={onMore}
-                aria-haspopup="dialog"
-                aria-expanded={moreOpen}
-                className={cx(TAB_CLASS, FOCUS_RING, moreActive ? 'text-primary' : 'text-muted')}
-            >
-                <Icon name="menu" className="text-2xl" />
-                More
-            </button>
         </nav>
     );
 }
