@@ -11,8 +11,9 @@
  * dark values override the same variables under .dark below.
  */
 @theme {
-    /* #0f74d1: brand blue deepened so white button text passes WCAG AA (4.7:1). */
-    --color-primary: #0f74d1;
+    /* #0e6fc9: brand blue deepened so blue text passes WCAG AA on bg, surface and surface-2
+       (4.7 / 5.1 / 4.6:1) and white button text on it is 5.1:1. Was #0f74d1 (4.4:1 on bg) until 2026-12-06. */
+    --color-primary: #0e6fc9;
     --color-on-primary: #ffffff;
     --color-on-danger: #ffffff;
     --color-bg: #f6f7f8;
@@ -112,6 +113,32 @@
 .dark[data-accent='orange'],
 .dark[data-theme='orange'] {
     --color-primary: #fb923c;
+}
+
+/*
+ * A2UI basic catalog (src/a2ui) themed from the tokens above, so Text, Button, Card and the
+ * rest follow light, dark and the accent without their own palette.
+ */
+:root {
+    --a2ui-color-primary: var(--color-primary);
+    --a2ui-color-primary-hover: var(--color-primary);
+    --a2ui-color-primary-dark: var(--color-primary);
+    --a2ui-color-primary-light: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    --a2ui-color-on-primary: var(--color-on-primary);
+    --a2ui-color-secondary: var(--color-surface-2);
+    --a2ui-color-secondary-hover: var(--color-border);
+    --a2ui-color-on-secondary: var(--color-text);
+    --a2ui-color-background: var(--color-bg);
+    --a2ui-color-on-background: var(--color-text);
+    --a2ui-color-surface: var(--color-surface);
+    --a2ui-color-on-surface: var(--color-text);
+    --a2ui-color-input: var(--color-surface);
+    --a2ui-color-on-input: var(--color-text);
+    --a2ui-color-border: var(--color-border);
+    --a2ui-text-color-text: var(--color-text);
+    --a2ui-text-caption-color: var(--color-muted);
+    --a2ui-border-radius: var(--radius-control);
+    --a2ui-font-family-title: var(--font-display);
 }
 
 @media (prefers-reduced-motion: reduce) {

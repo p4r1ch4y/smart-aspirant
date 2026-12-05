@@ -8,7 +8,7 @@ export function AppFooter() {
             <p>Independent hobby project. Not affiliated with any government body or exam authority.</p>
             <Link
                 href="/disclaimer"
-                className={cx('inline-flex min-h-11 items-center rounded-sm font-semibold text-primary underline underline-offset-2', FOCUS_RING)}
+                className={cx('inline-flex min-h-11 items-center rounded-sm font-semibold text-text underline underline-offset-2', FOCUS_RING)}
             >
                 Read the disclaimer
             </Link>
