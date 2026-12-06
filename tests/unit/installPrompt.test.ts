@@ -51,7 +51,7 @@ async function pageLoad(outcome: 'accepted' | 'dismissed' = 'dismissed') {
 
 const visible = () => !!host?.querySelector('[role="dialog"]');
 const click = async (text: string) => {
-    const b = [...host!.querySelectorAll('button')].find((x) => x.textContent?.trim() === text)!;
+    const b = [...host!.querySelectorAll('button')].find((x) => x.textContent?.trim().endsWith(text))!;
     await act(async () => { b.click(); });
 };
 
@@ -60,11 +60,13 @@ describe('install prompt', () => {
         const e = await pageLoad();
         expect(e.defaultPrevented).toBe(true);
         expect(visible()).toBe(true);
+        const text = host!.textContent ?? '';
+        for (const s of ['Install Smart Aspirant', 'Works offline', 'Maybe later', 'Install app', 'install any time from Settings']) expect(text, s).toContain(s);
     });
 
-    it('"Not now" hides it on every later page load', async () => {
+    it('"Maybe later" (formerly "Not now") hides it on every later page load', async () => {
         await pageLoad();
-        await click('Not now');
+        await click('Maybe later');
         expect(visible()).toBe(false);
         expect(localStorage.getItem(INSTALL_STATE_KEY)).toBe('dismissed');
         await pageLoad();
@@ -75,7 +77,7 @@ describe('install prompt', () => {
 
     it('installing through the prompt hides it for good', async () => {
         const e = await pageLoad('accepted');
-        await click('Install');
+        await click('Install app');
         await act(async () => { await Promise.resolve(); });
         expect(e.prompt).toHaveBeenCalledOnce();
         expect(readInstallState()).toBe('installed');
@@ -95,6 +97,19 @@ describe('install prompt', () => {
         standalone = true;
         await pageLoad();
         expect(visible()).toBe(false);
+    });
+
+    it('waits until an open dialog (the first-visit tour) is closed', async () => {
+        const dlg = document.createElement('dialog');
+        dlg.setAttribute('open', '');
+        document.body.appendChild(dlg);
+        await pageLoad();
+        expect(visible()).toBe(false);
+        await act(async () => { vi.advanceTimersByTime(5000); });
+        expect(visible()).toBe(false);
+        dlg.remove();
+        await act(async () => { vi.advanceTimersByTime(1100); });
+        expect(visible()).toBe(true);
     });
 
     it('decision rule', () => {
