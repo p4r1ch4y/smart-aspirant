@@ -5,7 +5,7 @@ import { newId } from '@/utils/id';
 import { requireDb } from './db';
 import { markTopicReviewed } from './repo';
 import type {
-    CourseRecord, Habit, PlannerDay, PlannerList, PlannerTask, PlannerTaskKind, PlannerTaskSource,
+    CourseAttendance, CourseRecord, Habit, PlannerDay, PlannerList, PlannerTask, PlannerTaskKind, PlannerTaskSource,
 } from './types';
 
 type Conf = 1 | 2 | 3 | 4 | 5;
@@ -307,4 +307,49 @@ export async function deleteCourse(id: string): Promise<void> {
         const cur = await db.courses.get(id);
         if (cur) await db.courses.put({ ...cur, deletedAt: Date.now(), updatedAt: Date.now() });
     });
+}
+
+// ---------- Course attendance ----------
+
+/** All live attendance rows, for courses that still exist. */
+export async function listAttendance(): Promise<CourseAttendance[]> {
+    const db = requireDb();
+    const live = new Set((await db.courses.filter(c => c.deletedAt === null).toArray()).map(c => c.id));
+    const rows = await db.courseAttendance.filter(a => a.deletedAt === null && live.has(a.courseId)).toArray();
+    return rows.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+}
+
+/**
+ * Marks one course attended or missed for a day. One mark per course per day: the row id is
+ * `courseId:dateKey`, and a second mark on a day that already has one is refused (undo it first).
+ */
+export async function markAttendance(courseId: string, dateKey: string, status: 'attended' | 'missed'): Promise<CourseAttendance> {
+    checkDate(dateKey);
+    if (status !== 'attended' && status !== 'missed') throw new Error('Choose attended or missed.');
+    const db = requireDb();
+    return db.transaction('rw', db.courses, db.courseAttendance, async () => {
+        const course = await db.courses.get(courseId);
+        if (!course || course.deletedAt !== null) throw new Error('That course no longer exists.');
+        const id = `${courseId}:${dateKey}`;
+        const cur = await db.courseAttendance.get(id);
+        if (cur && cur.deletedAt === null) throw new Error('Already marked for this day. Undo it to change it.');
+        const row: CourseAttendance = { id, courseId, dateKey, status, updatedAt: Date.now(), deletedAt: null };
+        await db.courseAttendance.put(row);
+        return row;
+    });
+}
+
+/** Undo a mark (soft delete), so the day can be marked again. */
+export async function clearAttendance(courseId: string, dateKey: string): Promise<void> {
+    const db = requireDb();
+    await db.transaction('rw', db.courseAttendance, async () => {
+        const cur = await db.courseAttendance.get(`${courseId}:${dateKey}`);
+        if (cur && cur.deletedAt === null) await db.courseAttendance.put({ ...cur, deletedAt: Date.now(), updatedAt: Date.now() });
+    });
+}
+
+/** Live planner day rows from `fromKey` on (for activity history). */
+export async function listPlannerDaysFrom(fromKey: string): Promise<PlannerDay[]> {
+    const rows = await requireDb().plannerDays.filter(d => d.deletedAt === null && d.dateKey >= fromKey).toArray();
+    return rows.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 }

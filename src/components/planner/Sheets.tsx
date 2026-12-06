@@ -9,6 +9,7 @@ import { simplify } from '@/domain/planner/tasks';
 import type { TodayCard } from '@/domain/planner/today';
 import { aiErrorMessage } from '@/services/geminiService';
 import { aiParseTask, aiSuggestPlan } from '@/services/plannerAi';
+import { AiGate } from './AiGate';
 
 const CONFIDENCE = [
     { value: 1, label: 'Shaky', hint: 'Review soon' },
@@ -153,8 +154,10 @@ function BehindBody({ onClose, cards, energy, topicsForAi, dailyMinutes, daysToE
                 )}
                 {topicsForAi.length ? (
                     <div className="flex flex-col gap-2 border-t border-border pt-4">
-                        <p className="text-sm text-muted">Optional: ask AI for a light plan. Only topic names and counts are sent.</p>
-                        <Button variant="secondary" icon="auto_awesome" loading={busy} onClick={() => void ask()}>Ask AI</Button>
+                        <p className="text-sm text-muted">Optional: ask AI for a light plan.</p>
+                        <AiGate sends="topic names and counts only">
+                            <Button variant="secondary" icon="auto_awesome" loading={busy} onClick={() => void ask()}>Ask AI</Button>
+                        </AiGate>
                         {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
                         {note ? <p className="text-sm text-text">{note}</p> : null}
                         {items.length ? (
@@ -277,9 +280,13 @@ function TaskFormBody({ onClose, task, todayKey, topics, onSave, defaultWhen = '
                             <Button type="button" variant="secondary" disabled={!quick.trim()} onClick={fillLocal}>Fill</Button>
                         </div>
                         {message && /read a day|Use AI/.test(message) ? (
-                            <Button type="button" variant="secondary" icon="auto_awesome" loading={aiBusy} className="mt-2" onClick={() => void fillAi()}>
-                                Use AI
-                            </Button>
+                            <div className="mt-2">
+                                <AiGate sends="the quick-add text and today's date">
+                                    <Button type="button" variant="secondary" icon="auto_awesome" loading={aiBusy} onClick={() => void fillAi()}>
+                                        Use AI
+                                    </Button>
+                                </AiGate>
+                            </div>
                         ) : null}
                     </Field>
                 ) : null}

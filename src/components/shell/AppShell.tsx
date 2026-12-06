@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { usePublishBottomNav } from '@/design-kit/ui';
 import { migratePlannerFromLegacy, runLegacyMigration, useStorageError } from '@/db';
 import { useTracker } from '@/context/TrackerContext';
 import { BottomTabBar } from './BottomTabBar';
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     const [logoutOpen, setLogoutOpen] = useState(false);
     const storageError = useStorageError();
 
+    usePublishBottomNav();
     useEffect(() => {
         runLegacyMigration().then(migratePlannerFromLegacy).catch(() => {});
     }, []);

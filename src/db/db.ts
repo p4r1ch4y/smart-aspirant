@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { ExamPack } from '@/domain/exam/schema';
 import type {
-    CourseRecord, Habit, PlannerDay, PlannerTask, SettingRecord, StudySession, Target, TopicProgress, TipProgress,
+    CourseAttendance, CourseRecord, Habit, PlannerDay, PlannerTask, SettingRecord, StudySession, Target, TopicProgress, TipProgress,
 } from './types';
 
 export type StoredPack = ExamPack & { updatedAt: number; deletedAt: number | null };
@@ -17,6 +17,7 @@ export class AspirantDB extends Dexie {
     plannerDays!: EntityTable<PlannerDay, 'id'>;
     habits!: EntityTable<Habit, 'id'>;
     courses!: EntityTable<CourseRecord, 'id'>;
+    courseAttendance!: EntityTable<CourseAttendance, 'id'>;
 
     constructor(name = 'smart-aspirant') {
         super(name);
@@ -38,6 +39,10 @@ export class AspirantDB extends Dexie {
             plannerDays: 'id',
             habits: 'id',
             courses: 'id',
+        });
+        // v4: course attendance, one row per course per day (id = courseId:dateKey), soft deleted.
+        this.version(4).stores({
+            courseAttendance: 'id, courseId, dateKey',
         });
     }
 }

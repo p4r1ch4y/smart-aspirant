@@ -1,11 +1,16 @@
 'use client';
-import { Button, Card, ListRow } from '@/design-kit/ui';
+import { useState } from 'react';
+import { Button, Card, ListRow, useToast } from '@/design-kit/ui';
 import { dayLabel, formatMinutes } from '@/components/today/helpers';
 import { syllabusProgress } from '@/domain/exam/selectors';
 import { addDaysToKey } from '@/domain/exam/revision';
 import { paceFor } from '@/domain/planner/pace';
+import { dayPlanFromCards, dayPlanFromTasks } from '@/domain/planner/ics';
+import { downloadICS, generateICS, generateICSForPlans } from '@/utils/calendar';
 import { daysBetweenKeys } from '@/utils/date';
+import { ActivityCard } from './ActivityCard';
 import { MoreSection } from './MoreSection';
+import { TimetableSheet } from './TimetableSheet';
 import type { PlannerApi } from './usePlanner';
 import type { TodayPlan } from './useTodayPlan';
 
@@ -31,6 +36,35 @@ function PaceCard({ plan }: { plan: TodayPlan }) {
     );
 }
 
+/** Exports the plan to a calendar file. Nothing leaves the device: the file is made in the browser. */
+function CalendarCard({ plan }: { plan: TodayPlan }) {
+    const toast = useToast();
+    const keys = Array.from({ length: DAYS }, (_, i) => addDaysToKey(plan.todayKey, i));
+    const days = () => keys.map(k => (k === plan.todayKey ? dayPlanFromCards(k, plan.cards) : dayPlanFromTasks(k, plan.tasks)));
+    const save = (name: string, ics: string, count: number) => {
+        if (count === 0) {
+            toast.show('Nothing planned to export yet.', 'info');
+            return;
+        }
+        downloadICS(name, ics);
+        toast.show('Calendar file saved.', 'success');
+    };
+    const exportToday = () => save(`smart-aspirant-${plan.todayKey}.ics`, generateICS(dayPlanFromCards(plan.todayKey, plan.cards)), plan.cards.length);
+    const exportWeek = () => {
+        const list = days();
+        save(`smart-aspirant-week-${plan.todayKey}.ics`, generateICSForPlans(list), list.reduce((n, d) => n + d.tasks.length, 0));
+    };
+    return (
+        <Card className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold leading-7 text-text">Calendar</h2>
+            <p className="text-base text-muted">Save your plan as an .ics file for Google Calendar, Apple Calendar or Outlook. Made on your device.</p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Button icon="event_available" variant="secondary" onClick={exportToday}>Export today (.ics)</Button>
+                <Button icon="date_range" variant="secondary" onClick={exportWeek}>Export this week (.ics)</Button>
+            </div>
+        </Card>
+    );
+}
 export function WeekView({ plan, run, onAdd }: { plan: TodayPlan; run: PlannerApi['run']; onAdd: () => void }) {
     const keys = Array.from({ length: DAYS }, (_, i) => addDaysToKey(plan.todayKey, i));
     const rows = keys.map(key => {
@@ -41,6 +75,7 @@ export function WeekView({ plan, run, onAdd }: { plan: TodayPlan; run: PlannerAp
         return { key, count: mine.length, minutes: mine.reduce((n, t) => n + t.minutes, 0) };
     });
     const total = rows.reduce((n, r) => n + r.minutes, 0);
+    const [importing, setImporting] = useState(false);
     return (
         <div className="flex flex-col gap-4">
             <Card>
@@ -61,10 +96,14 @@ export function WeekView({ plan, run, onAdd }: { plan: TodayPlan; run: PlannerAp
                 </ul>
             </Card>
             <PaceCard plan={plan} />
+            <ActivityCard plan={plan} />
+            <CalendarCard plan={plan} />
             <Card className="p-2 sm:p-2">
+                <ListRow icon="auto_awesome" title="Import a timetable" subtitle="Paste a coaching timetable. AI proposes tasks, you accept." onClick={() => setImporting(true)} />
                 <ListRow icon="account_tree" title="Syllabus roadmap" subtitle="See every topic on your map" href="/roadmap" />
             </Card>
             <MoreSection todayKey={plan.todayKey} run={run} />
+            <TimetableSheet open={importing} onClose={() => setImporting(false)} examId={plan.pack?.id ?? null} flat={plan.flat} todayKey={plan.todayKey} run={run} />
         </div>
     );
 }

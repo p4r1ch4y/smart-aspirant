@@ -142,4 +142,13 @@ export interface CourseRecord extends SyncFields {
     importanceScore: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | null;
 }
 
+/** Whether the user went to a course session on one day. One row per course per day; id is `${courseId}:${dateKey}`. */
+export interface CourseAttendance extends SyncFields {
+    id: string;
+    courseId: string;
+    /** Local calendar day, YYYY-MM-DD. */
+    dateKey: string;
+    status: 'attended' | 'missed';
+}
+
 export type PrivacyMode = 'private-session' | 'guest' | 'guest-drive' | 'account';

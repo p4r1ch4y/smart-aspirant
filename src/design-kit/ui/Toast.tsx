@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cx } from './cx';
+import { ABOVE_NAV_AND_DOCK } from './dock';
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
 
@@ -55,11 +56,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return (
         <ToastContext.Provider value={api}>
             {children}
-            {/* --bottom-nav-h lets the shell lift phone toasts above its tab bar. */}
+            {/* --bottom-nav-h and --dock-h lift phone toasts above the tab bar and the docked Next-up bar. */}
             <div
                 className={cx(
                     'pointer-events-none fixed inset-x-4 z-[60] flex flex-col gap-2',
-                    'bottom-[calc(var(--bottom-nav-h,0px)+1rem+env(safe-area-inset-bottom,0px))]',
+                    ABOVE_NAV_AND_DOCK,
                     'sm:inset-x-auto sm:bottom-auto sm:right-4 sm:top-4 sm:w-96',
                 )}
             >

@@ -88,7 +88,10 @@ default follows the system, with a Light / Dark / System switch. Accent stays us
 - A `Segmented` control (Today, Week, Backlog) kept in `?view=`. No exam: Today shows an EmptyState linking to /welcome, custom tasks still work.
 - Today: 3 to 5 cards (due reviews, your tasks, one new topic) built by `buildToday`, no overdue colour; check button and row menu are 44 px; the menu opens a native `<dialog>` Sheet (Done, Later, Move to backlog, Add to today, Edit). The one next step is docked with `PageAction` (action `startFocus`). Locked tasks show "Waiting for X" and cannot be completed.
 - Sheets: Confidence (1 to 5 after Done), "Behind today?" (offline Simplify, optional Ask AI), Add or edit task (local parser first, AI only on tap, shown as a proposal), Daily time, End day.
-- Week: next 7 days with counts and minutes, pace line (needs an exam date, else a link to /exams), link to /roadmap, More (habits, courses).
+- Today also has a "Why this list?" chip: a Sheet with an offline explanation and an AI note on tap (`WhySheet`).
+- Week (updated 2026-12-06): next 7 days with counts and minutes, pace line (needs an exam date, else a link to /exams), **Activity** card (Heatmap of the last 8 weeks, Monday first, 4 intensity levels by minutes, 44 px day buttons that open a day Sheet; "Days" tree, newest first, subjects under each day, 14 days then "Show more"; subject filter), **Calendar** card (Export today / this week as .ics), "Import a timetable" row (AI proposal Sheet), link to /roadmap, More (habits; courses with Attended / Missed for today, once per day, Undo, and a monthly attendance calendar Sheet).
+- AI controls use `AiGate`: with a key, the button plus "Runs only when you tap. Sends ... Your key stays in this browser."; without a key, a row linking to Settings.
+- Phone overlays: toasts and the tip card sit above the tab bar and the docked Next-up bar (`--bottom-nav-h`, `--dock-h` on the root).
 - Backlog: Add to today, edit, delete with an inline Undo bar.
 - Rules: tokens only, light and dark, reduced motion respected, no drag-only actions.
 **Exams** (`/exams`): my targets (reorder, set date, remove) above a catalog grouped by family

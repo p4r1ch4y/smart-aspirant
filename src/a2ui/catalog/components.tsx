@@ -10,7 +10,7 @@
  */
 import { createComponentImplementation } from '@a2ui/react';
 import { useCallback, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { FOCUS_RING, Icon, cx } from '@/design-kit/ui';
+import { FOCUS_RING, Icon, cx, useDockOffset } from '@/design-kit/ui';
 import {
     ContinueCardApi,
     FeatureTileApi,
@@ -100,6 +100,24 @@ function ContinueBody({ props }: { props: ContinueCardProps }) {
     );
 }
 
+/** The phone bar above the tab bar. Publishes its height as --dock-h so toasts and nudges stay clear of it. */
+function DockBar({ children }: { children: ReactNode }) {
+    const ref = useRef<HTMLElement>(null);
+    useDockOffset(ref);
+    return (
+        <section
+            ref={ref}
+            aria-label="Continue"
+            data-dock="continue"
+            className={cx(
+                'fixed inset-x-2 z-30 rounded-card border border-border bg-surface p-2 pl-3 shadow-float sm:hidden',
+                'bottom-[calc(var(--bottom-nav-h,3.5rem)+env(safe-area-inset-bottom)+0.5rem)]',
+            )}
+        >
+            {children}
+        </section>
+    );
+}
 function ContinueButton({ props, className }: { props: ContinueCardProps; className?: string }) {
     return (
         <button
@@ -149,14 +167,7 @@ export const ContinueCard = createComponentImplementation(ContinueCardApi, ({ pr
     return (
         <>
             {card}
-            <section
-                aria-label="Continue"
-                data-dock="continue"
-                className={cx(
-                    'fixed inset-x-2 z-30 rounded-card border border-border bg-surface p-2 pl-3 shadow-float sm:hidden',
-                    'bottom-[calc(var(--bottom-nav-h,3.5rem)+env(safe-area-inset-bottom)+0.5rem)]',
-                )}
-            >
+            <DockBar>
                 {ready ? (
                     <div className="flex items-center gap-3">
                         <div className="min-w-0 flex-1">
@@ -173,7 +184,7 @@ export const ContinueCard = createComponentImplementation(ContinueCardApi, ({ pr
                         <Bone className="h-14 w-28" />
                     </div>
                 )}
-            </section>
+            </DockBar>
         </>
     );
 });

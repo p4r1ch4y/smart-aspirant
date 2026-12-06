@@ -14,6 +14,7 @@ import { daysBetweenKeys } from '@/utils/date';
 import { addDaysToKey } from '@/domain/exam/revision';
 import { waitingFor } from '@/domain/planner/tasks';
 import { capFor, type TodayCard } from '@/domain/planner/today';
+import { WhySheet } from './WhySheet';
 import { ActionsSheet, BehindSheet, ConfidenceSheet, DailyTimeSheet } from './Sheets';
 import { TaskRow } from './TaskRow';
 import { DAILY_MINUTES_SETTING, type TodayPlan } from './useTodayPlan';
@@ -50,6 +51,7 @@ export function TodayView({ plan, run, onAdd, onEdit }: {
     const [rate, setRate] = useState<TodayCard | null>(null);
     const [behind, setBehind] = useState(false);
     const [daily, setDaily] = useState(false);
+    const [why, setWhy] = useState(false);
     const [ending, setEnding] = useState(false);
     const [reflection, setReflection] = useState('');
     const [removed, setRemoved] = useState<{ id: string; title: string } | null>(null);
@@ -151,6 +153,7 @@ export function TodayView({ plan, run, onAdd, onEdit }: {
             <div className="flex flex-wrap gap-2">
                 <Chip icon="support" onClick={() => setBehind(true)}>Behind today?</Chip>
                 <Chip icon="timer" onClick={() => setDaily(true)}>Daily time: {Math.round(plan.dailyMinutes / 6) / 10} h</Chip>
+                <Chip icon="help" onClick={() => setWhy(true)}>Why this list?</Chip>
                 <Chip icon="bedtime" onClick={() => setEnding(true)}>End day</Chip>
             </div>
             {action ? <PageAction surfaceId="planner-action" action={action} /> : null}
@@ -167,6 +170,7 @@ export function TodayView({ plan, run, onAdd, onEdit }: {
                 onSetEnergy={e => void run(() => setDayEnergy(todayKey, e), e === 'low' ? 'Lighter day on' : 'Back to a normal day')}
                 onAddSuggestion={items => void addSuggested(items)}
             />
+            <WhySheet open={why} onClose={() => setWhy(false)} cards={plan.cards} cap={cap} energy={plan.energy} welcomeBack={plan.welcomeBack} />
             <DailyTimeSheet
                 open={daily}
                 onClose={() => setDaily(false)}

@@ -46,7 +46,7 @@ const planDayStart = (plan: DayPlan): Date => {
   return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
 };
 
-export const generateICS = (plan: DayPlan, now: Date = new Date()): string => {
+const eventsFor = (plan: DayPlan, now: Date): string[] => {
   const events: string[] = [];
 
   const planDay = planDayStart(plan);
@@ -101,9 +101,16 @@ export const generateICS = (plan: DayPlan, now: Date = new Date()): string => {
     currentTime = endTime;
   });
 
+  return events;
+};
+const wrapCalendar = (events: string[]): string => {
   const head = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Smart Aspirant//Planner//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   return [...head, ...events, 'END:VCALENDAR'].join('\r\n');
 };
+export const generateICS = (plan: DayPlan, now: Date = new Date()): string => wrapCalendar(eventsFor(plan, now));
+/** One calendar file for several days (the week export). */
+export const generateICSForPlans = (plans: readonly DayPlan[], now: Date = new Date()): string =>
+  wrapCalendar(plans.flatMap(p => eventsFor(p, now)));
 
 export const downloadICS = (filename: string, content: string) => {
   const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
