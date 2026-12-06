@@ -3,7 +3,9 @@ import { nextReviewDate } from '@/domain/exam/revision';
 import { isCatalogId, loadBuiltInPack } from '@/data/exams/catalog';
 import { parseLocalDateKey, toLocalDateKey } from '@/utils/date';
 import { requireDb, type StoredPack } from './db';
-import type { SettingRecord, StudySession, Target, TipProgress, TopicProgress, TopicStatus } from './types';
+import type {
+    CourseRecord, Habit, PlannerDay, PlannerTask, SettingRecord, StudySession, Target, TipProgress, TopicProgress, TopicStatus,
+} from './types';
 import { newId as uuid } from '@/utils/id';
 
 const newId = () => uuid();
@@ -464,30 +466,49 @@ export interface LocalDbBackup {
     settings: SettingRecord[];
     /** Study technique progress. Optional so backups made before it existed still restore. */
     tipProgress?: TipProgress[];
+    /** Planner tables. Optional so backups made before they existed still restore. */
+    plannerTasks?: PlannerTask[];
+    plannerDays?: PlannerDay[];
+    habits?: Habit[];
+    courses?: CourseRecord[];
 }
+
+const ALL_TABLES = (db: ReturnType<typeof requireDb>) => [
+    db.targets, db.topicProgress, db.sessions, db.examPacks, db.settings, db.tipProgress,
+    db.plannerTasks, db.plannerDays, db.habits, db.courses,
+];
 
 export async function exportLocalDbBackup(): Promise<LocalDbBackup> {
     const db = requireDb();
-    const [targets, topicProgress, sessions, examPacks, settings, tipProgress] = await Promise.all([
+    const [targets, topicProgress, sessions, examPacks, settings, tipProgress, plannerTasks, plannerDays, habits, courses] = await Promise.all([
         db.targets.toArray(),
         db.topicProgress.toArray(),
         db.sessions.toArray(),
         db.examPacks.toArray(),
         db.settings.toArray(),
         db.tipProgress.toArray(),
+        db.plannerTasks.toArray(),
+        db.plannerDays.toArray(),
+        db.habits.toArray(),
+        db.courses.toArray(),
     ]);
-    return { version: 1, exportedAt: Date.now(), targets, topicProgress, sessions, examPacks, settings, tipProgress };
+    return {
+        version: 1, exportedAt: Date.now(), targets, topicProgress, sessions, examPacks, settings, tipProgress,
+        plannerTasks, plannerDays, habits, courses,
+    };
 }
 
 export async function importLocalDbBackup(backup: LocalDbBackup): Promise<void> {
     if (!backup || backup.version !== 1 || !Array.isArray(backup.targets) || !Array.isArray(backup.sessions)) {
         throw new Error('Invalid backup data.');
     }
-    if (backup.tipProgress !== undefined && !Array.isArray(backup.tipProgress)) throw new Error('Invalid backup data.');
+    for (const optional of [backup.tipProgress, backup.plannerTasks, backup.plannerDays, backup.habits, backup.courses]) {
+        if (optional !== undefined && !Array.isArray(optional)) throw new Error('Invalid backup data.');
+    }
     // Rows must be keyed by a technique slug, the same rule updateTipProgress enforces.
     const tipRows = (backup.tipProgress ?? []).filter(r => r && typeof r.id === 'string' && TIP_ID.test(r.id) && r.tipId === r.id);
     const db = requireDb();
-    await db.transaction('rw', [db.targets, db.topicProgress, db.sessions, db.examPacks, db.settings, db.tipProgress], async () => {
+    await db.transaction('rw', ALL_TABLES(db), async () => {
         await Promise.all([
             db.targets.clear(),
             db.topicProgress.clear(),
@@ -495,6 +516,10 @@ export async function importLocalDbBackup(backup: LocalDbBackup): Promise<void> 
             db.examPacks.clear(),
             db.settings.clear(),
             db.tipProgress.clear(),
+            db.plannerTasks.clear(),
+            db.plannerDays.clear(),
+            db.habits.clear(),
+            db.courses.clear(),
         ]);
         if (tipRows.length) await db.tipProgress.bulkPut(tipRows);
         if (backup.targets.length) await db.targets.bulkPut(backup.targets);
@@ -502,12 +527,16 @@ export async function importLocalDbBackup(backup: LocalDbBackup): Promise<void> 
         if (backup.sessions.length) await db.sessions.bulkPut(backup.sessions);
         if (backup.examPacks?.length) await db.examPacks.bulkPut(backup.examPacks);
         if (backup.settings?.length) await db.settings.bulkPut(backup.settings);
+        if (backup.plannerTasks?.length) await db.plannerTasks.bulkPut(backup.plannerTasks);
+        if (backup.plannerDays?.length) await db.plannerDays.bulkPut(backup.plannerDays);
+        if (backup.habits?.length) await db.habits.bulkPut(backup.habits);
+        if (backup.courses?.length) await db.courses.bulkPut(backup.courses);
     });
 }
 
 export async function clearLocalDb(): Promise<void> {
     const db = requireDb();
-    await db.transaction('rw', [db.targets, db.topicProgress, db.sessions, db.examPacks, db.settings, db.tipProgress], async () => {
+    await db.transaction('rw', ALL_TABLES(db), async () => {
         await Promise.all([
             db.targets.clear(),
             db.topicProgress.clear(),
@@ -515,6 +544,10 @@ export async function clearLocalDb(): Promise<void> {
             db.examPacks.clear(),
             db.settings.clear(),
             db.tipProgress.clear(),
+            db.plannerTasks.clear(),
+            db.plannerDays.clear(),
+            db.habits.clear(),
+            db.courses.clear(),
         ]);
     });
 }

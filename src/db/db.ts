@@ -1,6 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { ExamPack } from '@/domain/exam/schema';
-import type { SettingRecord, StudySession, Target, TopicProgress, TipProgress } from './types';
+import type {
+    CourseRecord, Habit, PlannerDay, PlannerTask, SettingRecord, StudySession, Target, TopicProgress, TipProgress,
+} from './types';
 
 export type StoredPack = ExamPack & { updatedAt: number; deletedAt: number | null };
 
@@ -11,6 +13,10 @@ export class AspirantDB extends Dexie {
     examPacks!: EntityTable<StoredPack, 'id'>;
     settings!: EntityTable<SettingRecord, 'key'>;
     tipProgress!: EntityTable<TipProgress, 'id'>;
+    plannerTasks!: EntityTable<PlannerTask, 'id'>;
+    plannerDays!: EntityTable<PlannerDay, 'id'>;
+    habits!: EntityTable<Habit, 'id'>;
+    courses!: EntityTable<CourseRecord, 'id'>;
 
     constructor(name = 'smart-aspirant') {
         super(name);
@@ -25,6 +31,13 @@ export class AspirantDB extends Dexie {
         // so existing browsers upgrade explicitly (Dexie 4 would otherwise patch it with a warning).
         this.version(2).stores({
             tipProgress: 'id',
+        });
+        // v3: planner tasks, per-day planner state, habits and courses (moved out of the localStorage blob).
+        this.version(3).stores({
+            plannerTasks: 'id, dateKey, list, status, examId, deletedAt',
+            plannerDays: 'id',
+            habits: 'id',
+            courses: 'id',
         });
     }
 }
