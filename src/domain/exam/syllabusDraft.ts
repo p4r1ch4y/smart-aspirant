@@ -1,4 +1,5 @@
 import type { ExamPack } from './schema';
+import { newId } from '@/utils/id';
 
 function nameKey(name: string) {
     return name.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -22,7 +23,7 @@ function mergeNamed<T extends { name: string }>(
 
 /** Match only within the same branch. Never reuse an AI topic id or replace a saved topic. */
 export function mergeResearchDraft(saved: ExamPack, suggested: ExamPack): ExamPack {
-    const freshId = () => crypto.randomUUID();
+    const freshId = () => newId();
     const stages = saved.stages.length === 1 && saved.stages[0].id === 'exam' &&
         saved.stages[0].name === 'Exam' && saved.stages[0].papers.length === 0 &&
         saved.cycles.length === 0 && suggested.stages.some(stage => stage.papers.length > 0)

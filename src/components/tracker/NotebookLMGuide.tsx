@@ -2,6 +2,7 @@
 import React from 'react';
 import { AppState } from '@/types/tracker';
 import { Button } from './Button';
+import { copyToClipboard } from '@/components/handoff/browser';
 
 interface Props {
   state: AppState;
@@ -26,9 +27,10 @@ ${state.currentDayPlan?.tasks.filter(t => t.notes).map(t => `## ${t.title}\n${t.
 ${state.backlog.map(t => `- ${t.title}`).join('\n') || "No backlog."}
   `.trim();
 
+  // copyToClipboard returns false instead of throwing where the Clipboard API is missing
+  // (plain HTTP on a LAN address, older browsers).
   const handleCopy = () => {
-    navigator.clipboard.writeText(contextData);
-    // Visual feedback handled by user interaction, but could add toast here
+    void copyToClipboard(contextData);
   };
 
   return (

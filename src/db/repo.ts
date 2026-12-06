@@ -4,8 +4,9 @@ import { isCatalogId, loadBuiltInPack } from '@/data/exams/catalog';
 import { parseLocalDateKey, toLocalDateKey } from '@/utils/date';
 import { requireDb, type StoredPack } from './db';
 import type { SettingRecord, StudySession, Target, TipProgress, TopicProgress, TopicStatus } from './types';
+import { newId as uuid } from '@/utils/id';
 
-const newId = () => crypto.randomUUID();
+const newId = () => uuid();
 const ACTIVE_KEY = 'activeTargetId';
 
 // ---------- Settings ----------
