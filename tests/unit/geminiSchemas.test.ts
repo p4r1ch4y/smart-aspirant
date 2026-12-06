@@ -9,6 +9,8 @@ import {
     parseResources,
     parseRoadmap,
     AiRequestError,
+    MODEL_CANDIDATES,
+    thinkingConfigFor,
     friendlyAiMessage,
 } from '@/services/geminiService';
 
@@ -112,5 +114,26 @@ describe('parseJsonText and messages', () => {
         expect(msg).not.toContain('AIza');
         expect(msg.toLowerCase()).toContain('limit');
         expect(friendlyAiMessage(Object.assign(new Error('x'), { name: 'TimeoutError' }))).toContain('too long');
+    });
+});
+
+describe('model list and thinking config (FEAT-002, 2026-12-06)', () => {
+    it('does not list the removed models', () => {
+        expect(MODEL_CANDIDATES).not.toContain('gemini-2.5-flash');
+        expect(MODEL_CANDIDATES).not.toContain('gemini-3.8-flash');
+        expect(MODEL_CANDIDATES[0]).toBe('gemini-3.1-flash-lite');
+    });
+    it('uses thinkingLevel for Gemini 3 ids and thinkingBudget for 2.x', () => {
+        expect(thinkingConfigFor('gemini-3.1-flash-lite', 'off')).toEqual({ thinkingLevel: 'MINIMAL' });
+        expect(thinkingConfigFor('gemini-3-flash-preview', 'low')).toEqual({ thinkingLevel: 'LOW' });
+        expect(thinkingConfigFor('gemini-2.0-flash', 'off')).toEqual({ thinkingBudget: 0 });
+    });
+    it('breaks dependency cycles and self references in generated tasks', () => {
+        const out = parseGeneratedTasks([
+            { title: 'a', subject: 'S', topic: 'T', dependencyIndices: [1, 0] },
+            { title: 'b', subject: 'S', topic: 'T', dependencyIndices: [0] },
+        ]);
+        expect(out[0].dependencyIndices).toEqual([1]);
+        expect(out[1].dependencyIndices).toBeUndefined();
     });
 });
