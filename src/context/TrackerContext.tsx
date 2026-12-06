@@ -2,14 +2,13 @@
 
 import React, { createContext, useContext, useState, useEffect, useMemo, useRef, useCallback, ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { AppState, UserProfile, TaskStatus, DayPlan, RoadmapItem, Task, VideoCourse } from '@/types/tracker';
-import { computeStreak, hasIndexedDb, logSession, useSetting } from '@/db';
+import { AppState, TaskStatus, DayPlan, VideoCourse } from '@/types/tracker';
+import { computeStreak, useSetting } from '@/db';
 import { planDayKey } from '@/components/today/helpers';
 import { loadState, saveState, clearSavedState, validateState } from '@/utils/storage';
 import { clearGeminiKey } from '@/services/ai/keyStore';
 import { toLocalDateKey } from '@/utils/date';
 import { stripSeededMockHistory } from '@/utils/legacyCleanup';
-import { v4 as uuidv4 } from 'uuid';
 
 // --- Logic from TrackerPage (Helper functions) ---
 
@@ -43,11 +42,6 @@ const INITIAL_STATE: AppState = {
 interface TrackerContextType {
     state: AppState;
     updateState: (updates: Partial<AppState>) => void;
-    startTask: (taskId: string) => void;
-    finishTask: (notes: string, confidence: number) => void;
-    guestThemeMode: 'LIGHT' | 'DARK';
-    setGuestThemeMode: (mode: 'LIGHT' | 'DARK') => void;
-    completeOnboarding: (profile: UserProfile, roadmap: RoadmapItem[], dayOneTasks?: Task[]) => void;
     isInitialized: boolean;
     mobileMenuOpen: boolean;
     toggleMobileMenu: () => void;
@@ -77,7 +71,6 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
         [rawState, profileName],
     );
     const [isInitialized, setIsInitialized] = useState(false);
-    const [guestThemeMode, setGuestThemeMode] = useState<'LIGHT' | 'DARK'>('DARK');
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const toggleMobileMenu = () => setMobileMenuOpen(prev => !prev);
@@ -228,80 +221,6 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
         });
     };
 
-    const startTask = (taskId: string) => {
-        updateState({ activeTaskId: taskId, view: 'STUDY_MODE' });
-    };
-
-    const finishTask = (notes: string, confidence: number) => {
-        if (!state.currentDayPlan || !state.activeTaskId) return;
-
-        const finished = state.currentDayPlan.tasks.find(t => t.id === state.activeTaskId);
-        const newTasks = state.currentDayPlan.tasks.map(t => {
-            if (t.id === state.activeTaskId) {
-                return { ...t, status: TaskStatus.COMPLETED, notes, confidence };
-            }
-            return t;
-        });
-
-        const xpEarned = 50 + (confidence * 5);
-        const newXP = (state.userProfile?.xp || 0) + xpEarned;
-
-        if (finished && hasIndexedDb()) {
-            const mins = Math.min(720, Math.max(1, Math.round(finished.durationMinutes || 25)));
-            void logSession({
-                minutes: mins,
-                label: finished.title,
-                note: notes,
-                source: 'planner',
-            }).catch(() => {});
-        }
-
-        updateState({
-            currentDayPlan: { ...state.currentDayPlan, tasks: newTasks },
-            userProfile: state.userProfile ? { ...state.userProfile, xp: newXP } : null,
-            activeTaskId: null,
-            view: 'DASHBOARD'
-        });
-    };
-
-    const completeOnboarding = (profile: UserProfile, roadmap: RoadmapItem[], dayOneTasks?: Task[]) => {
-        const day1Tasks: Task[] = dayOneTasks && dayOneTasks.length > 0 ? dayOneTasks : [
-            {
-                id: uuidv4(),
-                title: `Intro to ${roadmap[0]?.topic ?? 'your goal'}`,
-                description: roadmap[0]?.description ?? 'Get started with your first study session.',
-                durationMinutes: 45,
-                type: 'CORE',
-                status: TaskStatus.PENDING,
-                subject: roadmap[0]?.subject ?? 'General',
-                topic: roadmap[0]?.topic ?? 'General'
-            } as const,
-            {
-                id: uuidv4(),
-                title: "Setup & Orientation",
-                description: "Prepare environment and tools.",
-                durationMinutes: 30,
-                type: 'OPTIONAL',
-                status: TaskStatus.PENDING,
-                subject: "General",
-                topic: 'Setup'
-            } as const
-        ];
-
-        updateState({
-            userProfile: { ...profile, xp: 0, streak: 0, customHabits: [], themeMode: guestThemeMode },
-            roadmap: roadmap,
-            currentDayPlan: {
-                id: toLocalDateKey(),
-                date: new Date().toISOString(),
-                tasks: day1Tasks,
-                energyLevel: 'MEDIUM',
-                aiReasoning: 'Welcome! We created a gentle start for your first day.'
-            },
-            view: 'DASHBOARD'
-        });
-    };
-
     const addVideoCourse = (course: VideoCourse) => {
         updateState({ videoCourses: [course, ...state.videoCourses] });
     };
@@ -338,11 +257,6 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
         <TrackerContext.Provider value={{
             state,
             updateState,
-            startTask,
-            finishTask,
-            guestThemeMode,
-            setGuestThemeMode,
-            completeOnboarding,
             isInitialized,
             mobileMenuOpen,
             toggleMobileMenu,

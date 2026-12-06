@@ -573,7 +573,7 @@ export interface RoadmapOptions {
 
 /**
  * Asks Gemini for a weekly roadmap. Throws when there is no key or the call fails;
- * the caller falls back to the deterministic starter plan (src/domain/planner/starterPlan.ts).
+ * the caller falls back to its own default.
  */
 export const generateInitialRoadmap = async (
   profile: UserProfile,
