@@ -1,73 +1,79 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Icon } from '@/design-kit/ui';
+import {
+    getDeferredInstall, isRunningInstalled, promptInstall, readInstallState, shouldOfferFloatingPrompt,
+    startInstallListener, subscribeInstall, writeInstallState,
+} from '@/utils/installPrompt';
 
-interface BeforeInstallPromptEvent extends Event {
-    prompt: () => Promise<void>;
-    userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform?: string }>;
-}
+/** Delay before the floating offer appears, so it never interrupts the first look at a page. */
+export const INSTALL_PROMPT_DELAY_MS = 5000;
 
+/**
+ * Floating "Install app" offer. Shown at most until the user answers: "Not now" or installing
+ * hides it on this device for good (see src/utils/installPrompt.ts). Settings keeps an
+ * "Install app" button for later.
+ */
 export default function InstallPrompt() {
-    const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-    const [showPrompt, setShowPrompt] = useState(false);
+    const event = useSyncExternalStore(subscribeInstall, getDeferredInstall, () => null);
+    const [allowed, setAllowed] = useState(false);
+    const [delayPassed, setDelayPassed] = useState(false);
 
     useEffect(() => {
-        // Only show if not already installed and PWA criteria met
-        const handler = (e: Event) => {
-            e.preventDefault();
-            setDeferredPrompt(e as BeforeInstallPromptEvent);
-            // Prompt after a delay to not be intrusive
-            setTimeout(() => setShowPrompt(true), 5000);
-        };
-
-        window.addEventListener('beforeinstallprompt', handler);
-
-        return () => window.removeEventListener('beforeinstallprompt', handler);
+        startInstallListener();
+        // Read after mount: storage and display-mode do not exist on the server.
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of browser-only state
+        setAllowed(shouldOfferFloatingPrompt(readInstallState(), isRunningInstalled()));
     }, []);
 
-    const handleInstallClick = () => {
-        if (!deferredPrompt) return;
+    useEffect(() => {
+        if (!event || !allowed) return;
+        const t = setTimeout(() => setDelayPassed(true), INSTALL_PROMPT_DELAY_MS);
+        return () => clearTimeout(t);
+    }, [event, allowed]);
 
-        deferredPrompt.prompt();
+    if (!event || !allowed || !delayPassed) return null;
 
-        deferredPrompt.userChoice.then((choiceResult: { outcome: string }) => {
-            if (choiceResult.outcome === 'accepted') {
-                console.log('User accepted the install prompt');
-            } else {
-                console.log('User dismissed the install prompt');
-            }
-            setDeferredPrompt(null);
-            setShowPrompt(false);
-        });
+    const dismiss = () => {
+        writeInstallState('dismissed');
+        setAllowed(false);
     };
-
-    const handleDismiss = () => {
-        setShowPrompt(false);
+    const install = async () => {
+        setAllowed(false);
+        await promptInstall(); // stores 'installed' or 'dismissed'
     };
-
-    if (!showPrompt) return null;
 
     return (
-        <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 bg-surface border border-border rounded-card shadow-float p-4 flex flex-col gap-4 z-50 animate-fade-in-up">
+        <div
+            role="dialog"
+            aria-labelledby="install-title"
+            aria-describedby="install-desc"
+            className="fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col gap-4 rounded-card border border-border bg-surface p-4 shadow-float sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-96"
+        >
             <div className="flex gap-4">
-                <div className="w-12 h-12 bg-primary/15 rounded-control flex items-center justify-center text-primary flex-shrink-0">
-                    <span className="material-symbols-outlined text-2xl">download_for_offline</span>
-                </div>
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-control bg-primary/15 text-primary">
+                    <Icon name="download_for_offline" className="text-2xl" />
+                </span>
                 <div>
-                    <h3 className="font-bold text-text">Install App</h3>
-                    <p className="text-sm text-muted">Install Smart Aspirant for a better experience, offline access, and full screen mode.</p>
+                    <h3 id="install-title" className="font-bold text-text">Install app</h3>
+                    <p id="install-desc" className="text-sm text-muted">
+                        Open Smart Aspirant from your home screen, full screen and offline. You can also install it later from Settings.
+                    </p>
                 </div>
             </div>
-            <div className="flex gap-2 justify-end">
+            <div className="flex justify-end gap-2">
                 <button
-                    onClick={handleDismiss}
-                    className="px-4 py-2 text-sm font-medium text-muted hover:bg-surface-2 rounded-control transition-colors"
+                    type="button"
+                    onClick={dismiss}
+                    className="min-h-11 rounded-control px-4 text-sm font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [@media(hover:hover)]:hover:bg-surface-2"
                 >
-                    Not Now
+                    Not now
                 </button>
                 <button
-                    onClick={handleInstallClick}
-                    className="px-4 py-2 text-sm font-medium text-on-primary bg-primary rounded-control transition-all"
+                    type="button"
+                    onClick={() => void install()}
+                    className="min-h-11 rounded-control bg-primary px-4 text-sm font-medium text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                     Install
                 </button>

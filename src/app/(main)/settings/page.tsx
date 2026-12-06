@@ -3,6 +3,7 @@
 import React from 'react';
 import AiKeySettings from '@/components/settings/AiKeySettings';
 import { HomeLayoutSettings } from '@/components/settings/HomeLayoutSettings';
+import { InstallAppSettings } from '@/components/settings/InstallAppSettings';
 import DataBackupSettings from '@/components/settings/DataBackupSettings';
 import ProfileSettings from '@/components/settings/ProfileSettings';
 import { ALL_SECTIONS } from '@/components/shell/navConfig';
@@ -67,6 +68,8 @@ export default function SettingsPage() {
             <AiKeySettings />
 
             <HomeLayoutSettings />
+
+            <InstallAppSettings />
 
             <WellnessSettings />
 
