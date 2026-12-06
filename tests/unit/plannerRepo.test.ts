@@ -6,6 +6,7 @@ import {
     dismissDerived, endDay, getPlannerDay, listCourses, listHabits, listPlannerTasks, moveTask, restorePlannerTask,
     rollForward, setDayEnergy, setHabitDay, skipTask, updatePlannerTask,
 } from '@/db/plannerRepo';
+import { buildToday } from '@/domain/planner/today';
 import { clearLocalDb, exportLocalDbBackup, importLocalDbBackup, listSessions, listTopicProgress } from '@/db/repo';
 
 beforeEach(async () => {
@@ -127,6 +128,22 @@ describe('planner days', () => {
         expect(byId.get(finished.id)?.dateKey).toBe('2026-12-06');
         expect(await getPlannerDay('2026-12-06')).toMatchObject({ reflection: 'tired' });
         expect((await getPlannerDay('2026-12-06'))?.closedAt).not.toBeNull();
+    });
+});
+
+describe('P0 End Day', () => {
+    it('after endDay the next day builds a fresh list from stored tasks, with no AI and no day row', async () => {
+        await addPlannerTask({ title: 'open', dateKey: '2026-12-06' });
+        await dismissDerived('n:x:t1', '2026-12-06');
+        await endDay('2026-12-06');
+        const tomorrow = await getPlannerDay('2026-12-07');
+        expect(tomorrow).toBeNull();
+        const r = buildToday({
+            todayKey: '2026-12-07', examId: null, flat: [], progress: new Map(), tasks: await listPlannerTasks(),
+            day: tomorrow, dailyMinutes: 120, daysSinceLastActive: 0, energy: 'normal',
+        });
+        expect(r.cards.map(c => c.title)).toEqual(['open']);
+        expect(r.nextCard?.title).toBe('open');
     });
 });
 
