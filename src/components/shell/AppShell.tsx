@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { runLegacyMigration, useStorageError } from '@/db';
+import { migratePlannerFromLegacy, runLegacyMigration, useStorageError } from '@/db';
 import { useTracker } from '@/context/TrackerContext';
 import { BottomTabBar } from './BottomTabBar';
 import { LogoutSheet } from './LogoutSheet';
@@ -26,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     const storageError = useStorageError();
 
     useEffect(() => {
-        runLegacyMigration().catch(() => {});
+        runLegacyMigration().then(migratePlannerFromLegacy).catch(() => {});
     }, []);
 
     return (
