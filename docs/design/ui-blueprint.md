@@ -1,5 +1,7 @@
 # Smart Aspirant UI blueprint
 
+> **Last verified against the code: 2026-12-06.** Written 2026-11-15; sections 2, 4, 5 and 6 were corrected on 2026-12-06 for the A2UI redesign (`src/a2ui/`). Before relying on a line, check it is not older than the code it describes (`git log -1 --format=%cs -- <path>`).
+
 Source of truth for every screen. Derived from the original Stitch design
 (`stitch_aspirant_dashboard/aspirant_dashboard_1/code.html`: brand blue `#1387ec`,
 Public Sans, dark surfaces `#101a22` / `#1c2630`) and the existing tokens in
@@ -20,8 +22,8 @@ laptop or PC. Every screen must work at all of these with touch or mouse.
 | 1024-1279 px | tablet landscape, laptop | rail | 2-3 columns |
 | >= 1280 px | desktop | **full sidebar** (256 px) | 3 columns, max width 1280 px |
 
-- Primary destinations (tab bar, rail, top of sidebar): **Today, Planner, Focus, Syllabus, Exams**.
-- Secondary (sidebar lower section; "More" sheet on phone): Resources, Library, Methods and tips, Settings.
+- Primary destinations (tab bar, rail, top of sidebar), in thumb order: **Today, Syllabus, Focus (centre, raised), Explore, Saved** (`/library`). Source of truth: `src/components/shell/navConfig.ts`.
+- Secondary, grouped Plan / Learn / Study better / App: Planner, Exams, Roadmap, Resources, Videos, Study techniques, Settings, Disclaimer. Phones reach them from the **Explore** tab (no More button); the rail opens a More sheet; the sidebar lists them. The avatar opens an account sheet (Settings, Exams, Planner, Disclaimer, Log out).
 - Top app bar: active exam switcher chip (exam name + days left), search (>= 1024 px only), avatar.
 - Layout uses `min-h-dvh` (dynamic viewport), never `h-screen` + `overflow-hidden` on `body`.
 - iPhone notch / home indicator: `viewport-fit=cover`; bottom bar adds `env(safe-area-inset-bottom)`.
@@ -43,7 +45,7 @@ default follows the system, with a Light / Dark / System switch. Accent stays us
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--color-primary` | `#1387ec` | `#3b9cf2` | brand, primary buttons, active nav |
+| `--color-primary` | `#0e6fc9` | `#3b9cf2` | brand, primary buttons, active nav (light value deepened from the Stitch `#1387ec` so blue text on every light surface and white text on blue pass AA; 2026-12-06) |
 | `--color-bg` | `#f6f7f8` | `#0e1720` | app background |
 | `--color-surface` | `#ffffff` | `#17222d` | cards, sheets |
 | `--color-surface-2` | `#f1f4f7` | `#1f2c38` | inset areas, hover |
@@ -60,7 +62,7 @@ default follows the system, with a Light / Dark / System switch. Accent stays us
 - Icons: Material Symbols (already used everywhere), 24 px in nav, 20 px inline.
 - Elevation: borders first; one soft shadow for floating sheets only.
 
-## 5. Component contracts (`src/components/ui/`)
+## 5. Component contracts (`src/design-kit/ui/`; A2UI surface components in `src/a2ui/catalog/`)
 
 | Component | Contract |
 |---|---|
@@ -76,10 +78,11 @@ default follows the system, with a Light / Dark / System switch. Accent stays us
 
 ## 6. Screen skeletons
 
-**Today** (`/dashboard`)
-- Phone: greeting, exam chips row (swipe), "Next up" card with a large Start focus button, today's plan list, revision due, 7-day activity, daily wisdom (collapsed).
-- Tablet: two columns (Next up + plan | countdowns + revision + activity).
-- Desktop: three columns, plan in the centre.
+**Today / Home** (`/dashboard`, A2UI surface `src/a2ui/surfaces/home.ts`)
+- Phone: one-line greeting; Continue (the one next step) docked above the tab bar; Your toolkit (Study techniques, Videos, Roadmap, Saved); pinned or popular resources; Today (minutes, streak, countdown, plan progress); "What can this app do?" tour tile.
+- From 1024 px: two columns, Continue and toolkit left (2/3), resources, today and tour right (1/3). Below 1024 px the columns stack in the phone order.
+- Feature pages (Videos, Saved, Study techniques) dock their one main action the same way; Roadmap keeps it inline because the map fills the screen.
+- Old Today screen (`src/components/today/`) remains the fallback when a surface fails to validate or render.
 
 **Exams** (`/exams`): my targets (reorder, set date, remove) above a catalog grouped by family
 (UPSC, SSC, Banking and insurance, Railways, State PSC: research). Adding opens a sheet.

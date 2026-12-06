@@ -1,6 +1,10 @@
 'use client';
 
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useState, useSyncExternalStore } from 'react';
+import type { A2uiAction } from '@/a2ui';
+import { ADD_LINK_ACTION, savedAction } from '@/a2ui/surfaces/featureActions';
+import { PageAction } from '@/components/pageAction/PageAction';
+import { QuickLinksCard } from '@/components/quicklinks/QuickLinksCard';
 import { useTracker } from '@/context/TrackerContext';
 import { Badge, Field, INPUT_CLASS } from '@/components/exams/ui';
 import { Button, Card, EmptyState, FOCUS_RING, Icon, IconButton, Sheet, cx, useToast } from '@/design-kit/ui';
@@ -140,6 +144,8 @@ function writeLibraryStore(next: LibraryStore) {
     listeners.forEach(cb => cb());
 }
 
+const SAVED_ACTION = savedAction();
+
 export default function LibraryPage() {
     const { state } = useTracker();
     const toast = useToast();
@@ -231,6 +237,14 @@ export default function LibraryPage() {
         writeLibraryStore({ ...store, books: books.filter(b => b.id !== id) });
     };
 
+    // The docked "Add a link" action opens the add sheet on the Links tab.
+    const onPageAction = useCallback((a: A2uiAction) => {
+        if (a.name !== ADD_LINK_ACTION) return false;
+        setActiveTab('RESOURCES');
+        setShowAddResource(true);
+        return true;
+    }, []);
+
     const onTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
         const idx = tabs.findIndex(t => t.id === activeTab);
         let next: number;
@@ -245,16 +259,22 @@ export default function LibraryPage() {
     };
 
     return (
-        <div className="space-y-6">
+        // pb-24 on phones keeps the end of the page clear of the docked "Add a link" bar.
+        <div className="space-y-6 pb-24 sm:pb-0">
             <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
                 <div>
-                    <h1 className="text-3xl font-extrabold tracking-tight text-text">Library</h1>
-                    <p className="mt-1 text-base text-muted">Your notes, saved links and reading list in one place.</p>
+                    <h1 className="text-3xl font-extrabold tracking-tight text-text">Saved</h1>
+                    <p className="mt-1 text-base text-muted">Your pinned links, notes and reading list in one place.</p>
                 </div>
-                <Button icon="edit_note" onClick={() => setShowAddNote(true)} className="self-start md:self-auto">
+                <Button icon="edit_note" variant="secondary" onClick={() => setShowAddNote(true)} className="self-start md:self-auto">
                     Create Note
                 </Button>
             </header>
+
+            <PageAction surfaceId="saved-action" action={SAVED_ACTION} onPageAction={onPageAction} />
+
+            {/* Pinned free resources first: the links people come back for most. */}
+            <QuickLinksCard />
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 {/* Main Content */}

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { PageAction } from '@/components/pageAction/PageAction';
+import { techniquesAction } from '@/a2ui/surfaces/featureActions';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { STUDY_TIPS, type StudyTip } from '@/data/studyTips';
@@ -233,6 +235,8 @@ function TipCard({ tip, view, saved, using }: { tip: StudyTip; view: 'grid' | 'l
     );
 }
 
+const TRY_NOW = techniquesAction();
+
 export function StudyTechniquesScreen() {
     const router = useRouter();
     const params = useSearchParams();
@@ -269,11 +273,14 @@ export function StudyTechniquesScreen() {
     };
 
     return (
-        <div className="space-y-5">
+        // pb-24 on phones keeps the end of the page clear of the docked "Try one now" bar.
+        <div className="space-y-5 pb-24 sm:pb-0">
             <div>
                 <h1 className="text-3xl font-extrabold lg:text-4xl">Study techniques</h1>
                 <p className="mt-1 text-base text-muted">Learning methods you can try for any exam. Pick one and test it for a week.</p>
             </div>
+
+            <PageAction surfaceId="techniques" action={TRY_NOW} />
 
             {selectedTip ? <TipDetail tip={selectedTip} onClose={() => router.push(BASE_PATH, { scroll: false })} /> : null}
 

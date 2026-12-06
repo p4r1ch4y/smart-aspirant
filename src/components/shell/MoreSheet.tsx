@@ -2,12 +2,10 @@
 
 import { useTracker } from '@/context/TrackerContext';
 import { Icon, ListRow, Sheet } from '@/design-kit/ui';
-import { PRIMARY_ITEMS, SECONDARY_SECTIONS, isItemActive, type NavItem } from './navConfig';
+import { SECONDARY_SECTIONS, isItemActive, type NavItem } from './navConfig';
 import { usePathname } from 'next/navigation';
 
-const EXAMS_ITEM = PRIMARY_ITEMS[4];
-
-/** Secondary destinations in labelled sections. On rails (tablet) Exams is already a primary item, so it is omitted there. */
+/** Secondary destinations in labelled sections. Opened from the tablet rail; phones use the Explore tab. */
 export function MoreSheet({ open, onClose, onLogout }: { open: boolean; onClose: () => void; onLogout: () => void }) {
     const { isSignedIn } = useTracker();
     const pathname = usePathname();
@@ -42,8 +40,6 @@ export function MoreSheet({ open, onClose, onLogout }: { open: boolean; onClose:
                     if ((e.target as HTMLElement).closest('a')) onClose();
                 }}
             >
-                {/* Phones list Exams here; from 640 px it lives in the rail. */}
-                <div className="sm:hidden">{row(EXAMS_ITEM)}</div>
                 {SECONDARY_SECTIONS.map((section) => (
                     <section key={section.id} aria-labelledby={`more-${section.id}`} className="space-y-1">
                         <h3

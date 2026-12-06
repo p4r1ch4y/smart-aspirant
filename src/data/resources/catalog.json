@@ -526,6 +526,28 @@
       }
     },
     {
+      "id": "swayam-plus",
+      "title": "SWAYAM Plus",
+      "url": "https://swayamplus.education.gov.in",
+      "description": "Ministry of Education platform with 250+ industry courses, internships and credit-bearing courses, in 12 Indian languages.",
+      "category": "books",
+      "kind": "website",
+      "families": [
+        "all"
+      ],
+      "publisher": "Ministry of Education",
+      "official": true,
+      "languages": [
+        "en",
+        "hi"
+      ],
+      "freeNote": "Mix of free and paid courses; check the price before you enrol",
+      "verified": {
+        "on": "2026-12-06",
+        "method": "http-200"
+      }
+    },
+    {
       "id": "swayam-prabha",
       "title": "SWAYAM Prabha",
       "url": "https://www.swayamprabha.gov.in",

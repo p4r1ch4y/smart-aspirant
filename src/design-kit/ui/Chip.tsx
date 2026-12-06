@@ -25,7 +25,7 @@ export function Chip({ selected, icon, className, children, ...rest }: ChipProps
                 className={cx(
                     'inline-flex min-h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors',
                     selected
-                        ? 'border-primary bg-primary/15 text-primary'
+                        ? 'border-primary bg-primary/15 font-semibold text-text'
                         : 'border-border bg-surface text-text group-hover:bg-surface-2',
                 )}
             >

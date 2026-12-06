@@ -17,22 +17,34 @@ const SIDEBAR_TABS = [
 
 const TEXTAREA_CLASS = `${INPUT_CLASS} resize-none py-2`;
 
-export default function VideoLearningView() {
+/** First unfinished video of a course, else its first video. */
+function resumeVideoId(course: VideoCourse | undefined): string | null {
+    if (!course) return null;
+    return course.videos.find((v) => !v.completed)?.id ?? course.videos[0]?.id ?? null;
+}
+
+/**
+ * `initialCourseId` opens that course in the player and `openAdd` opens the import sheet; both
+ * come from the URL (?course=, ?add=1) so Home and the Videos action card can link straight in.
+ * They are read once at mount, so render this only after the planner state has loaded.
+ */
+export default function VideoLearningView({ initialCourseId = null, openAdd = false }: { initialCourseId?: string | null; openAdd?: boolean } = {}) {
     // --- State ---
     const { state, updateVideoProgress, deleteVideoCourse, saveVideoNote, addVideoCourse } = useTracker();
     const courses = state.videoCourses || []; // Use global state
     const notes = state.videoNotes || []; // Use global state
+    const initialCourse = initialCourseId ? courses.find((c) => c.id === initialCourseId) : undefined;
 
     // Local View State
-    const [view, setView] = useState<'dashboard' | 'player'>('dashboard');
-    const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
-    const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+    const [view, setView] = useState<'dashboard' | 'player'>(initialCourse ? 'player' : 'dashboard');
+    const [activeCourseId, setActiveCourseId] = useState<string | null>(initialCourse?.id ?? null);
+    const [activeVideoId, setActiveVideoId] = useState<string | null>(() => resumeVideoId(initialCourse));
     const [sidebarTab, setSidebarTab] = useState<'chapters' | 'notes'>('chapters');
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [isFocusMode, setIsFocusMode] = useState(false);
 
     // Modal State
-    const [showImportModal, setShowImportModal] = useState(false);
+    const [showImportModal, setShowImportModal] = useState(openAdd && !initialCourse);
     const [courseToDelete, setCourseToDelete] = useState<VideoCourse | null>(null);
 
     // Import Modal State
@@ -63,12 +75,7 @@ export default function VideoLearningView() {
     const handleCourseSelect = (courseId: string) => {
         setActiveCourseId(courseId);
         const course = courses.find(c => c.id === courseId);
-        if (course && course.videos.length > 0) {
-            const firstIncomplete = course.videos.find((v) => !v.completed);
-            setActiveVideoId(firstIncomplete?.id ?? course.videos[0]?.id ?? null);
-        } else {
-            setActiveVideoId(null);
-        }
+        setActiveVideoId(resumeVideoId(course));
         setView('player');
     };
 

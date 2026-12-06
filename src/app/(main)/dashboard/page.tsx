@@ -1,7 +1,7 @@
 'use client';
 
-import { TodayScreen } from '@/components/today/TodayScreen';
+import { HomeScreen } from '@/components/home/HomeScreen';
 
 export default function DashboardPage() {
-    return <TodayScreen />;
+    return <HomeScreen />;
 }

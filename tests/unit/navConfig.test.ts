@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
-    ALL_SECTIONS, MORE_SHEET_ITEMS, PRIMARY_ITEMS, SECONDARY_ITEMS, SECONDARY_SECTIONS, TAB_ITEMS,
+    ALL_SECTIONS, EMPHASISED_TAB_ID, MORE_SHEET_ITEMS, PRIMARY_ITEMS, SECONDARY_ITEMS, SECONDARY_SECTIONS, TAB_ITEMS,
     documentTitleForPath, filterSections, formatDaysLeft, initialsOf, isAnyActive, isItemActive, sectionLabelForPath, titleForPath,
     type NavItem,
 } from '@/components/shell/navConfig';
+import { ACCOUNT_ITEM_IDS } from '@/components/shell/AccountSheet';
+import { ALLOWED_ROUTES } from '@/a2ui/actions';
 
 const byId = (id: string) => [...PRIMARY_ITEMS, ...SECONDARY_ITEMS].find((i) => i.id === id)!;
 
 describe('titleForPath', () => {
     it('maps primary and secondary routes', () => {
         expect(titleForPath('/dashboard')).toBe('Today');
+        expect(titleForPath('/explore')).toBe('Explore');
+        expect(titleForPath('/library')).toBe('Saved');
         expect(titleForPath('/adaptive-tracker')).toBe('Planner');
         expect(titleForPath('/tracker')).toBe('Focus');
         expect(titleForPath('/settings')).toBe('Settings');
@@ -56,27 +60,46 @@ describe('isItemActive', () => {
 });
 
 describe('nav groups', () => {
-    it('tab bar has 4 tabs, More sheet starts with Exams', () => {
-        expect(TAB_ITEMS.map((i) => i.id)).toEqual(['today', 'planner', 'focus', 'syllabus']);
-        expect(MORE_SHEET_ITEMS[0].id).toBe('exams');
+    it('tab bar is Today, Syllabus, Focus (centre), Explore, Saved', () => {
+        expect(TAB_ITEMS.map((i) => i.id)).toEqual(['today', 'syllabus', 'focus', 'explore', 'saved']);
+        expect(TAB_ITEMS[2].id).toBe(EMPHASISED_TAB_ID);
+        expect(MORE_SHEET_ITEMS).toEqual(SECONDARY_ITEMS);
         expect(isAnyActive('/exams', MORE_SHEET_ITEMS)).toBe(true);
         expect(isAnyActive('/dashboard', MORE_SHEET_ITEMS)).toBe(false);
     });
+
     it('gives every app page exactly one visible entry', () => {
-        const pages = ['/roadmap', '/videos', '/resources', '/library', '/methods', '/tips', '/settings', '/disclaimer'];
+        const pages = ['/dashboard', '/syllabus', '/tracker', '/explore', '/library', '/adaptive-tracker', '/exams',
+            '/roadmap', '/videos', '/resources', '/study-techniques', '/methods', '/tips', '/settings', '/disclaimer'];
+        const all = [...PRIMARY_ITEMS, ...SECONDARY_ITEMS];
         for (const page of pages) {
-            const hits = SECONDARY_ITEMS.filter((i) => isItemActive(page, i));
-            expect(hits, page).toHaveLength(1);
+            expect(all.filter((i) => isItemActive(page, i)), page).toHaveLength(1);
         }
-        const hrefs = [...PRIMARY_ITEMS, ...SECONDARY_ITEMS].map((i) => i.href);
+        const hrefs = all.map((i) => i.href);
         expect(new Set(hrefs).size).toBe(hrefs.length);
     });
+
+    it('keeps every route a surface may link to reachable from navigation', () => {
+        const all = [...PRIMARY_ITEMS, ...SECONDARY_ITEMS];
+        for (const route of ALLOWED_ROUTES) {
+            if (route === '/welcome') continue; // onboarding, linked from Home and Exams
+            expect(all.some((i) => isItemActive(route, i)), route).toBe(true);
+        }
+    });
+
+    it('lists Settings, Exams and Planner in the avatar menu', () => {
+        expect(ACCOUNT_ITEM_IDS).toEqual(['settings', 'exams', 'planner', 'disclaimer']);
+        for (const id of ACCOUNT_ITEM_IDS) expect(SECONDARY_ITEMS.some((i) => i.id === id), id).toBe(true);
+    });
+
     it('names the section a secondary page belongs to', () => {
-        expect(SECONDARY_SECTIONS.map((s) => s.label)).toEqual(['Explore', 'Study better', 'App']);
+        expect(SECONDARY_SECTIONS.map((s) => s.label)).toEqual(['Plan', 'Learn', 'Study better', 'App']);
         expect(sectionLabelForPath('/tips')).toBe('Study better');
-        expect(sectionLabelForPath('/roadmap')).toBe('Explore');
+        expect(sectionLabelForPath('/roadmap')).toBe('Learn');
+        expect(sectionLabelForPath('/adaptive-tracker')).toBe('Plan');
         expect(sectionLabelForPath('/disclaimer')).toBe('App');
         expect(sectionLabelForPath('/dashboard')).toBeNull();
+        expect(sectionLabelForPath('/explore')).toBeNull();
         expect(sectionLabelForPath(null)).toBeNull();
     });
 });

@@ -102,7 +102,6 @@ export const AI_TOOLS_DATA: ToolSection[] = [
                     { id: 46, name: "Writesonic", description: "Blogs, ads, and articles", url: "https://writesonic.com" },
                     { id: 47, name: "Wordtune", description: "Sentence improvement and rewriting", url: "https://www.wordtune.com" },
                     { id: 48, name: "Jasper", description: "Advanced copywriting tool", url: "https://www.jasper.ai" },
-                    { id: 49, name: "Tome", description: "Story-based presentations", url: "https://tome.app" },
                     { id: 50, name: "Notion AI", description: "Notes + writing + planning", url: "https://www.notion.so" }
                 ]
             },
@@ -170,11 +169,8 @@ export const AI_TOOLS_DATA: ToolSection[] = [
                     { id: 92, name: "WordAI", description: "Content rewriting tool", url: "https://wordai.com" },
                     { id: 93, name: "TextCortex", description: "AI writing assistant", url: "https://textcortex.com" },
                     { id: 94, name: "Simplified AI", description: "Design + content creation", url: "https://simplified.com" },
-                    { id: 95, name: "Writescream", description: "Marketing content generator", url: "https://writescream.com" },
                     { id: 96, name: "Rytr", description: "AI writing assistant", url: "https://rytr.me" },
-                    { id: 97, name: "NeuralText", description: "SEO and content optimization", url: "https://neuraltext.com" },
                     { id: 98, name: "AI Dungeon", description: "AI storytelling and creativity", url: "https://aidungeon.io" },
-                    { id: 99, name: "Tome AI", description: "AI storytelling presentations", url: "https://tome.app" },
                     { id: 100, name: "AIxploria", description: "Directory of AI tools", url: "https://www.aixploria.com" }
                 ]
             }

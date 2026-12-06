@@ -1,5 +1,18 @@
 # Smart Aspirant: modernisation and multi-exam plan
 
+> **Status checked 2026-12-06. This plan was written 2026-11-15 and its "What exists today" and
+> "Defects" sections describe the code as it was then, not now.** Checked against the code on
+> 2026-12-06:
+> - Codebase is this repo (`smart-aspirant`), not `stitch_aspirant_dashboard/web-app`.
+> - Tests exist (`tests/unit/`, Vitest); the "No tests" line is out of date.
+> - Fixed since: D1 (no `NEXT_PUBLIC_GEMINI_API_KEY` in `src/`), D9 (no UX4G script), D10
+>   (no hardcoded `2026-05-25`), Dexie storage (`src/db/`).
+> - D5: `src/components/chat/GlobalChat.tsx` still exists but nothing renders it (dead code).
+> - UI direction moved to the A2UI redesign; see `docs/design/ui-blueprint.md` (corrected
+>   2026-12-06) and `src/a2ui/README.md`.
+> Re-check any other item against the code (`grep`, `git log -1 --format=%cs -- <path>`) before
+> acting on it.
+
 ## Context
 
 Smart Aspirant ("Aspirant AI", smartaspirant.vercel.app) is a UPSC-only study planner. Goals:

@@ -4,6 +4,7 @@ import { useId, type ReactNode } from 'react';
 import { Button, cx, FOCUS_RING } from '@/design-kit/ui';
 import type { ExamPack, Paper, Stage, Subject, Topic } from '@/domain/exam/schema';
 import { Field, INPUT_CLASS } from './ui';
+import { newId } from '@/utils/id';
 
 const MODES: readonly Paper['mode'][] = ['objective', 'descriptive', 'mixed', 'interview', 'physical', 'skill', 'other'];
 
@@ -88,7 +89,7 @@ function SubjectEditor({ subject, update }: { subject: Subject; update: (subject
             <TextField label="Subject name" value={subject.name} onChange={name => update({ ...subject, name })} />
             <EditList<Topic>
                 kind="topic" items={subject.topics} onChange={topics => update({ ...subject, topics })}
-                create={() => ({ id: `custom-${crypto.randomUUID()}`, name: '', tags: [], subtopics: [] })}
+                create={() => ({ id: `custom-${newId()}`, name: '', tags: [], subtopics: [] })}
                 render={(topic, change) => <TopicEditor topic={topic} update={change} />}
             />
         </>
@@ -120,7 +121,7 @@ function PaperEditor({ paper, update }: { paper: Paper; update: (paper: Paper) =
             </label>
             <EditList<Subject>
                 kind="subject" items={paper.subjects} onChange={subjects => update({ ...paper, subjects })}
-                create={() => ({ id: crypto.randomUUID(), name: '', topics: [] })}
+                create={() => ({ id: newId(), name: '', topics: [] })}
                 render={(subject, change) => <SubjectEditor subject={subject} update={change} />}
             />
         </>
@@ -135,7 +136,7 @@ function StageEditor({ stage, update }: { stage: Stage; update: (stage: Stage) =
             <EditList<Paper>
                 kind="paper" items={stage.papers} onChange={papers => update({ ...stage, papers })}
                 create={() => ({
-                    id: crypto.randomUUID(), name: '', marks: null, durationMin: null, questions: null,
+                    id: newId(), name: '', marks: null, durationMin: null, questions: null,
                     negativeMarking: null, qualifying: false, mode: 'other', subjects: [],
                 })}
                 render={(paper, change) => <PaperEditor paper={paper} update={change} />}
@@ -162,7 +163,7 @@ export function ExamEditFields({ draft, onChange, date, onDateChange }: {
                 <p className="text-sm text-muted">Open a stage, paper, or subject to edit what it contains.</p>
                 <EditList<Stage>
                     kind="stage" items={draft.stages} onChange={stages => onChange({ ...draft, stages })}
-                    create={() => ({ id: crypto.randomUUID(), name: '', papers: [] })}
+                    create={() => ({ id: newId(), name: '', papers: [] })}
                     render={(stage, change) => <StageEditor stage={stage} update={change} />}
                 />
             </section>
