@@ -84,6 +84,13 @@ default follows the system, with a Light / Dark / System switch. Accent stays us
 - Feature pages (Videos, Saved, Study techniques) dock their one main action the same way; Roadmap keeps it inline because the map fills the screen.
 - Old Today screen (`src/components/today/`) remains the fallback when a surface fails to validate or render.
 
+**Planner** (`/adaptive-tracker`, title "Planner", `src/components/planner/`; plain React on the design kit, added 2026-12-06)
+- A `Segmented` control (Today, Week, Backlog) kept in `?view=`. No exam: Today shows an EmptyState linking to /welcome, custom tasks still work.
+- Today: 3 to 5 cards (due reviews, your tasks, one new topic) built by `buildToday`, no overdue colour; check button and row menu are 44 px; the menu opens a native `<dialog>` Sheet (Done, Later, Move to backlog, Add to today, Edit). The one next step is docked with `PageAction` (action `startFocus`). Locked tasks show "Waiting for X" and cannot be completed.
+- Sheets: Confidence (1 to 5 after Done), "Behind today?" (offline Simplify, optional Ask AI), Add or edit task (local parser first, AI only on tap, shown as a proposal), Daily time, End day.
+- Week: next 7 days with counts and minutes, pace line (needs an exam date, else a link to /exams), link to /roadmap, More (habits, courses).
+- Backlog: Add to today, edit, delete with an inline Undo bar.
+- Rules: tokens only, light and dark, reduced motion respected, no drag-only actions.
 **Exams** (`/exams`): my targets (reorder, set date, remove) above a catalog grouped by family
 (UPSC, SSC, Banking and insurance, Railways, State PSC: research). Adding opens a sheet.
 
