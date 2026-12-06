@@ -1,6 +1,6 @@
 /**
  * Local handler for every action a surface reports. There is no agent: a tap is turned into a
- * route change, an external link, a pin toggle, or the start of a planner task.
+ * route change, an external link, a pin toggle, or the start of a Focus block for a planner task.
  *
  * Surfaces may later be composed by Gemini (Task 10), so action context is untrusted:
  * - `navigate` accepts only known in-app routes (same origin, no protocol, no `//`).
@@ -26,8 +26,6 @@ export interface ActionDeps {
     openExternal: (url: string) => void;
     /** Pins or unpins a resource. Returns false when the pin limit refused it. */
     togglePin: (id: string) => boolean | void;
-    /** Starts a pending planner task (then the caller usually navigates to the planner). */
-    startTask?: (taskId: string) => void;
     /** Opens a named sheet or panel owned by the page, for example the intro. */
     openPanel?: (panel: string) => void;
     resourceUrl: (id: string) => string | null;
@@ -110,9 +108,9 @@ export function createActionDispatcher(deps: ActionDeps): (action: A2uiAction) =
                 return 'handled';
             }
             case 'startTask': {
-                if (typeof ctx.taskId !== 'string' || !deps.startTask) return reject('no task to start', action);
-                deps.startTask(ctx.taskId);
-                deps.navigate('/adaptive-tracker');
+                if (typeof ctx.taskId !== 'string') return reject('no task to start', action);
+                // A planner task opens Focus, on its syllabus topic when it has one, as a 25 minute block.
+                deps.navigate(focusRoute({ preset: '25', examId: ctx.examId, topicId: ctx.topicId }));
                 return 'handled';
             }
             case 'togglePin': {

@@ -3,6 +3,7 @@ import { z } from '@/utils/zod';
 import { Task, UserProfile, StudyResource, Course } from "@/types/tracker";
 import { ExamPackSchema, type ExamPack, type Source } from "@/domain/exam/schema";
 import { parseLocalDateKey, toLocalDateKey } from "@/utils/date";
+import { sanitizeDependencies } from "@/domain/planner/tasks";
 import { AiKeyMissingError, getGeminiKey } from "@/services/ai/keyStore";
 
 /** Every AI call, model fallbacks included, is cut off after this long so a spinner can never hang forever. */
@@ -88,12 +89,28 @@ const getAi = async (): Promise<GoogleGenAI> => {
   return buildClient(apiKey);
 };
 
-const MODEL_CANDIDATES = [
+/** Pinned small models first (cheap, fast), then the moving aliases. */
+export const MODEL_CANDIDATES = [
+  "gemini-3.1-flash-lite",
+  "gemini-3-flash-preview",
   "gemini-flash-latest",
-  "gemini-3.8-flash",
   "gemini-flash-lite-latest",
-  "gemini-2.5-flash",
 ] as const;
+/** How much a call may think. "off" and "low" are for short structured answers where thinking only costs tokens. */
+export type ThinkingMode = "off" | "low";
+/**
+ * Thinking config per model family. Gemini 3 and the "-latest" aliases take `thinkingLevel`
+ * (live probe 2026-12-06: MINIMAL gave 0 thought tokens on gemini-3.1-flash-lite, LOW was accepted
+ * on gemini-3-flash-preview and gemini-flash-latest). Gemini 2.x ids take `thinkingBudget: 0`.
+ */
+export const thinkingConfigFor = (model: string, mode: ThinkingMode): Record<string, unknown> => {
+  if (model.includes("gemini-2")) return { thinkingBudget: mode === "off" ? 0 : 1024 };
+  return { thinkingLevel: mode === "off" ? "MINIMAL" : "LOW" };
+};
+/** Rate limits are per key, so a second model would fail the same way: stop after one request. */
+export const isRateLimited = (error: unknown): boolean => statusOf(error) === 429;
+const mentionsThinking = (error: unknown): boolean =>
+  statusOf(error) === 400 && formatGeminiError(error).toLowerCase().includes("thinking");
 
 function formatGeminiError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
@@ -134,7 +151,8 @@ function isTransientCapacityError(error: unknown): boolean {
 function shouldTryNextModel(error: unknown): boolean {
   if (isInvalidKeyError(error)) return false;
   const status = statusOf(error);
-  if (status === 404 || status === 429 || (status !== undefined && status >= 500)) return true;
+  if (status === 429) return false;
+  if (status === 404 || (status !== undefined && status >= 500)) return true;
   const msg = formatGeminiError(error).toLowerCase();
   return (
     isTransientCapacityError(error) ||
@@ -146,7 +164,7 @@ function shouldTryNextModel(error: unknown): boolean {
 }
 
 /**
- * Runs generateContent across MODEL_CANDIDATES (defaulting to gemini-flash-latest)
+ * Runs generateContent across MODEL_CANDIDATES (pinned small models first)
  * using the provided client or the saved browser key. Each model gets up to
  * AI_ATTEMPT_TIMEOUT_MS; one that stalls gives way to the next, so a single stuck
  * model cannot use up the wait. The whole run stops at AI_TIMEOUT_MS, and a caller's
@@ -157,6 +175,7 @@ async function callWithModelFallback(
   config?: GenerateContentConfig,
   client?: GoogleGenAI,
   attemptTimeoutMs = AI_ATTEMPT_TIMEOUT_MS,
+  thinking?: ThinkingMode,
 ) {
   const ai = client ?? (await getAi());
   const deadline = timeoutSignal(AI_TIMEOUT_MS);
@@ -164,24 +183,35 @@ async function callWithModelFallback(
   const overall = userSignal ? AbortSignal.any([userSignal, deadline.signal]) : deadline.signal;
   // The SDK's own timeout is only a backstop; the signals above decide when to give up.
   const cleanConfig: GenerateContentConfig = { ...config, httpOptions: { ...config?.httpOptions, timeout: AI_TIMEOUT_MS } };
-  if ("thinkingConfig" in cleanConfig) {
-    delete cleanConfig.thinkingConfig;
-  }
   let lastErr: unknown;
   try {
     for (const model of MODEL_CANDIDATES) {
       overall.throwIfAborted();
       const attempt = timeoutSignal(attemptTimeoutMs);
       try {
-        const response = await ai.models.generateContent({
-          model,
-          contents,
-          config: { ...cleanConfig, abortSignal: AbortSignal.any([overall, attempt.signal]) },
-        });
+        const send = (withThinking: boolean) =>
+          ai.models.generateContent({
+            model,
+            contents,
+            config: {
+              ...cleanConfig,
+              ...(withThinking && thinking ? { thinkingConfig: thinkingConfigFor(model, thinking) as GenerateContentConfig["thinkingConfig"] } : {}),
+              abortSignal: AbortSignal.any([overall, attempt.signal]),
+            },
+          });
+        let response;
+        try {
+          response = await send(true);
+        } catch (first) {
+          // A model that rejects the thinking setting gets one retry without it.
+          if (!thinking || !mentionsThinking(first)) throw first;
+          response = await send(false);
+        }
         return { response, model };
       } catch (err) {
         overall.throwIfAborted();
         if (err instanceof AiKeyMissingError) throw err;
+        if (isRateLimited(err)) throw err;
         if (attempt.signal.aborted) {
           lastErr = attempt.signal.reason;
           continue;
@@ -202,8 +232,9 @@ async function generateWithModelFallback(
   contents: string,
   config?: GenerateContentConfig,
   attemptTimeoutMs?: number,
+  thinking?: ThinkingMode,
 ) {
-  const { response } = await callWithModelFallback(contents, config, undefined, attemptTimeoutMs);
+  const { response } = await callWithModelFallback(contents, config, undefined, attemptTimeoutMs, thinking);
   return response;
 }
 
@@ -233,7 +264,7 @@ export const untrustedData = (fields: Record<string, unknown>): string =>
  */
 export const generateJsonWithSystemInstruction = async (
   label: string,
-  opts: { systemInstruction: string; userContent: string; responseSchema: Schema; signal?: AbortSignal },
+  opts: { systemInstruction: string; userContent: string; responseSchema: Schema; signal?: AbortSignal; thinking?: ThinkingMode },
 ): Promise<{ json: unknown; model: string }> =>
   guarded(label, async () => {
     const { response, model } = await callWithModelFallback(opts.userContent, {
@@ -241,7 +272,7 @@ export const generateJsonWithSystemInstruction = async (
       responseMimeType: "application/json",
       responseSchema: opts.responseSchema,
       ...(opts.signal ? { abortSignal: opts.signal } : {}),
-    });
+    }, undefined, undefined, opts.thinking);
     return { json: parseJsonText(response.text), model };
   }, opts.signal);
 
@@ -443,20 +474,26 @@ const keepValid = <T>(schema: z.ZodType<T>, raw: unknown): T[] => {
   return out;
 };
 
-/** Parses a list of generated tasks. Dependency indices that point outside the list are removed. */
+/**
+ * Parses a list of generated tasks. Dependency indices that point outside the list are removed, and
+ * self references and cycles are broken with the same sanitiser the planner uses for stored tasks.
+ */
 export const parseGeneratedTasks = (raw: unknown): GeneratedTask[] => {
   const tasks = keepValid(taskSchema, raw).map(t => ({ ...t })) as GeneratedTask[];
-  return tasks.map(t => {
-    if (!t.dependencyIndices) return t;
-    const deps = (t.dependencyIndices as unknown[]).filter(
-      (i): i is number => typeof i === 'number' && Number.isInteger(i) && i >= 0 && i < tasks.length,
-    );
+  const rows = tasks.map((t, i) => ({
+    id: String(i),
+    dependsOn: (t.dependencyIndices ?? [])
+      .filter((d): d is number => typeof d === 'number' && Number.isInteger(d) && d >= 0 && d < tasks.length)
+      .map(String),
+  }));
+  const clean = sanitizeDependencies(rows);
+  return tasks.map((t, i) => {
     const { dependencyIndices: _drop, ...rest } = t;
     void _drop;
+    const deps = clean[i].dependsOn.map(Number);
     return deps.length > 0 ? { ...rest, dependencyIndices: deps } : rest;
   });
 };
-
 export const parseRecalibration = (raw: unknown): { tasks: GeneratedTask[]; reasoning: string } => {
   const obj = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const reasoning = typeof obj.reasoning === 'string' ? obj.reasoning.trim().slice(0, DESCRIPTION_MAX) : '';
@@ -536,7 +573,7 @@ export interface RoadmapOptions {
 
 /**
  * Asks Gemini for a weekly roadmap. Throws when there is no key or the call fails;
- * the caller falls back to the deterministic starter plan (src/domain/planner/starterPlan.ts).
+ * the caller falls back to its own default.
  */
 export const generateInitialRoadmap = async (
   profile: UserProfile,
@@ -704,7 +741,7 @@ export const parseNaturalLanguageTask = async (input: string, userGoal: string):
       systemInstruction,
       responseMimeType: "application/json",
       responseSchema: taskParserSchema
-    });
+    }, undefined, "off");
     const task = parseParsedTask(parseJsonText(response.text));
     if (!task) throw new AiRequestError("The AI could not turn that into a task. Try rephrasing it.");
     return task;

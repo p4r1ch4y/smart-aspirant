@@ -24,7 +24,7 @@ export function NavRail({ onMore, moreOpen }: { onMore: () => void; moreOpen: bo
                         key={item.id}
                         href={item.href}
                         aria-current={active ? 'page' : undefined}
-                        className={cx(ITEM_CLASS, FOCUS_RING, active ? 'bg-primary/15 text-primary' : 'text-muted hover:bg-surface-2 hover:text-text')}
+                        className={cx(ITEM_CLASS, FOCUS_RING, active ? 'bg-primary/15 text-text' : 'text-muted hover:bg-surface-2 hover:text-text')}
                     >
                         <Icon name={item.icon} className="text-2xl" />
                         {item.label}
@@ -37,7 +37,7 @@ export function NavRail({ onMore, moreOpen }: { onMore: () => void; moreOpen: bo
                 onClick={onMore}
                 aria-haspopup="dialog"
                 aria-expanded={moreOpen}
-                className={cx(ITEM_CLASS, FOCUS_RING, moreActive ? 'bg-primary/15 text-primary' : 'text-muted hover:bg-surface-2 hover:text-text')}
+                className={cx(ITEM_CLASS, FOCUS_RING, moreActive ? 'bg-primary/15 text-text' : 'text-muted hover:bg-surface-2 hover:text-text')}
             >
                 <Icon name="menu" className="text-2xl" />
                 More

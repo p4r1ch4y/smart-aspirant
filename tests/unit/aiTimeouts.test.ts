@@ -49,7 +49,7 @@ describe('AI model fallback timeouts', () => {
         await vi.advanceTimersByTimeAsync(AI_ATTEMPT_TIMEOUT_MS);
 
         await expect(result).resolves.toBe('- point one\n- point two');
-        expect(models()).toEqual(['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-flash-lite-latest']);
+        expect(models()).toEqual(['gemini-3.1-flash-lite', 'gemini-3-flash-preview', 'gemini-flash-latest']);
     });
 
     it('gives up at the overall limit with a friendly timeout message', async () => {
@@ -97,7 +97,34 @@ describe('AI model fallback timeouts', () => {
         await result;
 
         expect(answered).toBe(true);
-        expect(models()[0]).toBe('gemini-flash-latest');
-        expect(models()[1]).toBe('gemini-flash-latest');
+        expect(models()[0]).toBe('gemini-3.1-flash-lite');
+        expect(models()[1]).toBe('gemini-3.1-flash-lite');
+    });
+
+    it('stops after one request on 429 and explains the quota limit', async () => {
+        generateContent.mockRejectedValue(Object.assign(new Error('quota'), { status: 429 }));
+        await expect(summarizeNotes('some notes', 'Polity')).rejects.toThrow('rate or quota limit');
+        expect(generateContent).toHaveBeenCalledTimes(1);
+    });
+
+    it('still advances to the next model on 404', async () => {
+        generateContent
+            .mockRejectedValueOnce(Object.assign(new Error('not found'), { status: 404 }))
+            .mockResolvedValueOnce({ text: '- a' });
+        await expect(summarizeNotes('some notes', 'Polity')).resolves.toBe('- a');
+        expect(models()).toEqual(['gemini-3.1-flash-lite', 'gemini-3-flash-preview']);
+    });
+
+    it('retries once on the same model without thinking when thinking is rejected', async () => {
+        generateContent
+            .mockRejectedValueOnce(Object.assign(new Error('Unsupported thinking level'), { status: 400 }))
+            .mockResolvedValueOnce({ text: '{"title":"Polity","durationMinutes":30}' });
+        const { parseNaturalLanguageTask } = await import('@/services/geminiService');
+        await parseNaturalLanguageTask('polity', 'goal');
+        const calls = generateContent.mock.calls.map(([p]) => p as { model: string; config: { thinkingConfig?: unknown } });
+        expect(calls).toHaveLength(2);
+        expect(calls[0].config.thinkingConfig).toBeDefined();
+        expect(calls[1].config.thinkingConfig).toBeUndefined();
+        expect(calls[1].model).toBe(calls[0].model);
     });
 });

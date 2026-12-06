@@ -15,7 +15,7 @@ function SideLink({ item, pathname }: { item: NavItem; pathname: string | null }
             className={cx(
                 'flex min-h-11 items-center gap-3 rounded-control px-3 text-base transition-colors',
                 FOCUS_RING,
-                active ? 'bg-primary/15 font-semibold text-primary' : 'font-medium text-text hover:bg-surface-2',
+                active ? 'bg-primary/15 font-semibold text-text' : 'font-medium text-text hover:bg-surface-2',
             )}
         >
             <Icon name={item.icon} className="text-2xl" />

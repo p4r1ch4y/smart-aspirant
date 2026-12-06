@@ -18,3 +18,4 @@ export { ToastProvider, useToast } from './Toast';
 export type { ToastTone } from './Toast';
 export { Icon } from './Icon';
 export { cx, FOCUS_RING } from './cx';
+export { ABOVE_NAV_AND_DOCK, DOCK_VAR, NAV_VAR, bottomNavFor, dockOffsetFor, setDockOffset, useDockOffset, usePublishBottomNav } from './dock';

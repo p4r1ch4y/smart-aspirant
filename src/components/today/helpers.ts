@@ -40,6 +40,21 @@ export interface MinimalPlan {
     tasks: Array<{ status: string; durationMinutes: number }>;
 }
 
+/** Finished planner tasks grouped by the local day they were done, shaped like the old day plans. */
+export function plansFromTasks(
+    tasks: ReadonlyArray<{ status: string; doneAt: number | null; minutes: number }>,
+): MinimalPlan[] {
+    const byDay = new Map<string, MinimalPlan>();
+    for (const t of tasks) {
+        if (t.status !== 'done' || t.doneAt === null) continue;
+        const key = toLocalDateKey(new Date(t.doneAt));
+        const plan = byDay.get(key) ?? { id: key, tasks: [] };
+        plan.tasks.push({ status: 'COMPLETED', durationMinutes: t.minutes });
+        byDay.set(key, plan);
+    }
+    return [...byDay.values()];
+}
+
 /** Last `count` local day keys ending at todayKey, oldest first. */
 export function lastDayKeys(todayKey: string, count = 7): string[] {
     const base = parseLocalDateKey(todayKey) ?? new Date();

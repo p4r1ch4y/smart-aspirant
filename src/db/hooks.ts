@@ -45,7 +45,7 @@ export function resetStorageError(): void {
 }
 
 /** Runs a live query; yields undefined during SSR, before first result, or on storage errors. */
-function useLive<T>(fn: () => Promise<T>, deps: unknown[]): T | undefined {
+export function useLive<T>(fn: () => Promise<T>, deps: unknown[]): T | undefined {
     return useLiveQuery(
         () => (hasIndexedDb()
             ? fn().catch(e => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { Button, Card, FOCUS_RING, Icon, ProgressRing, cx } from '@/design-kit/ui';
+import { ABOVE_NAV_AND_DOCK, Button, Card, FOCUS_RING, Icon, ProgressRing, cx } from '@/design-kit/ui';
 import { useSetting } from '@/db/hooks';
 import { EYE_COUNTDOWN_S, describeNudge } from './content';
 import type { Nudge } from './engine';
@@ -27,7 +27,8 @@ export function WellnessHost() {
             aria-live="polite"
             className={cx(
                 'pointer-events-none fixed z-[55] flex justify-end',
-                'inset-x-3 bottom-[calc(var(--bottom-nav-h,0px)+env(safe-area-inset-bottom,0px)+12px)]',
+                'inset-x-3',
+                ABOVE_NAV_AND_DOCK,
                 'sm:inset-x-auto sm:right-4 sm:w-[360px]',
             )}
         >

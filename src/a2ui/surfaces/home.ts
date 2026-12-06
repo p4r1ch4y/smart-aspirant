@@ -71,7 +71,7 @@ function continueAction(kind: ContinueKind): Comp['onPress'] {
         case 'no-target':
             return nav('/welcome');
         case 'task':
-            return ev('startTask', { taskId: at('/next/taskId') });
+            return ev('startTask', { taskId: at('/next/taskId'), examId: at('/next/examId'), topicId: at('/next/topicId') });
         case 'review':
             return ev('startFocus', { preset: '25', examId: at('/next/examId'), topicId: at('/next/topicId') });
         case 'continue':
@@ -201,6 +201,9 @@ export interface NextTaskInput {
     title: string;
     subject: string;
     durationMinutes: number;
+    /** Set when the task is linked to a syllabus topic. */
+    examId?: string | null;
+    topicId?: string | null;
 }
 
 export interface SuggestionInput {
@@ -266,7 +269,7 @@ function nextData(kind: ContinueKind, input: HomeInput): Record<string, unknown>
             return { eyebrow: 'Get started', title: 'Pick your exams', subtitle: 'Countdowns, syllabus and a plan follow from this', button: 'Choose my exams' };
         case 'task': {
             const t = input.task!;
-            return { eyebrow: 'Next in your plan', title: t.title, subtitle: t.subject, meta: formatMinutesShort(t.durationMinutes), button: 'Start', taskId: t.id };
+            return { eyebrow: 'Next in your plan', title: t.title, subtitle: t.subject, meta: formatMinutesShort(t.durationMinutes), button: 'Start', taskId: t.id, ...(t.examId && t.topicId ? { examId: t.examId, topicId: t.topicId } : {}) };
         }
         case 'review':
             return { eyebrow: 'Spaced review due', title: s!.topicName, subtitle: `${s!.examShortName} - ${s!.subjectName}`, meta: '25 min', button: 'Start 25 min review', examId: s!.examId, topicId: s!.topicId };

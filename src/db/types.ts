@@ -77,4 +77,78 @@ export interface TipProgress extends SyncFields {
     markedAsComplete: boolean;
 }
 
+// ---------- Planner (Today / Week / Backlog) ----------
+
+export type PlannerList = 'today' | 'backlog';
+export type PlannerTaskStatus = 'pending' | 'done' | 'skipped';
+export type PlannerTaskKind = 'custom' | 'topic' | 'review';
+export type PlannerTaskSource = 'user' | 'ai' | 'legacy';
+
+/** One planner task. Derived Today cards (reviews, next new topic) are not stored. */
+export interface PlannerTask extends SyncFields {
+    id: string;
+    title: string;
+    minutes: number;
+    kind: PlannerTaskKind;
+    list: PlannerList;
+    /** Day the task is planned for (YYYY-MM-DD); null for backlog items with no day. */
+    dateKey: string | null;
+    status: PlannerTaskStatus;
+    examId: string | null;
+    topicId: string | null;
+    /** Free text label (book chapter, course video...). */
+    subject: string;
+    notes: string;
+    order: number;
+    /** Ids of tasks that must be done first. */
+    dependsOn: string[];
+    source: PlannerTaskSource;
+    confidence: 1 | 2 | 3 | 4 | 5 | null;
+    doneAt: number | null;
+    createdAt: number;
+}
+
+/** Per-day planner state. id equals dateKey. */
+export interface PlannerDay extends SyncFields {
+    id: string;
+    dateKey: string;
+    energy: 'low' | 'normal';
+    /** Derived-card keys (`r:<examId>:<topicId>`, `n:<examId>:<topicId>`) the user skipped today. */
+    dismissed: string[];
+    /** Derived-card keys completed today. */
+    doneKeys: string[];
+    closedAt: number | null;
+    reflection: string;
+}
+
+/** A user-tracked habit. history holds the day keys it was done. */
+export interface Habit extends SyncFields {
+    id: string;
+    name: string;
+    color: string;
+    history: string[];
+}
+
+/** A course or class the user attends (legacy planner `Course`). */
+export interface CourseRecord extends SyncFields {
+    id: string;
+    name: string;
+    schedule: string;
+    contextUrl: string;
+    rawContext: string;
+    description: string;
+    keyTopics: string[];
+    relevanceToGoal: string;
+    importanceScore: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | null;
+}
+
+/** Whether the user went to a course session on one day. One row per course per day; id is `${courseId}:${dateKey}`. */
+export interface CourseAttendance extends SyncFields {
+    id: string;
+    courseId: string;
+    /** Local calendar day, YYYY-MM-DD. */
+    dateKey: string;
+    status: 'attended' | 'missed';
+}
+
 export type PrivacyMode = 'private-session' | 'guest' | 'guest-drive' | 'account';
