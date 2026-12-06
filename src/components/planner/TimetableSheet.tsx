@@ -100,13 +100,15 @@ function TimetableBody({ onClose, examId, flat, todayKey, run }: Props) {
                                     <p className="truncate text-base font-medium text-text">{nameOf(r.topicId)}</p>
                                     <p className="text-sm text-muted">{r.dateKey < todayKey ? 'Today' : dayLabel(r.dateKey)}</p>
                                 </div>
-                                <input
-                                    aria-label={`Minutes for ${nameOf(r.topicId)}`}
-                                    className={`${INPUT_CLASS} w-20 text-center`}
-                                    inputMode="numeric"
-                                    value={String(r.minutes)}
-                                    onChange={e => patch(i, { minutes: Math.min(240, Math.max(5, Number(e.target.value.replace(/\D/g, '')) || 5)) })}
-                                />
+                                <div className="w-20 shrink-0">
+                                    <input
+                                        aria-label={`Minutes for ${nameOf(r.topicId)}`}
+                                        className={`${INPUT_CLASS} text-center`}
+                                        inputMode="numeric"
+                                        value={String(r.minutes)}
+                                        onChange={e => patch(i, { minutes: Math.min(240, Math.max(5, Number(e.target.value.replace(/\D/g, '')) || 5)) })}
+                                    />
+                                </div>
                             </li>
                         ))}
                     </ul>
