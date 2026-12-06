@@ -5,7 +5,7 @@ import type { A2uiAction } from '@/a2ui';
 import { ADD_LINK_ACTION, savedAction } from '@/a2ui/surfaces/featureActions';
 import { PageAction } from '@/components/pageAction/PageAction';
 import { QuickLinksCard } from '@/components/quicklinks/QuickLinksCard';
-import { useTracker } from '@/context/TrackerContext';
+import { usePlannerTasks } from '@/db';
 import { Badge, Field, INPUT_CLASS } from '@/components/exams/ui';
 import { Button, Card, EmptyState, FOCUS_RING, Icon, IconButton, Sheet, cx, useToast } from '@/design-kit/ui';
 import { toLocalDateKey } from '@/utils/date';
@@ -147,7 +147,7 @@ function writeLibraryStore(next: LibraryStore) {
 const SAVED_ACTION = savedAction();
 
 export default function LibraryPage() {
-    const { state } = useTracker();
+    const plannerTasks = usePlannerTasks();
     const toast = useToast();
 
     // --- State ---
@@ -163,18 +163,16 @@ export default function LibraryPage() {
     const [newBookTitle, setNewBookTitle] = useState('');
 
     // --- Derived Data ---
-    const taskNotes: Note[] = state.history.flatMap(day =>
-        day.tasks
-            .filter(t => t.status === 'COMPLETED' && t.notes)
-            .map(t => ({
-                id: t.id,
-                title: `${t.subject}: ${t.topic}`,
-                content: t.notes || '',
-                date: day.date,
-                type: 'task',
-                tags: [t.subject]
-            }))
-    );
+    const taskNotes: Note[] = (plannerTasks ?? [])
+        .filter(t => t.status === 'done' && t.notes)
+        .map(t => ({
+            id: t.id,
+            title: t.subject ? `${t.subject}: ${t.title}` : t.title,
+            content: t.notes,
+            date: new Date(t.doneAt ?? t.createdAt).toISOString(),
+            type: 'task',
+            tags: t.subject ? [t.subject] : [],
+        }));
 
     const allNotes = [...customNotes, ...taskNotes].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 

@@ -17,7 +17,6 @@ function deps(overrides: Partial<ActionDeps> = {}) {
         navigate: vi.fn<(href: string) => void>(),
         openExternal: vi.fn<(url: string) => void>(),
         togglePin: vi.fn<(id: string) => boolean | void>(),
-        startTask: vi.fn<(id: string) => void>(),
         openPanel: vi.fn<(panel: string) => void>(),
         resourceUrl,
         isKnownUrl,
@@ -93,8 +92,12 @@ describe('action dispatcher', () => {
         const dispatch = createActionDispatcher(d);
         dispatch(act('startFocus', { minutes: 25, examId: 'upsc-cse' }));
         dispatch(act('startTask', { taskId: 't-1' }));
-        expect(d.navigate.mock.calls).toEqual([['/tracker?exam=upsc-cse&preset=25'], ['/adaptive-tracker']]);
-        expect(d.startTask).toHaveBeenCalledWith('t-1');
+        dispatch(act('startTask', { taskId: 't-2', examId: 'upsc-cse', topicId: 'polity.fr' }));
+        expect(d.navigate.mock.calls).toEqual([
+            ['/tracker?exam=upsc-cse&preset=25'],
+            ['/tracker?preset=25'],
+            ['/tracker?exam=upsc-cse&topic=polity.fr&preset=25'],
+        ]);
         expect(dispatch(act('startTask', {}))).toBe('rejected');
     });
 

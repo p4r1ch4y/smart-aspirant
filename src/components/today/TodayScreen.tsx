@@ -4,11 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useMemo, type ReactNode } from 'react';
 import { focusHref } from '@/components/handoff/prompt';
 import { useTracker } from '@/context/TrackerContext';
-import { useActiveTarget, useSessions, useSetting, useTargets, useTopicProgress } from '@/db/hooks';
-import { nextSyllabusSuggestion } from '@/domain/exam/revision';
-import { flattenTopics } from '@/domain/exam/selectors';
+import { useTodayPlan } from '@/components/planner/useTodayPlan';
+import { usePlannerTasks } from '@/db';
+import { nextTopicOf } from '@/components/home/useNextTopic';
+import { useSessions, useSetting, useTargets } from '@/db/hooks';
 import { toLocalDateKey } from '@/utils/date';
-import { TaskStatus } from '@/types/tracker';
 import { Countdowns } from './Countdowns';
 import { QuickLinksCard } from '@/components/quicklinks/QuickLinksCard';
 import { NextUp, type SyllabusNext } from './NextUp';
@@ -20,7 +20,7 @@ import { Skeleton } from './Skeleton';
 import { SyllabusCard } from './SyllabusCard';
 import { TodayHeader } from './TodayHeader';
 import { WeekChart } from './WeekChart';
-import { firstName, lastDayKeys, planDayKey, unifiedStreak, unifiedTodayMinutes, weeklyMinutes } from './helpers';
+import { firstName, lastDayKeys, plansFromTasks, unifiedStreak, unifiedTodayMinutes, weeklyMinutes } from './helpers';
 import { useColumnCount, useMounted, useNow } from './hooks';
 
 export function TodayScreen() {
@@ -34,19 +34,20 @@ function TodayBody() {
     const now = useNow();
     const todayKey = toLocalDateKey(now);
     const columns = useColumnCount();
-    const { state, startTask, isInitialized } = useTracker();
+    const { state, isInitialized } = useTracker();
     const targets = useTargets();
-    const { pack } = useActiveTarget();
-    const topicProgress = useTopicProgress(pack?.id);
+    const plan = useTodayPlan(todayKey);
+    const tasks = usePlannerTasks();
     const profileName = useSetting<string>('profile.name', '');
     const weekKeys = lastDayKeys(todayKey);
     const sessions = useSessions(weekKeys[0], todayKey);
     const allSessions = useSessions('0000-00-00', todayKey);
 
-    const plan = state.currentDayPlan;
-    const allPlans = useMemo(() => [...state.history, plan], [state.history, plan]);
-    const todaysTasks = isInitialized && plan && planDayKey(plan) === todayKey ? plan.tasks : [];
-    const pending = todaysTasks.find(t => t.status === TaskStatus.PENDING) ?? null;
+    const allPlans = useMemo(() => plansFromTasks(tasks ?? []), [tasks]);
+    const todaysTasks = useMemo(
+        () => (plan ? plan.cards.map(c => ({ id: c.key, title: c.title, subject: c.subject, durationMinutes: c.minutes, status: 'PENDING' })) : []),
+        [plan],
+    );
     const days = sessions && isInitialized
         ? weeklyMinutes(todayKey, sessions, allPlans)
         : null;
@@ -57,24 +58,24 @@ function TodayBody() {
         ? unifiedStreak(todayKey, allSessions, allPlans)
         : undefined;
 
+    const first = plan?.nextCard ?? null;
+    const pending = first && first.kind === 'task'
+        ? { id: first.key, title: first.title, subject: first.subject, durationMinutes: first.minutes }
+        : null;
     const syllabusSuggestion = useMemo<SyllabusNext | null>(() => {
-        if (!pack || !topicProgress) return null;
-        const hit = nextSyllabusSuggestion(flattenTopics(pack), topicProgress, todayKey);
+        const hit = plan ? nextTopicOf(plan) : null;
         if (!hit) return null;
-        const baseHref = focusHref(pack.id, hit.flat.topic.id);
+        const baseHref = focusHref(hit.examId, hit.topicId);
         return {
             kind: hit.kind,
-            topicName: hit.flat.topic.name,
-            subjectName: hit.flat.subjectName,
-            examShortName: pack.shortName,
+            topicName: hit.topicName,
+            subjectName: hit.subjectName,
+            examShortName: hit.examShortName,
             focusHref: hit.kind === 'review' ? `${baseHref}&preset=25` : baseHref,
         };
-    }, [pack, topicProgress, todayKey]);
+    }, [plan]);
 
-    const handleStart = (id: string) => {
-        startTask(id);
-        router.push('/adaptive-tracker');
-    };
+    const handleStart = () => router.push('/adaptive-tracker');
 
     const hasTargets = (targets?.length ?? 0) > 0;
     const loadingTargets = targets === undefined;
